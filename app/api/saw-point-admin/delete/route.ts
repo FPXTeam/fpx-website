@@ -9,8 +9,9 @@ export async function POST(request:Request){
   if(!/^\d{3}$/.test(issue))return NextResponse.json({error:"Enter a valid issue number."},{status:400});
 
   const token=process.env.GITHUB_PUBLISH_TOKEN;
-  const repo=process.env.GITHUB_REPO||"FPXTeam/fpx-website";
-  const branch=process.env.SAW_POINT_PUBLISH_BRANCH||"main";
+  // Deletions must target the same production repository as uploads and publication.
+  const repo="FPXTeam/fpx-website";
+  const branch="main";
   const [owner,name]=repo.split("/");
   if(!token||!owner||!name)return NextResponse.json({error:"GitHub publishing connection unavailable."},{status:500});
 
@@ -22,7 +23,16 @@ export async function POST(request:Request){
   const api=async(path:string,options:RequestInit={})=>{
     const response=await fetch(root+path,{...options,headers,cache:"no-store"});
     const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error("GitHub "+response.status+": "+String(data?.message||"request failed").slice(0,150));
+    if(!response.ok){
+      console.error("Saw Point delete GitHub operation failed", {
+        status:response.status,operation:options.method||"GET",
+        resource:path.split("?")[0],repository:repo,branch
+      });
+      throw new Error("GitHub "+response.status+" at "+(options.method||"GET")+" "+path.split("?")[0]+
+        (response.status===404||response.status===401||response.status===403
+          ? ". Verify GITHUB_PUBLISH_TOKEN has Contents: read/write permission on FPXTeam/fpx-website."
+          : ": "+String(data?.message||"request failed").slice(0,150)));
+    }
     return data;
   };
   try{
