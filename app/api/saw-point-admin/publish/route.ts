@@ -40,8 +40,11 @@ export async function POST(request:Request){
   }
 
   const token=process.env.GITHUB_PUBLISH_TOKEN;
-  const repo=process.env.GITHUB_REPO||"FPXTeam/fpx-website";
-  const branch=process.env.SAW_POINT_PUBLISH_BRANCH||"main";
+  // The cover uploader commits to this production repository and branch.
+  // Publish to those same fixed targets. Stale GITHUB_REPO or branch env vars
+  // could otherwise cause GitHub 404 and leave the issue unpublished.
+  const repo="FPXTeam/fpx-website";
+  const branch="main";
   const [owner,name]=repo.split("/");
   if(!token||!owner||!name)return NextResponse.json({error:"GitHub publishing connection is not configured."},{status:500});
   const root="https://api.github.com/repos/"+owner+"/"+name;
@@ -52,7 +55,20 @@ export async function POST(request:Request){
   const api=async(path:string,options:RequestInit={})=>{
     const response=await fetch(root+path,{...options,headers,cache:"no-store"});
     const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error("GitHub "+response.status+" "+String(result?.message||"request failed").slice(0,160));
+    if(!response.ok){
+      const operation=options.method||"GET";
+      const location=path.split("?")[0];
+      const explanation=response.status===404
+        ? "The publishing credential cannot find the FPX production repository or this GitHub resource. Verify GITHUB_PUBLISH_TOKEN has Contents: read/write access to FPXTeam/fpx-website."
+        : response.status===401||response.status===403
+        ? "The FPX GitHub publishing credential has expired or lacks write permission. Verify GITHUB_PUBLISH_TOKEN has Contents: read/write access."
+        : String(result?.message||"request failed").slice(0,160);
+      console.error("Saw Point GitHub publishing failed",{
+        status:response.status,operation,location,repository:repo,branch,
+        detail:String(result?.message||"request failed").slice(0,160)
+      });
+      throw new Error("GitHub "+response.status+" at "+operation+" "+location+". "+explanation);
+    }
     return result;
   };
   try{
