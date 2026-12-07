@@ -1,5 +1,283 @@
 [
   {
+    "slug": "juken-will-close-its-triboard-mill-saw-point-december-2026",
+    "issue": "005",
+    "month": "December",
+    "year": 2026,
+    "publishedAt": "2026-12-07",
+    "updatedAt": "2026-12-07",
+    "headline": "JUKEN WILL CLOSE ITS TRIBOARD MILL",
+    "pageTitle": "JUKEN WILL CLOSE ITS TRIBOARD MILL | Saw Point December 2026",
+    "description": "December 2026's Saw Point covers juken confirms closure of kaitāia’s triboard mill, nz export log prices firm, stand-alone houses lead consent growth, one dedicated log berth at kandla, a tough year f",
+    "summary": "December 2026's Saw Point covers juken confirms closure of kaitāia’s triboard mill, nz export log prices firm, stand-alone houses lead consent growth, one dedicated log berth at kandla, a tough year for nz mills.",
+    "linkedinUrl": "https://www.linkedin.com/pulse/big-story-juken-close-its-triboard-mill-forest-products-exchange-fg9hc",
+    "coverImage": "https://www.fpx.nz/images/saw-point/covers/saw-point-005-2026-12-83c6c864da0b-mx7492vz.png",
+    "coverAlt": "Saw Point Issue 005, December 2026, original FPX newsletter cover",
+    "introduction": "",
+    "openingQuote": "",
+    "authorByline": "By George Harman, Founder, FPX and Director, Sutcliffe Trading",
+    "sections": [
+      {
+        "heading": "THE BIG STORY · JUKEN CONFIRMS CLOSURE OF KAITĀIA’S TRIBOARD MILL",
+        "paras": [
+          "Juken operated two neighbouring mills in Kaitāia. The Northland veneer mill closed in August. The separate Triboard Mill kept running, and Juken confirmed its closure on 1 December.",
+          "Northland Mill (veneer) ran its final shift on 7 August 2026.",
+          "Triboard Mill (engineered panels) is winding down in stages, with operations expected to end by mid-March 2027.",
+          "Wood Central reports that the Triboard closure affects nearly 160 workers, including some who transferred from the Northland Mill in August. Juken is still exploring a sale of the Triboard site and assets. A prospective buyer has indicated it would restart the mill if a sale goes through. No binding agreement has been signed."
+        ],
+        "sourceLabel": "Sources:",
+        "sources": [
+          {
+            "text": "Wood Central, 1 December",
+            "href": "https://woodcentral.com.au/triboard-mill-closure/"
+          },
+          {
+            "text": "1News, 1 December",
+            "href": "https://www.1news.co.nz/2026/12/01/owners-of-kaitaia-triboard-mill-confirm-closure-of-all-operations/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 3,
+            "sourceLabel": "Sources:",
+            "sources": [
+              {
+                "text": "Wood Central, 1 December",
+                "href": "https://woodcentral.com.au/triboard-mill-closure/"
+              },
+              {
+                "text": "1News, 1 December",
+                "href": "https://www.1news.co.nz/2026/12/01/owners-of-kaitaia-triboard-mill-confirm-closure-of-all-operations/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "MARKET UPDATE · NZ EXPORT LOG PRICES FIRM",
+        "paras": [
+          "FICA put China’s softwood log stocks at around 2.23 million m³ in early November, down from about 2.5 million m³ in October. Around 65,000 m³ a day was moving out of the ports, although buyers were still pushing back on higher prices.",
+          "Back here, Farmers Weekly reported firmer wharf-gate prices at the end of November, helped by a weaker NZ dollar and more favourable shipping rates. The same report noted that some domestic log grades had also firmed. For forest owners, the figure that matters is what’s left after harvesting and haulage, especially on blocks a long way from port."
+        ],
+        "sourceLabel": "Source:",
+        "sources": [
+          {
+            "text": "FICA’s November market update",
+            "href": "https://www.fica.org.nz/blog/post/172417/market-update--november-2026/"
+          },
+          {
+            "text": "Farmers Weekly, 30 November",
+            "href": "https://www.farmersweekly.co.nz/markets/nz-export-log-prices-rise-as-global-demand-holds-firm/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 0,
+            "sourceLabel": "Source:",
+            "sources": [
+              {
+                "text": "FICA’s November market update",
+                "href": "https://www.fica.org.nz/blog/post/172417/market-update--november-2026/"
+              }
+            ]
+          },
+          {
+            "afterParagraphIndex": 1,
+            "sourceLabel": "Source:",
+            "sources": [
+              {
+                "text": "Farmers Weekly, 30 November",
+                "href": "https://www.farmersweekly.co.nz/markets/nz-export-log-prices-rise-as-global-demand-holds-firm/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "DOMESTIC WATCH · STAND-ALONE HOUSES LEAD CONSENT GROWTH",
+        "paras": [
+          "New Zealand consented 40,730 new homes in the year to October, up 15% on the previous year. Auckland and Canterbury accounted for almost 90% of the increase in stand-alone houses. October itself was softer, with total new-home consents down 1.1% from September on a seasonally adjusted basis."
+        ],
+        "sourceLabel": "Sources:",
+        "sources": [
+          {
+            "text": "Stats NZ’s October release",
+            "href": "https://www.stats.govt.nz/information-releases/building-consents-issued-October-2026/"
+          },
+          {
+            "text": "Stand-alone housing breakdown",
+            "href": "https://www.stats.govt.nz/news/stand-alone-houses-drive-annual-growth-in-new-home-consents/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 0,
+            "sourceLabel": "Sources:",
+            "sources": [
+              {
+                "text": "Stats NZ’s October release",
+                "href": "https://www.stats.govt.nz/information-releases/building-consents-issued-October-2026/"
+              },
+              {
+                "text": "Stand-alone housing breakdown",
+                "href": "https://www.stats.govt.nz/news/stand-alone-houses-drive-annual-growth-in-new-home-consents/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "EXPORT WATCH · ONE DEDICATED LOG BERTH AT KANDLA",
+        "paras": [
+          "We flagged congestion at Kandla in August. Since then, the NZ–India trade agreement has come into force. In November, Allan Laurie visited the port and reported that only one berth is dedicated to logs. Ships can unload at other berths when space is available, and truck drivers queue at the port to collect logs straight off the vessels. Tariff savings help, but time waiting to unload still has to be paid for. [Laurie Forestry’s November report](https://www.laurieforestry.co.nz/news/monthly-reports-november-2026/) · [MFAT’s trade agreement update](https://www.mfat.govt.nz/en/trade/free-trade-agreements/free-trade-agreements-in-force/new-zealand-india-free-trade-agreement)",
+          "Back in New Zealand, export receipts for logs, wood and wood articles were up NZ$72 million, or 16%, in October from a year earlier. That’s the value of several product groups combined. Sawn timber volumes need to be tracked separately."
+        ],
+        "sourceLabel": "Source:",
+        "sources": [
+          {
+            "text": "Stats NZ’s October trade figures",
+            "href": "https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 1,
+            "sourceLabel": "Source:",
+            "sources": [
+              {
+                "text": "Stats NZ’s October trade figures",
+                "href": "https://www.stats.govt.nz/information-releases/overseas-merchandise-trade-october-2026/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "PROCESSING WATCH · A TOUGH YEAR FOR NZ MILLS",
+        "paras": [
+          "WPMA’s annual report, released on 3 December, describes weak domestic and export demand and rising energy, freight and labour costs in the year to June. US tariffs added pressure for exporters. Late-November reporting pointed to seasonal support for structural timber demand at home, while some processors selling into the US continued to face difficult trading conditions.",
+          "US single-family building permits fell 8.7% in October from September on a seasonally adjusted basis. Wood Central reported that permits fell in all four US regions, even as lumber prices rebounded from their 2026 low."
+        ],
+        "sourceLabel": "Source:",
+        "sources": [
+          {
+            "text": "WPMA’s 2025/26 annual report",
+            "href": "https://wpma.org.nz/assets/WPMA-Annual-Report-2025-26.pdf"
+          },
+          {
+            "text": "Farmers Weekly, 30 November",
+            "href": "https://www.farmersweekly.co.nz/markets/nz-export-log-prices-rise-as-global-demand-holds-firm/"
+          },
+          {
+            "text": "Wood Central, 1 December",
+            "href": "https://woodcentral.com.au/us-lumber-prices-rebound/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 0,
+            "sourceLabel": "Sources:",
+            "sources": [
+              {
+                "text": "WPMA’s 2025/26 annual report",
+                "href": "https://wpma.org.nz/assets/WPMA-Annual-Report-2025-26.pdf"
+              },
+              {
+                "text": "Farmers Weekly, 30 November",
+                "href": "https://www.farmersweekly.co.nz/markets/nz-export-log-prices-rise-as-global-demand-holds-firm/"
+              }
+            ]
+          },
+          {
+            "afterParagraphIndex": 1,
+            "sourceLabel": "Source:",
+            "sources": [
+              {
+                "text": "Wood Central, 1 December",
+                "href": "https://woodcentral.com.au/us-lumber-prices-rebound/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "ONE TO WATCH · DIESEL AND DELIVERED PRICES",
+        "paras": [
+          "New Zealand retail diesel prices rose 11.1% in October from September. FICA reported in November that fuel costs were still squeezing harvesting and haulage margins, adding pressure to the cost of moving logs and timber."
+        ],
+        "sourceLabel": "Sources:",
+        "sources": [
+          {
+            "text": "Stats NZ’s October fuel figures",
+            "href": "https://www.stats.govt.nz/news/petrol-and-diesel-prices-rise-in-october/"
+          },
+          {
+            "text": "FICA’s November market update",
+            "href": "https://www.fica.org.nz/blog/post/172417/market-update--november-2026/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 0,
+            "sourceLabel": "Sources:",
+            "sources": [
+              {
+                "text": "Stats NZ’s October fuel figures",
+                "href": "https://www.stats.govt.nz/news/petrol-and-diesel-prices-rise-in-october/"
+              },
+              {
+                "text": "FICA’s November market update",
+                "href": "https://www.fica.org.nz/blog/post/172417/market-update--november-2026/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "SAW POINT",
+        "paras": [
+          "The two Kaitāia closures show how quickly a region can lose processing capacity. After the veneer mill closed, some workers moved to Triboard. With that mill now winding down too, the question is whether processing will return to either site."
+        ],
+        "sourceLabel": "Source:",
+        "sources": [
+          {
+            "text": "Wood Central, 1 December",
+            "href": "https://woodcentral.com.au/triboard-mill-closure/"
+          }
+        ],
+        "sourceBlocks": [
+          {
+            "afterParagraphIndex": 0,
+            "sourceLabel": "Source:",
+            "sources": [
+              {
+                "text": "Wood Central, 1 December",
+                "href": "https://woodcentral.com.au/triboard-mill-closure/"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "worthReading": [],
+    "closing": [
+      "Saw Point is published monthly by FPX, Forest Products Exchange.",
+      "[Subscribe to Saw Point](https://www.fpx.nz/saw-point)."
+    ],
+    "keywords": [
+      "JUKEN WILL CLOSE ITS TRIBOARD MILL",
+      "NZ timber industry",
+      "New Zealand forestry",
+      "THE BIG STORY · JUKEN CONFIRMS CLOSURE OF KAITĀIA’S TRIBOARD MILL",
+      "MARKET UPDATE · NZ EXPORT LOG PRICES FIRM",
+      "DOMESTIC WATCH · STAND-ALONE HOUSES LEAD CONSENT GROWTH",
+      "EXPORT WATCH · ONE DEDICATED LOG BERTH AT KANDLA",
+      "PROCESSING WATCH · A TOUGH YEAR FOR NZ MILLS",
+      "ONE TO WATCH · DIESEL AND DELIVERED PRICES",
+      "SAW POINT"
+    ]
+  },
+  {
     "slug": "claymark-te-kuiti-sawmill-closure-saw-point-november-2026",
     "issue": "004",
     "month": "November",
