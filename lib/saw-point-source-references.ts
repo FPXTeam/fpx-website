@@ -53,33 +53,22 @@ export function extractSourceLinksFromHtml(html:string): ClipboardSourceLink[] {
 export function preservePastedSourceLinks(text:string, links:ClipboardSourceLink[]){
   let output=text;
   let applied=0;
-  // Mark occurrences in reverse positional order to avoid index shifts.
-  // A given link is associated with one occurrence in the pasted text.
   let searchFrom=0;
   const positions:{start:number;end:number;label:string;href:string}[]=[];
+  // A normalised index lookup handles Notion using typographic apostrophes
+  // in rich text and straight apostrophes in text/plain without altering
+  // the user's actual letters or character positions.
+  const normalise=(value:string)=>value.replace(/[’']/g,"'");
+  const normalisedText=normalise(text);
   for(const link of links){
-    let found=text.indexOf(link.label,searchFrom);
-    let matchLabel=link.label;
-    if(found<0){
-      // Notion sometimes uses straight quotes in the plain clipboard and
-      // curly quotes in rich clipboard. Match either while keeping the
-      // original plain-text spelling visible to readers.
-      const escaped=link.label.replace(/[.*+?^${}()|[\]\\]/g,"\\    const found=text.indexOf(link.label,searchFrom);
+    const found=normalisedText.indexOf(normalise(link.label),searchFrom);
     if(found<0)continue;
     const end=found+link.label.length;
-    positions.push({start:found,end,label:link.label,href:link.href});
-    searchFrom=end;")
-        .replace(/[’']/g,"[’']");
-      const matcher=new RegExp(escaped,"g");
-      matcher.lastIndex=searchFrom;
-      const match=matcher.exec(text);
-      if(match){found=match.index;matchLabel=match[0];}
-    }
-    if(found<0)continue;
-    const end=found+matchLabel.length;
-    positions.push({start:found,end,label:matchLabel,href:link.href});
+    const originalLabel=text.slice(found,end);
+    positions.push({start:found,end,label:originalLabel,href:link.href});
     searchFrom=end;
   }
+  // Apply from right to left so the offsets of earlier links do not shift.
   for(let i=positions.length-1;i>=0;i--){
     const p=positions[i];
     output=output.slice(0,p.start)+"["+p.label+"]("+p.href+")"+output.slice(p.end);
