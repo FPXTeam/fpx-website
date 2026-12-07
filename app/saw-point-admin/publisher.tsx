@@ -210,8 +210,8 @@ export default function SawPointPublisher(){
         <strong>Publication boundary check</strong>
         {documentParts.article?<p><strong>Article extracted.</strong> The first section through George's closing subscription line will be used without rewriting the article.</p>:<p>Paste the article to see what can be published.</p>}
         {documentParts.hasSuppliedCaption&&<p><strong>LinkedIn caption detected.</strong> George's original caption will be kept separate and used in Step 3, not published as article text.</p>}
-        {documentParts.hasInternalNotes&&<p><strong>Internal content excluded:</strong> {documentParts.excludedHeadings.join(", ")}. These sections are excluded from LinkedIn, Brevo and the FPX article.</p>
-        <p><strong>References:</strong> Inline source credits appear on separate Source:/Sources: lines without changing George's article wording. Only links actually included in your pasted Notion content are clickable.</p>}
+        {documentParts.hasInternalNotes&&<p><strong>Internal content excluded:</strong> {documentParts.excludedHeadings.join(", ")}. These sections are excluded from LinkedIn, Brevo and the FPX article.</p>}
+        <p><strong>References:</strong> Inline source credits appear on separate Source:/Sources: lines without changing George's article wording. Only links actually included in your pasted Notion content are clickable.</p>
         <details>
           <summary>Review exact article text selected for publication</summary>
           <textarea aria-label="Extracted article text, read only" rows={12} readOnly value={documentParts.article}/>
