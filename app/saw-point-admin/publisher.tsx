@@ -5,6 +5,7 @@ import { ArrowUpRight, CheckCircle2, ClipboardCopy, FileText, Mail, Send, Upload
 import SawPointCoverUpload from "./cover-upload";
 import { formatLinkedInBody, formatLinkedInHtml, monthLabel, type PreparedContent } from "../../lib/saw-point-publishing";
 import { splitSawPointDocument } from "../../lib/saw-point-document";
+import { extractSourceLinksFromHtml, preservePastedSourceLinks } from "../../lib/saw-point-source-references";
 import SawPointWebsitePreview from "./website-preview";
 import { renderSawPointBrevo } from "../../lib/saw-point-brevo";
 import "./publisher.css";
@@ -40,6 +41,7 @@ export default function SawPointPublisher(){
   const [deleteStatus,setDeleteStatus]=useState<Status>("idle");
   const [deleteMessage,setDeleteMessage]=useState("");
   const [richCopyMessage,setRichCopyMessage]=useState("");
+  const [pasteLinkMessage,setPasteLinkMessage]=useState("");
 
   useEffect(()=>{
     try{const stored=localStorage.getItem(STORAGE);if(stored){
@@ -59,6 +61,21 @@ export default function SawPointPublisher(){
     setPrepareStatus("idle");setPublishStatus("idle");setPrepareMessage("");setPublishMessage("");
     setMissingSources([]);
     setRichCopyMessage("");
+  }
+  function pasteNotionArticle(event:React.ClipboardEvent<HTMLTextAreaElement>){
+    const html=event.clipboardData.getData("text/html");
+    const text=event.clipboardData.getData("text/plain");
+    if(!html||!text)return;
+    const links=extractSourceLinksFromHtml(html);
+    if(!links.length){setPasteLinkMessage("No embedded hyperlinks were found in the copied selection. Reference names will remain visible, but URLs will need to be supplied.");return;}
+    const preserved=preservePastedSourceLinks(text,links);
+    if(!preserved.applied){setPasteLinkMessage("Link labels from Notion did not match the pasted text. Please review the references before publishing.");return;}
+    event.preventDefault();
+    const target=event.currentTarget;
+    const before=draft.body.slice(0,target.selectionStart);
+    const after=draft.body.slice(target.selectionEnd);
+    setInput("body",before+preserved.text+after);
+    setPasteLinkMessage(preserved.applied+" hyperlink"+(preserved.applied===1?"":"s")+" preserved from Notion. The source names and links will appear correctly in LinkedIn and FPX article previews."+(preserved.applied<links.length?" Some links could not be matched. Review references before publishing.":""));
   }
   const documentParts=useMemo(()=>splitSawPointDocument(draft.body),[draft.body]);
   const emailSubject="Saw Point | Issue "+draft.issue.padStart(3,"0")+" | "+monthLabel(draft.date);
@@ -186,12 +203,15 @@ export default function SawPointPublisher(){
         <label><span>Issue month and year</span><input value={draft.date} onChange={e=>setInput("date",e.target.value)} placeholder="DECEMBER 2026"/></label>
       </div>
       <label><span>Issue title</span><input value={draft.title} onChange={e=>setInput("title",e.target.value)} placeholder="THE BIG STORY: ..."/></label>
-      <label><span>Final approved article / full Notion handoff</span><textarea rows={18} value={draft.body} onChange={e=>setInput("body",e.target.value)} placeholder="Paste George's approved article and any attached LinkedIn caption, source log or internal notes. Only the public article will be prepared."/></label>
+      <label><span>Final approved article / full Notion handoff</span><textarea rows={18} value={draft.body} onChange={e=>setInput("body",e.target.value)} onPaste={pasteNotionArticle} placeholder="Paste George's approved article and any attached LinkedIn caption, source log or internal notes. Only the public article will be prepared."/></label>
+      <p className="spap-paste-help">Paste directly from Notion using regular paste (Cmd+V) to preserve its embedded source hyperlinks. References at the end of paragraphs will display separately under Source: or Sources:. If your copy has no embedded URLs, they will not be invented.</p>
+      {pasteLinkMessage&&<div className="spap-status" role="status" aria-live="polite">{pasteLinkMessage}</div>}
       <div className="spap-extraction" aria-live="polite">
         <strong>Publication boundary check</strong>
         {documentParts.article?<p><strong>Article extracted.</strong> The first section through George's closing subscription line will be used without rewriting the article.</p>:<p>Paste the article to see what can be published.</p>}
         {documentParts.hasSuppliedCaption&&<p><strong>LinkedIn caption detected.</strong> George's original caption will be kept separate and used in Step 3, not published as article text.</p>}
         {documentParts.hasInternalNotes&&<p><strong>Internal content excluded:</strong> {documentParts.excludedHeadings.join(", ")}. These sections are excluded from LinkedIn, Brevo and the FPX article.</p>}
+        <p><strong>References:</strong> Inline source credits appear on separate Source:/Sources: lines without changing George's article wording. Only links actually included in your pasted Notion content are clickable.</p>
         <details>
           <summary>Review exact article text selected for publication</summary>
           <textarea aria-label="Extracted article text, read only" rows={12} readOnly value={documentParts.article}/>

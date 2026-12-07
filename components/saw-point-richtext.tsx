@@ -30,8 +30,30 @@ export function approvedInline(text: string): ReactNode[] {
   return output;
 }
 
-export function approvedParagraphs(paras: string[]): ReactNode[] {
+export type PositionedSource = {
+  afterParagraphIndex: number;
+  sourceLabel: string;
+  sources: {text:string;href:string}[];
+};
+
+function renderSources(source: PositionedSource, key:string) {
+  return <div key={key} className="spn-sources spwp-article-source">
+    <strong>{source.sourceLabel}</strong>{" "}
+    {source.sources.map((ref,index)=><span key={index}>
+      {ref.href
+        ? <a href={ref.href} target="_blank" rel="noopener noreferrer">{ref.text}</a>
+        : ref.text}
+      {index < source.sources.length - 1 ? " · " : ""}
+    </span>)}
+  </div>;
+}
+
+export function approvedParagraphs(paras: string[], positions?: PositionedSource[]): ReactNode[] {
   const out: ReactNode[] = [];
+  const after = (index:number) => {
+    positions?.filter(block => block.afterParagraphIndex === index)
+      .forEach((source,i)=>out.push(renderSources(source,"source-"+index+"-"+i)));
+  };
   for (let i = 0; i < paras.length;) {
     if (/^\s*[-•]\s+/.test(paras[i])) {
       const bullets: string[] = [];
@@ -42,8 +64,10 @@ export function approvedParagraphs(paras: string[]): ReactNode[] {
       out.push(<ul key={"list-"+first} className="spn-original-bullets">
         {bullets.map((text,j)=><li key={j}>{approvedInline(text)}</li>)}
       </ul>);
+      for(let j=first;j<i;j++)after(j);
     } else {
       out.push(<p key={"para-"+i}>{approvedInline(paras[i])}</p>);
+      after(i);
       i++;
     }
   }

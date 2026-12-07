@@ -1,5 +1,5 @@
 export type SourceLink = {text:string;href:string};
-export type StorySection = {heading:string;paras:string[];sourceLabel:string;sources:SourceLink[]};
+export type StorySection = {heading:string;paras:string[];sourceLabel:string;sources:SourceLink[];sourceBlocks?:{afterParagraphIndex:number;sourceLabel:string;sources:SourceLink[]}[]};
 export type WorthReading = {title:string;description:string;action:string;href:string};
 export type PreparedContent = {
   excerpt:string;caption:string;emailHeadline:string;emailIntro:string;preheader:string;teaser:string;
@@ -7,6 +7,7 @@ export type PreparedContent = {
 };
 
 import { splitSawPointDocument } from "./saw-point-document";
+import { sourcePieces, splitTrailingSourceReferences } from "./saw-point-source-references";
 export type ArticleBlock = {kind:"heading"|"paragraph"|"bullet"|"source"|"reading-title"|"reading-description"|"signoff"|"divider"|"metadata"|"byline";text:string};
 const HEAD=/^(?:THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|PROCESSING WATCH|ONE TO WATCH|SAW POINT|WORTH READING THIS MONTH)(?::|\s*·\s*|$)/i;
 const END=/^(?:Saw Point is published|Written by George Harman|Looking for timber\?|Subscribe at\b|Subscribe to Saw Point\b)/i;
@@ -59,6 +60,12 @@ export function parseArticleBlocks(raw:string):ArticleBlock[]{
     }
     if(/^Sources?:\s*/i.test(text)){result.push({kind:"source",text});continue;}
     if(/^[-•]\s+/.test(text)){result.push({kind:"bullet",text:text.replace(/^[-•]\s+/,"")});continue;}
+    const inlineSources=splitTrailingSourceReferences(text);
+    if(inlineSources){
+      result.push({kind:"paragraph",text:inlineSources.paragraph});
+      result.push({kind:"source",text:inlineSources.sourcesLine});
+      continue;
+    }
     result.push({kind:"paragraph",text});
   }
   return result;
@@ -108,13 +115,18 @@ export function formatLinkedInHtml(raw:string,title:string=""):string{
 }
 
 function parseSourceLine(block:string):{sourceLabel:string;sources:SourceLink[]}{
-  const sourceLabel=/^Sources:/i.test(block)?"Sources:":"Source:";
-  const text=block.replace(/^Sources?:\s*/i,"");
-  const markdown=[...text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g)];
-  if(markdown.length)return {sourceLabel,sources:markdown.map(m=>({text:m[1],href:m[2]}))};
-  const urls=text.match(/https?:\/\/[^\s<>]+/g);
-  if(urls?.length)return {sourceLabel,sources:urls.map(href=>({text:text.replace(href,"").trim()||href,href:href.replace(/[.,;]$/,"")}))};
-  return {sourceLabel,sources:[{text,href:""}]};
+  const text=block.replace(/^Sources?:\s*/i,"").trim();
+  const entries=sourcePieces(text);
+  const sources:SourceLink[]=entries.map(entry=>{
+    const link=/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/.exec(entry);
+    if(link)return {text:link[1],href:link[2]};
+    // A citation can also contain a plain publisher name and an inline URL.
+    // Keep the original description, but do not guess a missing URL.
+    const explicit=/(https?:\/\/[^\s<>]+)/.exec(entry);
+    if(explicit)return {text:entry.replace(explicit[1],"").trim()||explicit[1],href:explicit[1].replace(/[.,;]$/,"")};
+    return {text:entry,href:""};
+  });
+  return {sourceLabel:/^Sources:/i.test(block)?"Sources:":"Source:",sources};
 }
 
 export function parseApprovedArticle(raw:string,title:string){
@@ -130,7 +142,7 @@ export function parseApprovedArticle(raw:string,title:string){
     if(block.kind==="byline"){authorByline=block.text;continue;}
     if(block.kind==="heading"){
       if(/^WORTH READING THIS MONTH$/i.test(block.text)){section=null;continue;}
-      section={heading:block.text,paras:[],sourceLabel:"",sources:[]};sections.push(section);
+      section={heading:block.text,paras:[],sourceLabel:"",sources:[],sourceBlocks:[]};sections.push(section);
       continue;
     }
     if(block.kind==="reading-title"){
@@ -143,11 +155,12 @@ export function parseApprovedArticle(raw:string,title:string){
     }
     if(block.kind==="signoff"){closing.push(block.text);continue;}
     if(block.kind==="divider")continue;
-    if(!section){section={heading:title,paras:[],sourceLabel:"",sources:[]};sections.push(section);}
+    if(!section){section={heading:title,paras:[],sourceLabel:"",sources:[],sourceBlocks:[]};sections.push(section);}
     if(block.kind==="source"){
       const parsed=parseSourceLine(block.text);
       section.sourceLabel=parsed.sourceLabel;
       section.sources.push(...parsed.sources);
+      section.sourceBlocks?.push({afterParagraphIndex:section.paras.length-1,sourceLabel:parsed.sourceLabel,sources:parsed.sources});
     }else section.paras.push(block.kind==="bullet"?"- "+block.text:block.text);
   }
   return {sections,worthReading,closing,introduction:"",openingQuote:"",authorByline,suppliedIssueName,
