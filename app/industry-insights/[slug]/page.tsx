@@ -128,7 +128,7 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
                 {approvedParagraphs(section.paras)}
                 {section.sources.length > 0 && <div className="spn-sources">
                   <span>{section.sourceLabel}</span>{" "}
-                  {section.sources.map((source, i) => <span key={source.href + i}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a> : source.text}{i < section.sources.length - 1 ? " " : ""}</span>)}
+                  {section.sources.map((source, i) => <span key={source.href + i}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a> : source.text}{i < section.sources.length - 1 ? " · " : ""}</span>)}
                 </div>}
               </section>)}
               {issue.worthReading.length>0 && <section className="spn-section spn-reading" id="worth-reading">
