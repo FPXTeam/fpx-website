@@ -74,7 +74,7 @@ export function linkedInArticleBlocks(raw:string,title:string=""):ArticleBlock[]
 }
 
 export function formatLinkedInBody(raw:string,title:string=""):string{
-  return linkedInArticleBlocks(raw,title).map(b=>b.kind==="divider"?"---":b.text).join("\n\n");
+  return linkedInArticleBlocks(raw,title).map(b=>b.kind==="divider"?"---":b.kind==="bullet"?"- "+b.text:b.text).join("\n\n");
 }
 
 function inlineHtml(raw:string):string{
