@@ -1,5 +1,5 @@
 export type SourceLink = {text:string;href:string};
-export type StorySection = {heading:string;paras:string[];sourceLabel:string;sources:SourceLink[]};
+export type StorySection = {heading:string;paras:string[];sourceLabel:string;sources:SourceLink[];sourceBlocks?:{afterParagraphIndex:number;sourceLabel:string;sources:SourceLink[]}[]};
 export type WorthReading = {title:string;description:string;action:string;href:string};
 export type PreparedContent = {
   excerpt:string;caption:string;emailHeadline:string;emailIntro:string;preheader:string;teaser:string;
@@ -142,7 +142,7 @@ export function parseApprovedArticle(raw:string,title:string){
     if(block.kind==="byline"){authorByline=block.text;continue;}
     if(block.kind==="heading"){
       if(/^WORTH READING THIS MONTH$/i.test(block.text)){section=null;continue;}
-      section={heading:block.text,paras:[],sourceLabel:"",sources:[]};sections.push(section);
+      section={heading:block.text,paras:[],sourceLabel:"",sources:[],sourceBlocks:[]};sections.push(section);
       continue;
     }
     if(block.kind==="reading-title"){
@@ -155,11 +155,12 @@ export function parseApprovedArticle(raw:string,title:string){
     }
     if(block.kind==="signoff"){closing.push(block.text);continue;}
     if(block.kind==="divider")continue;
-    if(!section){section={heading:title,paras:[],sourceLabel:"",sources:[]};sections.push(section);}
+    if(!section){section={heading:title,paras:[],sourceLabel:"",sources:[],sourceBlocks:[]};sections.push(section);}
     if(block.kind==="source"){
       const parsed=parseSourceLine(block.text);
       section.sourceLabel=parsed.sourceLabel;
       section.sources.push(...parsed.sources);
+      section.sourceBlocks?.push({afterParagraphIndex:section.paras.length-1,sourceLabel:parsed.sourceLabel,sources:parsed.sources});
     }else section.paras.push(block.kind==="bullet"?"- "+block.text:block.text);
   }
   return {sections,worthReading,closing,introduction:"",openingQuote:"",authorByline,suppliedIssueName,
