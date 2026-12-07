@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Eye, FileText, LayoutGrid, Newspaper } from "lucide-react";
 import { monthLabel, parseApprovedArticle } from "../../lib/saw-point-publishing";
+import { approvedInline, approvedParagraphs } from "../../components/saw-point-richtext";
 import "./website-preview.css";
 
 type PreviewTab="saw-point"|"insights"|"article";
@@ -13,7 +14,7 @@ export default function SawPointWebsitePreview({draft}:{draft:DraftContent}) {
   const parsed=useMemo(()=>parseApprovedArticle(draft.body,draft.title),[draft.body,draft.title]);
   const issue=draft.issue.padStart(3,"0");
   const month=monthLabel(draft.date);
-  const headline=draft.title.replace(/^THE BIG STORY:\s*/i,"").trim();
+  const headline=draft.title.replace(/^THE BIG STORY\s*(?::|·)\s*/i,"").trim();
   const articleTitle=headline+" | Saw Point "+month;
   const showCover=/^https:\/\/www\.fpx\.nz\/images\/(?:saw-point\/covers\/)?[^?#]+\.(?:png|jpe?g|webp)$/i.test(draft.coverUrl);
   const cover=showCover?<img src={draft.coverUrl} alt={"Saw Point Issue "+issue+" cover preview"} loading="lazy"/>:
@@ -76,23 +77,23 @@ export default function SawPointWebsitePreview({draft}:{draft:DraftContent}) {
           <span>TIMBER NEWS &nbsp;&nbsp; SAW POINT · ISSUE {issue}</span>
           <h2>{articleTitle}</h2>
           <p>{draft.excerpt||"The generated short archive summary will appear here."}</p>
-          <small>By George Harman, Director, FPX &nbsp; · &nbsp; Full Saw Point issue</small>
+          <small>{parsed.authorByline||"By George Harman, Director, FPX"} &nbsp; · &nbsp; Full Saw Point issue</small>
         </div>
         <div className="spwp-article-cover">{cover}</div>
         <div className="spwp-article-body">
           <p className="spwp-article-issue">Saw Point | Issue {issue} | {month}</p>
           {parsed.sections.map((section,index)=><section key={index}>
             <h3>{section.heading}</h3>
-            {section.paras.map((paragraph,j)=><p key={j}>{paragraph}</p>)}
+            {approvedParagraphs(section.paras)}
             {section.sources.length>0&&<p className="spwp-article-source"><strong>{section.sourceLabel}</strong>{" "}{section.sources.map((source,k)=><span key={k}>{source.text}{k<section.sources.length-1?"; ":""}</span>)}</p>}
           </section>)}
           {parsed.worthReading.length>0&&<section>
             <h3>WORTH READING THIS MONTH</h3>
-            {parsed.worthReading.map((item,i)=><p key={i}><strong>{item.title}</strong>{item.description?" "+item.description:""}</p>)}
+            {parsed.worthReading.map((item,i)=><p key={i}><strong>{approvedInline(item.title)}</strong>{item.description?" "+item.description:""}</p>)}
           </section>}
           <div className="spwp-article-signoff">
-            {parsed.closing.map((line,i)=><p key={i}>{line}</p>)}
-            {!parsed.closing.some(line=>/^Subscribe at\b/i.test(line))&&<p>Subscribe at fpx.nz/saw-point</p>}
+            {parsed.closing.map((line,i)=><p key={i}>{approvedInline(line)}</p>)}
+            {parsed.closing.length===0&&<p>Subscribe at fpx.nz/saw-point</p>}
           </div>
           <p className="spwp-preview-note">Article wording above comes from the approved body you pasted. Missing source URLs remain plain text and must be verified before publication.</p>
         </div>

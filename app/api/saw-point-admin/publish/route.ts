@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseApprovedArticle, monthLabel, dateMonth, type PreparedContent } from "../../../../lib/saw-point-publishing";
+import { splitSawPointDocument } from "../../../../lib/saw-point-document";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -21,7 +22,9 @@ export async function POST(request:Request){
   const issue=String(input.issue||"").trim().padStart(3,"0");
   const date=String(input.date||"").trim().toUpperCase();
   const title=String(input.title||"").trim();
-  const body=String(input.body||"").trim();
+  // Fail closed for supplied editorial handoffs: publish only the article slice.
+  const document=splitSawPointDocument(String(input.body||""));
+  const body=document.article;
   const excerpt=String(input.excerpt||"").trim();
   const caption=String(input.caption||"").trim();
   const linkedinUrl=String(input.linkedinUrl||"").trim();
@@ -32,6 +35,9 @@ export async function POST(request:Request){
   if(!validLinkedIn(linkedinUrl))return NextResponse.json({error:"Add the final LinkedIn newsletter URL after posting the issue."},{status:400});
   if(!validCover(coverImage))return NextResponse.json({error:"Use the permanent FPX image URL created in Step 01."},{status:400});
   if(body.length>120000)return NextResponse.json({error:"Article is too long for this publishing workflow."},{status:413});
+  if(/\[published issue (?:link|url)(?: pending)?\]/i.test(caption)){
+    return NextResponse.json({error:"Replace the [published issue link] placeholder in the LinkedIn caption before publishing."},{status:400});
+  }
 
   const token=process.env.GITHUB_PUBLISH_TOKEN;
   const repo=process.env.GITHUB_REPO||"FPXTeam/fpx-website";
@@ -61,7 +67,7 @@ export async function POST(request:Request){
       return NextResponse.json({error:"Issue "+issue+" already exists. Nothing was overwritten."},{status:409});
     }
     const parsed=parseApprovedArticle(body,title);
-    const headline=title.replace(/^THE BIG STORY:\s*/i,"").trim();
+    const headline=title.replace(/^THE BIG STORY\s*(?::|·)\s*/i,"").trim();
     const month=dateMonth(date);
     const slug=slugify(headline)+"-saw-point-"+slugify(monthLabel(date));
     const publishedAt=new Date().toISOString().slice(0,10);
@@ -75,6 +81,7 @@ export async function POST(request:Request){
       description:excerpt.slice(0,200),summary:excerpt,
       linkedinUrl,coverImage,coverAlt,
       introduction:parsed.introduction,openingQuote:parsed.openingQuote,
+      authorByline:parsed.authorByline,
       sections:parsed.sections,worthReading:parsed.worthReading,closing:parsed.closing,
       keywords:Array.from(new Set([headline,"NZ timber industry","New Zealand forestry",...parsed.sections.map(s=>s.heading.slice(0,80))])).slice(0,10)
     };

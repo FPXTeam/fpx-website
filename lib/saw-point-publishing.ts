@@ -6,9 +6,10 @@ export type PreparedContent = {
   storySummaries:{title:string;summary:string}[];source:"ai"|"structured"
 };
 
-export type ArticleBlock = {kind:"heading"|"paragraph"|"source"|"reading-title"|"reading-description"|"signoff"|"divider";text:string};
-const HEAD=/^(?:THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|ONE TO WATCH|SAW POINT|WORTH READING THIS MONTH)(?::|$)/i;
-const END=/^(?:Saw Point is published|Written by George Harman|Looking for timber\?|Subscribe at\b)/i;
+import { splitSawPointDocument } from "./saw-point-document";
+export type ArticleBlock = {kind:"heading"|"paragraph"|"bullet"|"source"|"reading-title"|"reading-description"|"signoff"|"divider"|"metadata"|"byline";text:string};
+const HEAD=/^(?:THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|PROCESSING WATCH|ONE TO WATCH|SAW POINT|WORTH READING THIS MONTH)(?::|\s*·\s*|$)/i;
+const END=/^(?:Saw Point is published|Written by George Harman|Looking for timber\?|Subscribe at\b|Subscribe to Saw Point\b)/i;
 const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
 
 export function normalizeBody(raw:string){
@@ -20,27 +21,29 @@ export function normalizeBody(raw:string){
 export function monthLabel(raw:string){let v=raw.toUpperCase();let i=MONTHS.findIndex(m=>v.includes(m));let yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0?raw:(MONTHS[i][0]+MONTHS[i].slice(1).toLowerCase()+" "+yr);}
 export function dateMonth(raw:string){let v=raw.toUpperCase();let i=MONTHS.findIndex(m=>v.includes(m));let yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0||!yr?"":yr+"-"+String(i+1).padStart(2,"0");}
 export function escapeHtml(raw:string){return raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
-export function toHeadline(heading:string){return heading.replace(/^(THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|ONE TO WATCH):\s*/i,"").trim();}
+export function toHeadline(heading:string){return heading.replace(/^(THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|PROCESSING WATCH|ONE TO WATCH)(?::|\s*·\s*)\s*/i,"").trim();}
 function shorten(value:string,n=190){const clean=value.replace(/\s+/g," ").trim();if(clean.length<=n)return clean;const sentence=clean.match(/^[^.!?]+[.!?]+/)?.[0];return sentence&&sentence.length<=n?sentence:clean.slice(0,n).replace(/\s+\S*$/,"").trim()+"…";}
 
 function stripBlockMarkdown(raw:string){
   // Notion exports sometimes place Markdown heading markers in the copied text.
   const value=raw.replace(/^#{1,6}\s+/,"").trim();
-  return /^\*\*[^*].*[^*]\*\*$/.test(value)?value.slice(2,-2).trim():value;
+  return /^\*{1,2}[^*].*[^*]\*{1,2}$/.test(value)?value.replace(/^\*{1,2}|\*{1,2}$/g,"").trim():value;
 }
 function heading(value:string){return HEAD.test(stripBlockMarkdown(value));}
 function sameHeading(a:string,b:string){
-  const plain=(v:string)=>stripBlockMarkdown(v).toLocaleLowerCase("en-NZ").replace(/\s+/g," ").trim();
+  const plain=(v:string)=>stripBlockMarkdown(v).toLocaleLowerCase("en-NZ").replace(/[·:]/g," ").replace(/\s+/g," ").trim();
   return plain(a)===plain(b);
 }
 
 export function parseArticleBlocks(raw:string):ArticleBlock[]{
   const result:ArticleBlock[]=[];
   let reading=false,signoff=false,expectsReadingTitle=true;
-  for(const line of normalizeBody(raw).split("\n")){
+  for(const line of normalizeBody(splitSawPointDocument(raw).article).split("\n")){
     if(!line.trim())continue;
     const text=stripBlockMarkdown(line);
     if(/^(-{3,}|\*{3,})$/.test(text)){result.push({kind:"divider",text:""});continue;}
+    if(/^Saw Point\s*\|\s*Issue\s+\d+/i.test(text)){result.push({kind:"metadata",text});continue;}
+    if(/^By George Harman\b/i.test(text)){result.push({kind:"byline",text});continue;}
     if(END.test(text))signoff=true;
     if(signoff){result.push({kind:"signoff",text});continue;}
     if(heading(text)){
@@ -55,13 +58,14 @@ export function parseArticleBlocks(raw:string):ArticleBlock[]{
       continue;
     }
     if(/^Sources?:\s*/i.test(text)){result.push({kind:"source",text});continue;}
+    if(/^[-•]\s+/.test(text)){result.push({kind:"bullet",text:text.replace(/^[-•]\s+/,"")});continue;}
     result.push({kind:"paragraph",text});
   }
   return result;
 }
 
 export function linkedInArticleBlocks(raw:string,title:string=""):ArticleBlock[]{
-  const blocks=parseArticleBlocks(raw);
+  const blocks=parseArticleBlocks(raw).filter(b=>b.kind!=="metadata"&&b.kind!=="byline");
   // The top headline belongs in LinkedIn's separate article TITLE field,
   // not repeated above its first paragraph in the article BODY.
   const first=blocks.findIndex(b=>b.kind!=="divider");
@@ -70,20 +74,29 @@ export function linkedInArticleBlocks(raw:string,title:string=""):ArticleBlock[]
 }
 
 export function formatLinkedInBody(raw:string,title:string=""):string{
-  return linkedInArticleBlocks(raw,title).map(b=>b.kind==="divider"?"---":b.text).join("\n\n");
+  return linkedInArticleBlocks(raw,title).map(b=>b.kind==="divider"?"---":b.kind==="bullet"?"- "+b.text:b.text).join("\n\n");
 }
 
 function inlineHtml(raw:string):string{
-  // Escape first, then link the explicit subscription URL. Never guess source links.
-  return escapeHtml(raw).replace(
-    /\b(https?:\/\/(?:www\.)?fpx\.nz\/saw-point|fpx\.nz\/saw-point)\b/g,
-    value=>'<a href="https://www.fpx.nz/saw-point">'+value+"</a>"
-  );
+  // Render only author-supplied inline formatting; never invent sources or links.
+  // HTML is escaped before the limited Markdown tokens are transformed.
+  let escaped=escapeHtml(raw);
+  escaped=escaped.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  escaped=escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_match,label,href)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+label+"</a>");
+  // Plain subscription URL is linked only if no other explicit Markdown link
+  // was supplied in the line, avoiding nested anchors.
+  if(!/\[[^\]]+\]\(https?:\/\//.test(raw)){
+    escaped=escaped.replace(/\b(?:https?:\/\/(?:www\.)?)?fpx\.nz\/saw-point\b/g,
+      value=>'<a href="https://www.fpx.nz/saw-point">'+value+"</a>");
+  }
+  return escaped;
 }
 export function formatLinkedInHtml(raw:string,title:string=""):string{
   return linkedInArticleBlocks(raw,title).map(block=>{
     const text=inlineHtml(block.text);
     if(block.kind==="heading")return "<h2><strong>"+text+"</strong></h2>";
+    if(block.kind==="bullet")return "<p>• "+text+"</p>";
     if(block.kind==="reading-title")return "<p><strong>"+text+"</strong></p>";
     if(block.kind==="source"){
       const match=/^(Sources?:)(.*)$/i.exec(block.text);
@@ -110,7 +123,11 @@ export function parseApprovedArticle(raw:string,title:string){
   const worthReading:WorthReading[]=[];
   const closing:string[]=[];
   let section:StorySection|null=null;
+  let authorByline="";
+  let suppliedIssueName="";
   for(const block of blocks){
+    if(block.kind==="metadata"){suppliedIssueName=block.text;continue;}
+    if(block.kind==="byline"){authorByline=block.text;continue;}
     if(block.kind==="heading"){
       if(/^WORTH READING THIS MONTH$/i.test(block.text)){section=null;continue;}
       section={heading:block.text,paras:[],sourceLabel:"",sources:[]};sections.push(section);
@@ -131,9 +148,9 @@ export function parseApprovedArticle(raw:string,title:string){
       const parsed=parseSourceLine(block.text);
       section.sourceLabel=parsed.sourceLabel;
       section.sources.push(...parsed.sources);
-    }else section.paras.push(block.text);
+    }else section.paras.push(block.kind==="bullet"?"- "+block.text:block.text);
   }
-  return {sections,worthReading,closing,introduction:"",openingQuote:"",
+  return {sections,worthReading,closing,introduction:"",openingQuote:"",authorByline,suppliedIssueName,
     missingSourceUrls:sections.flatMap(s=>s.sources.filter(link=>!link.href).map(link=>s.heading+": "+link.text))};
 }
 

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, CheckCircle2, ClipboardCopy, FileText, Mail, Send, Upload, XCircle } from "lucide-react";
 import SawPointCoverUpload from "./cover-upload";
 import { formatLinkedInBody, formatLinkedInHtml, monthLabel, type PreparedContent } from "../../lib/saw-point-publishing";
+import { splitSawPointDocument } from "../../lib/saw-point-document";
 import SawPointWebsitePreview from "./website-preview";
 import { renderSawPointBrevo } from "../../lib/saw-point-brevo";
 import "./publisher.css";
@@ -59,6 +60,7 @@ export default function SawPointPublisher(){
     setMissingSources([]);
     setRichCopyMessage("");
   }
+  const documentParts=useMemo(()=>splitSawPointDocument(draft.body),[draft.body]);
   const emailSubject="Saw Point | Issue "+draft.issue.padStart(3,"0")+" | "+monthLabel(draft.date);
   const formattedBody=useMemo(()=>formatLinkedInBody(draft.body,draft.title),[draft.body,draft.title]);
   const richBody=useMemo(()=>formatLinkedInHtml(draft.linkedinBody||draft.body,draft.title),[draft.linkedinBody,draft.body,draft.title]);
@@ -107,7 +109,7 @@ export default function SawPointPublisher(){
     link.click();URL.revokeObjectURL(url);
   }
   async function prepare(){
-    if(!draft.issue||!draft.date||!draft.title||draft.body.trim().length<120){
+    if(!draft.issue||!draft.date||!draft.title||documentParts.article.trim().length<120){
       setPrepareStatus("error");setPrepareMessage("Enter the issue number, month and year, issue title, and George's final approved article.");return;
     }
     setPrepareStatus("working");setPrepareMessage("Preparing article summary, LinkedIn caption and Brevo text from the approved copy...");
@@ -142,7 +144,7 @@ export default function SawPointPublisher(){
     setPublishStatus("working");setPublishMessage("Publishing the full approved issue and updating both website pages...");
     try{
       const res=await fetch("/api/saw-point-admin/publish",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({...draft,issue:draft.issue.padStart(3,"0")})});
+        body:JSON.stringify({...draft,body:documentParts.article,issue:draft.issue.padStart(3,"0")})});
       const data=await res.json();
       if(!res.ok||!data.commitSha)throw new Error(data.error||"Unable to publish the issue.");
       setArticleUrl(data.articleUrl||"");
@@ -163,7 +165,7 @@ export default function SawPointPublisher(){
       setDeleteIssue("");
     }catch(error){setDeleteStatus("error");setDeleteMessage(error instanceof Error?error.message:"Deletion failed.");}
   }
-  const canPrepare=!!draft.issue&&!!draft.date&&!!draft.title&&draft.body.trim().length>=120;
+  const canPrepare=!!draft.issue&&!!draft.date&&!!draft.title&&documentParts.article.trim().length>=120;
   const canPublish=!!draft.prepared&&!!draft.excerpt&&!!draft.caption&&draft.approved&&looksHosted(draft.coverUrl)&&validLinkedIn(draft.linkedinUrl);
   return <div className="spap-wrap">
     <header className="spap-top">
@@ -178,13 +180,23 @@ export default function SawPointPublisher(){
     <section className="spap-panel" aria-labelledby="spap-step2">
       <span className="spap-kicker">STEP 02 · APPROVED ARTICLE</span>
       <h2 id="spap-step2">Paste George's final copy.</h2>
-      <p>Use the article approved by George. No LinkedIn URL is needed yet. Headings, paragraphs, figures and sources are kept intact.</p>
+      <p>Paste George’s complete approved handoff from Notion, even if it includes a separate LinkedIn caption and internal review notes. The publisher extracts only the article for LinkedIn and FPX. Nothing is rewritten.</p>
       <div className="spap-grid">
         <label><span>Issue number</span><input value={draft.issue} onChange={e=>setInput("issue",e.target.value)} placeholder="005" inputMode="numeric" maxLength={3}/></label>
         <label><span>Issue month and year</span><input value={draft.date} onChange={e=>setInput("date",e.target.value)} placeholder="DECEMBER 2026"/></label>
       </div>
       <label><span>Issue title</span><input value={draft.title} onChange={e=>setInput("title",e.target.value)} placeholder="THE BIG STORY: ..."/></label>
-      <label><span>Final approved article body</span><textarea rows={18} value={draft.body} onChange={e=>setInput("body",e.target.value)} placeholder="Paste the entire approved newsletter article, including source references and Worth Reading..."/></label>
+      <label><span>Final approved article / full Notion handoff</span><textarea rows={18} value={draft.body} onChange={e=>setInput("body",e.target.value)} placeholder="Paste George's approved article and any attached LinkedIn caption, source log or internal notes. Only the public article will be prepared."/></label>
+      <div className="spap-extraction" aria-live="polite">
+        <strong>Publication boundary check</strong>
+        {documentParts.article?<p><strong>Article extracted.</strong> The first section through George's closing subscription line will be used without rewriting the article.</p>:<p>Paste the article to see what can be published.</p>}
+        {documentParts.hasSuppliedCaption&&<p><strong>LinkedIn caption detected.</strong> George's original caption will be kept separate and used in Step 3, not published as article text.</p>}
+        {documentParts.hasInternalNotes&&<p><strong>Internal content excluded:</strong> {documentParts.excludedHeadings.join(", ")}. These sections are excluded from LinkedIn, Brevo and the FPX article.</p>}
+        <details>
+          <summary>Review exact article text selected for publication</summary>
+          <textarea aria-label="Extracted article text, read only" rows={12} readOnly value={documentParts.article}/>
+        </details>
+      </div>
       <label><span>Hosted cover image URL from Step 01</span><input value={draft.coverUrl} onChange={e=>setField("coverUrl",e.target.value)} placeholder="https://www.fpx.nz/images/saw-point/covers/..." /></label>
       <button type="button" className="spap-primary" disabled={!canPrepare||prepareStatus==="working"} onClick={prepare}>
         <FileText size={17}/>{prepareStatus==="working"?"Generating materials...":"Generate archive summary, caption and email content"}
@@ -211,10 +223,10 @@ export default function SawPointPublisher(){
       <label><span>Generated short archive summary (editable)</span><textarea rows={3} value={draft.excerpt} onChange={e=>setField("excerpt",e.target.value)}/></label>
       <div className="spap-inline"><strong>LinkedIn post caption</strong><button type="button" onClick={()=>copy(draft.caption)}><ClipboardCopy size={15}/> Copy caption</button></div>
       <textarea rows={11} value={draft.caption} onChange={e=>setField("caption",e.target.value)}/>
-      <div className="spap-note">Generation mode: {draft.prepared.source==="ai"?"AI-assisted draft":"Structured draft from article text"}. Review all numbers, headlines and wording before posting.</div>
+      <div className="spap-note">{documentParts.hasSuppliedCaption?"LinkedIn caption: supplied by George, not generated or rewritten.":"LinkedIn caption: "+(draft.prepared.source==="ai"?"AI-assisted draft":"Structured draft from article text")+". Review before posting."} Only the approved article is used for website publication and email summaries.</div>
       {missingSources.length>0&&<div className="spap-warning"><strong>Source references missing clickable URLs</strong><p>These source descriptions will be preserved, but won't be linked automatically. Add verified URLs to the approved article if available.</p><ul>{missingSources.slice(0,10).map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
     </section>}
-    {draft.prepared&&<SawPointWebsitePreview draft={{issue:draft.issue,date:draft.date,title:draft.title,body:draft.body,excerpt:draft.excerpt,coverUrl:draft.coverUrl,linkedinUrl:draft.linkedinUrl}}/>}
+    {draft.prepared&&<SawPointWebsitePreview draft={{issue:draft.issue,date:draft.date,title:draft.title,body:documentParts.article,excerpt:draft.excerpt,coverUrl:draft.coverUrl,linkedinUrl:draft.linkedinUrl}}/>}
     {draft.prepared&&<section className="spap-panel" aria-labelledby="spap-step4">
       <span className="spap-kicker">STEP 04 · LINKEDIN PUBLISHED</span>
       <h2 id="spap-step4">Paste the final LinkedIn link.</h2>

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BookOpen, Mail } from "lucide-react";
 import { Shell } from "@/components/site-shell";
 import issues from "@/data/industry-news.json";
+import { approvedParagraphs } from "@/components/saw-point-richtext";
 import "@/components/master-site.css";
 import "@/components/premium-clean-sitewide.css";
 import "@/components/revised-pages.css";
@@ -81,6 +82,7 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
     if (/^submit a sourcing request$/i.test(piece)) return <Link key={i} href="/fpx-sourcing">{piece}</Link>;
     return piece;
   });
+  const authorByline = (issue as Insight & {authorByline?:string}).authorByline;
   const related = issue.issue === "001"
     ? [{ href: "/manufacturing", title: "Manufacturing timber" }, { href: "/timber-growth-rings", title: "Radiata Pine characteristics" }, { href: "/the-science-of-kiln-drying", title: "The science of kiln drying" }, { href: "/fpx-sourcing", title: "FPX timber sourcing" }]
     : [{ href: "/timber", title: "Explore the FPX timber range" }, { href: "/manufacturing", title: "Manufacturing timber" }, { href: "/fpx-intelligence", title: "FPX industry indicators" }, { href: "/the-science-of-kiln-drying", title: "Timber kiln drying guide" }];
@@ -97,7 +99,7 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
           <h1>{issue.headline}<span> | Saw Point {issue.month} {issue.year}</span></h1>
           <p>{issue.summary}</p>
           <div className="spn-byline">
-            <span>By <Link href="/about-us">George Harman</Link>, Director, FPX</span>
+            <span>{authorByline || <>By <Link href="/about-us">George Harman</Link>, Director, FPX</>}</span>
             <span>Published <time dateTime={issue.publishedAt}>{formatDate(issue.publishedAt)}</time></span>
             <span>Full Saw Point issue</span>
           </div>
@@ -123,7 +125,7 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
               {issue.openingQuote && <blockquote>{issue.openingQuote}</blockquote>}
               {issue.sections.map((section, index) => <section id={`section-${index + 1}`} className="spn-section" key={section.heading}>
                 <h2>{section.heading}</h2>
-                {section.paras.map((paragraph, p) => <p key={p}>{paragraph}</p>)}
+                {approvedParagraphs(section.paras)}
                 {section.sources.length > 0 && <div className="spn-sources">
                   <span>{section.sourceLabel}</span>{" "}
                   {section.sources.map((source, i) => <span key={source.href + i}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a> : source.text}{i < section.sources.length - 1 ? " " : ""}</span>)}
@@ -134,8 +136,8 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
                 {issue.worthReading.map((item,index) => <p key={index}><strong>{item.title}</strong> {item.description} {item.href && <a href={item.href} target="_blank" rel="noopener noreferrer">{item.action||"Read source"}<ArrowUpRight aria-hidden="true" size={15}/></a>}</p>)}
               </section>}
               <div className="spn-signoff">
-                {issue.closing.map((line,index) => <p key={index}>{linkedClosing(line)}</p>)}
-                {!issue.closing.some(line=>/^Subscribe at\b/i.test(line)) && <p>Subscribe at <Link href="/saw-point#saw-point-subscribe">fpx.nz/saw-point</Link></p>}
+                {issue.closing.map((line,index) => <p key={index}>{/^Subscribe to Saw Point\.?$/i.test(line)?<Link href="/saw-point#saw-point-subscribe">{line}</Link>:linkedClosing(line)}</p>)}
+                {issue.closing.length===0 && <p>Subscribe at <Link href="/saw-point#saw-point-subscribe">fpx.nz/saw-point</Link></p>}
               </div>
             </div>
             <div className="spn-original-link">

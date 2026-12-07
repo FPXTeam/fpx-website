@@ -67,3 +67,6 @@
 .spwp-article-signoff{border-top:1px solid #dfe8e1;margin:38px 0 10px;padding-top:27px}
 .spwp-preview-note{border-left:3px solid #82a688;background:#f4f8f3;padding:13px 16px;color:#62786b!important;font:400 12px/1.7 Arial,sans-serif!important}
 @media(max-width:720px){.spwp-panel{padding:22px}.spwp-landing{padding:14px}.spwp-feature{grid-template-columns:1fr}.spwp-feature-issue{display:none}.spwp-feature-copy{padding:24px}.spwp-feature-side{padding:18px}.spwp-feature-side img{max-height:240px}.spwp-archive-row{grid-template-columns:60px 1fr;gap:12px}.spwp-archive-cover{grid-column:1;grid-row:2;height:80px}.spwp-archive-row>div:nth-child(3){grid-column:2;grid-row:1/3}.spwp-archive-row>strong{grid-column:2}.spwp-card-image{max-height:210px}.spwp-insights,.spwp-article{padding:18px}.spwp-tabs button{flex:1;justify-content:center;padding:9px 8px;white-space:nowrap;font-size:11px}.spwp-article-header h2{font-size:30px}.spwp-article-body section h3{font-size:18px}}
+
+.spwp-article-body .spn-original-bullets{padding-left:1.45rem;margin:14px 0 21px;color:#34483c;font:400 14px/1.8 Arial,sans-serif}
+.spwp-article-body .spn-original-bullets li{margin-bottom:10px}
