@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, BookOpen, Mail } from "lucide-react";
 import { Shell } from "@/components/site-shell";
 import issues from "@/data/industry-news.json";
-import { approvedParagraphs } from "@/components/saw-point-richtext";
+import { approvedParagraphs, type PositionedSource } from "@/components/saw-point-richtext";
 import "@/components/master-site.css";
 import "@/components/premium-clean-sitewide.css";
 import "@/components/revised-pages.css";
@@ -125,8 +125,8 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
               {issue.openingQuote && <blockquote>{issue.openingQuote}</blockquote>}
               {issue.sections.map((section, index) => <section id={`section-${index + 1}`} className="spn-section" key={section.heading}>
                 <h2>{section.heading}</h2>
-                {approvedParagraphs(section.paras)}
-                {section.sources.length > 0 && <div className="spn-sources">
+                {approvedParagraphs(section.paras, (section as {sourceBlocks?:PositionedSource[]}).sourceBlocks)}
+                {!(section as {sourceBlocks?:PositionedSource[]}).sourceBlocks?.length && section.sources.length > 0 && <div className="spn-sources">
                   <span>{section.sourceLabel}</span>{" "}
                   {section.sources.map((source, i) => <span key={source.href + i}>{source.href ? <a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a> : source.text}{i < section.sources.length - 1 ? " · " : ""}</span>)}
                 </div>}
