@@ -21,7 +21,7 @@ export function splitTrailingSourceReferences(text: string): {paragraph: string;
     const pos=(boundary.index??0)+boundary[0].length;
     const rawReference=text.slice(pos).trim();
     const first=visibleSourceText(sourcePieces(rawReference)[0]||"").trim();
-    if(!REFERENCE_START.test(first) || rawReference.length>250 || !rawReference)continue;
+    if(!REFERENCE_START.test(first) || rawReference.length>250 || !rawReference || /[.!?]$/.test(rawReference))continue;
     // Don't classify another narrative sentence as a source.
     const pieces=sourcePieces(rawReference);
     if(!pieces.length||pieces.some(piece=>visibleSourceText(piece).length>145))continue;
@@ -58,10 +58,26 @@ export function preservePastedSourceLinks(text:string, links:ClipboardSourceLink
   let searchFrom=0;
   const positions:{start:number;end:number;label:string;href:string}[]=[];
   for(const link of links){
-    const found=text.indexOf(link.label,searchFrom);
+    let found=text.indexOf(link.label,searchFrom);
+    let matchLabel=link.label;
+    if(found<0){
+      // Notion sometimes uses straight quotes in the plain clipboard and
+      // curly quotes in rich clipboard. Match either while keeping the
+      // original plain-text spelling visible to readers.
+      const escaped=link.label.replace(/[.*+?^${}()|[\]\\]/g,"\\    const found=text.indexOf(link.label,searchFrom);
     if(found<0)continue;
     const end=found+link.label.length;
     positions.push({start:found,end,label:link.label,href:link.href});
+    searchFrom=end;")
+        .replace(/[’']/g,"[’']");
+      const matcher=new RegExp(escaped,"g");
+      matcher.lastIndex=searchFrom;
+      const match=matcher.exec(text);
+      if(match){found=match.index;matchLabel=match[0];}
+    }
+    if(found<0)continue;
+    const end=found+matchLabel.length;
+    positions.push({start:found,end,label:matchLabel,href:link.href});
     searchFrom=end;
   }
   for(let i=positions.length-1;i>=0;i--){
