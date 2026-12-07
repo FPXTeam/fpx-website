@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prepareFromBody, parseApprovedArticle } from "../../../../lib/saw-point-publishing";
+import { splitSawPointDocument } from "../../../../lib/saw-point-document";
 
 export const runtime="nodejs";
 export const maxDuration=30;
@@ -11,14 +12,15 @@ export async function POST(request:Request){
   const issue=String(payload.issue||"").padStart(3,"0");
   const date=String(payload.date||"").trim();
   const title=String(payload.title||"").trim();
-  const body=String(payload.body||"");
+  const parts=splitSawPointDocument(String(payload.body||""));
+  const body=parts.article;
   if(!/^\d{3}$/.test(issue)||!date||!title||body.trim().length<120)
     return NextResponse.json({error:"Enter an issue number, month, title and full approved article."},{status:400});
 
   const parsed=parseApprovedArticle(body,title);
   const fallback=prepareFromBody(issue,date,title,body);
   const key=process.env.OPENAI_API_KEY;
-  if(!key)return NextResponse.json({ok:true,prepared:fallback,missingSourceUrls:parsed.missingSourceUrls,
+  if(!key)return NextResponse.json({ok:true,prepared:{...fallback,caption:parts.suppliedCaption||fallback.caption},suppliedCaption:parts.hasSuppliedCaption,excludedHeadings:parts.excludedHeadings,missingSourceUrls:parsed.missingSourceUrls,
     note:"Structured draft generated from the article. Review the language before posting. AI drafting is not configured."});
 
   const instructions=[
@@ -67,17 +69,17 @@ export async function POST(request:Request){
     const usable=parsedAI.storySummaries.filter(s=>typeof s.title==="string"&&typeof s.summary==="string").slice(0,8);
     return NextResponse.json({ok:true,prepared:{
       excerpt:parsedAI.excerpt,
-      caption:parsedAI.caption,
+      caption:parts.suppliedCaption||parsedAI.caption,
       emailHeadline:parsedAI.emailHeadline||fallback.emailHeadline,
       emailIntro:parsedAI.emailIntro||fallback.emailIntro,
       preheader:parsedAI.preheader||fallback.preheader,
       teaser:parsedAI.teaser||fallback.teaser,
       storySummaries:usable.length?usable:fallback.storySummaries,
       source:"ai" as const
-    },missingSourceUrls:parsed.missingSourceUrls});
+    },suppliedCaption:parts.hasSuppliedCaption,excludedHeadings:parts.excludedHeadings,missingSourceUrls:parsed.missingSourceUrls});
   }catch(error){
     console.error("Saw Point AI drafting fallback:",error instanceof Error?error.message:error);
-    return NextResponse.json({ok:true,prepared:fallback,missingSourceUrls:parsed.missingSourceUrls,
+    return NextResponse.json({ok:true,prepared:{...fallback,caption:parts.suppliedCaption||fallback.caption},suppliedCaption:parts.hasSuppliedCaption,excludedHeadings:parts.excludedHeadings,missingSourceUrls:parsed.missingSourceUrls,
       note:"AI draft could not be generated. A structured, editable draft was created from the approved article."});
   }
 }
