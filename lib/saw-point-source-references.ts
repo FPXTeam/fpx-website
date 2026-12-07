@@ -25,6 +25,7 @@ export function splitTrailingSourceReferences(text: string): {paragraph: string;
     // Don't classify another narrative sentence as a source.
     const pieces=sourcePieces(rawReference);
     if(!pieces.length||pieces.some(piece=>visibleSourceText(piece).length>145))continue;
+    if(!/(?:report|update|release|breakdown|figures|statement|announcement|information|agreement|annual report|product details|\b(?:August|September|October|November|December|January|February|March|April|May|June|July)\b)/i.test(visibleSourceText(rawReference)))continue;
     const label=pieces.length>1?"Sources:":"Source:";
     const narrative=text.slice(0,boundary.index!+1).trim();
     return narrative?{paragraph:narrative,sourcesLine:label+" "+rawReference}:null;
