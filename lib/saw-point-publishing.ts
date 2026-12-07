@@ -78,11 +78,19 @@ export function formatLinkedInBody(raw:string,title:string=""):string{
 }
 
 function inlineHtml(raw:string):string{
-  // Escape first, then link the explicit subscription URL. Never guess source links.
-  return escapeHtml(raw).replace(
-    /\b(https?:\/\/(?:www\.)?fpx\.nz\/saw-point|fpx\.nz\/saw-point)\b/g,
-    value=>'<a href="https://www.fpx.nz/saw-point">'+value+"</a>"
-  );
+  // Render only author-supplied inline formatting; never invent sources or links.
+  // HTML is escaped before the limited Markdown tokens are transformed.
+  let escaped=escapeHtml(raw);
+  escaped=escaped.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+  escaped=escaped.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+    (_match,label,href)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+label+"</a>");
+  // Plain subscription URL is linked only if no other explicit Markdown link
+  // was supplied in the line, avoiding nested anchors.
+  if(!/\[[^\]]+\]\(https?:\/\//.test(raw)){
+    escaped=escaped.replace(/\b(?:https?:\/\/(?:www\.)?)?fpx\.nz\/saw-point\b/g,
+      value=>'<a href="https://www.fpx.nz/saw-point">'+value+"</a>");
+  }
+  return escaped;
 }
 export function formatLinkedInHtml(raw:string,title:string=""):string{
   return linkedInArticleBlocks(raw,title).map(block=>{
