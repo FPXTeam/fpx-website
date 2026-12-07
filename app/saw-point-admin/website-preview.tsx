@@ -85,7 +85,7 @@ export default function SawPointWebsitePreview({draft}:{draft:DraftContent}) {
           {parsed.sections.map((section,index)=><section key={index}>
             <h3>{section.heading}</h3>
             {approvedParagraphs(section.paras)}
-            {section.sources.length>0&&<p className="spwp-article-source"><strong>{section.sourceLabel}</strong>{" "}{section.sources.map((source,k)=><span key={k}>{source.text}{k<section.sources.length-1?"; ":""}</span>)}</p>}
+            {section.sources.length>0&&<p className="spwp-article-source"><strong>{section.sourceLabel}</strong>{" "}{section.sources.map((source,k)=><span key={k}>{source.href?<a href={source.href} target="_blank" rel="noopener noreferrer">{source.text}</a>:source.text}{k<section.sources.length-1?" · ":""}</span>)}</p>}
           </section>)}
           {parsed.worthReading.length>0&&<section>
             <h3>WORTH READING THIS MONTH</h3>
