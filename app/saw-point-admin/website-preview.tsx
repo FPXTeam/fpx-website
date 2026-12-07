@@ -14,7 +14,7 @@ export default function SawPointWebsitePreview({draft}:{draft:DraftContent}) {
   const parsed=useMemo(()=>parseApprovedArticle(draft.body,draft.title),[draft.body,draft.title]);
   const issue=draft.issue.padStart(3,"0");
   const month=monthLabel(draft.date);
-  const headline=draft.title.replace(/^THE BIG STORY:\s*/i,"").trim();
+  const headline=draft.title.replace(/^THE BIG STORY\s*(?::|·)\s*/i,"").trim();
   const articleTitle=headline+" | Saw Point "+month;
   const showCover=/^https:\/\/www\.fpx\.nz\/images\/(?:saw-point\/covers\/)?[^?#]+\.(?:png|jpe?g|webp)$/i.test(draft.coverUrl);
   const cover=showCover?<img src={draft.coverUrl} alt={"Saw Point Issue "+issue+" cover preview"} loading="lazy"/>:
