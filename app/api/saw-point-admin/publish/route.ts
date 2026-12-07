@@ -35,9 +35,6 @@ export async function POST(request:Request){
   if(!validLinkedIn(linkedinUrl))return NextResponse.json({error:"Add the final LinkedIn newsletter URL after posting the issue."},{status:400});
   if(!validCover(coverImage))return NextResponse.json({error:"Use the permanent FPX image URL created in Step 01."},{status:400});
   if(body.length>120000)return NextResponse.json({error:"Article is too long for this publishing workflow."},{status:413});
-  if(!/^THE BIG STORY\b/i.test(body.replace(/^\*?Saw Point\s*\|\s*Issue[^\n]*\n(?:\s*\n)?\*?(?:By George Harman[^\n]*)?(?:\n\s*)*/i,"").trim().replace(/^#{1,6}\s*/,""))) {
-    return NextResponse.json({error:"A first THE BIG STORY section heading is required before publication. Verify that you pasted the approved article, not a handoff note."},{status:400});
-  }
   if(/\[published issue (?:link|url)(?: pending)?\]/i.test(caption)){
     return NextResponse.json({error:"Replace the [published issue link] placeholder in the LinkedIn caption before publishing."},{status:400});
   }
