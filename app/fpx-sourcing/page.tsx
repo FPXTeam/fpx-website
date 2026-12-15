@@ -8,10 +8,10 @@ import "../../components/source-timber-redesign.css";
 import "../../components/premium-inner-pages.css";
 
 const siteUrl = "https://www.fpx.nz";
-const description = "Browse current FPX Stock listings and specials or submit a specific timber requirement. FPX works with suppliers to source suitable options.";
+const description = "Browse timber specifications or request a quote without an account. Get FPX access to see live timber stock and eligible pricing.";
 
 export const metadata: Metadata = {
-  title: { absolute: "FPX Sourcing | Browse Stock or Submit a Timber Request" },
+  title: { absolute: "FPX Sourcing | Browse Timber or Request a Quote" },
   description,
   alternates: { canonical: "/fpx-sourcing" },
   robots: process.env.VERCEL_ENV === "production"
@@ -22,13 +22,13 @@ export const metadata: Metadata = {
     locale: "en_NZ",
     url: `${siteUrl}/fpx-sourcing`,
     siteName: "FPX | Forest Products Exchange",
-    title: "FPX Sourcing | Browse Stock or Submit a Timber Request",
+    title: "FPX Sourcing | Browse Timber or Request a Quote",
     description,
     images: [{ url: "/images/social/fpx-social-share.jpg", width: 1200, height: 630, alt: "FPX digital timber sourcing platform" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FPX Sourcing | Browse Stock or Submit a Timber Request",
+    title: "FPX Sourcing | Browse Timber or Request a Quote",
     description,
     images: ["/images/social/fpx-social-share.jpg"],
   },
