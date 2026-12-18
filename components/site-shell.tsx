@@ -64,7 +64,7 @@ export function Footer(){
           <Image src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="FPX" width={96} height={96} sizes="52px"/>
           <p>Browse timber, submit requirements and manage your FPX account.</p>
         </div>
-        <div className="george-footer-col"><h2>FPX</h2><Link href="/fpx-sourcing">FPX Sourcing</Link><a href="https://app.fpx.nz/explore-fpx-sourcing">Browse Timber</a><a href="https://app.fpx.nz/explore-fpx-sourcing?request=1">Submit a Timber Request</a><Link href="/timber">Timber Range</Link></div>
+        <div className="george-footer-col"><h2>FPX</h2><Link href="/fpx-sourcing">FPX Sourcing</Link><a href="https://app.fpx.nz/sourcing-sign-up">Browse Timber</a><a href="https://app.fpx.nz/sourcing-sign-up">Submit a Timber Request</a><Link href="/timber">Timber Range</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">FPX Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>
         <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a><a href="https://app.fpx.nz/">Login</a></div>
       </div>

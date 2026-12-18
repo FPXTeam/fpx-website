@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-const browse="https://app.fpx.nz/explore-fpx-sourcing";
-const request="https://app.fpx.nz/explore-fpx-sourcing?request=1";
+const browse="https://app.fpx.nz/sourcing-sign-up";
+const request="https://app.fpx.nz/sourcing-sign-up";
 const raw="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images";
 
 const categories=[

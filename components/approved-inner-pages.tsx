@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const browse = "https://app.fpx.nz/explore-fpx-sourcing";
-const request = "https://app.fpx.nz/explore-fpx-sourcing?request=1";
+const browse = "https://app.fpx.nz/sourcing-sign-up";
+const request = "https://app.fpx.nz/sourcing-sign-up";
 const timberGroups = [
   ["Manufacturing","Timber feedstock for processors and manufacturers.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],
   ["Building & Construction","Structural, building and finishing products.","product-groups/building-construction/building-roof-framing.png","building-construction"],
