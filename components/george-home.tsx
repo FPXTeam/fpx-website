@@ -4,8 +4,8 @@ import { Shell } from "./site-shell";
 import "./george-home.css";
 import "./george-home-media.css";
 
-const browseUrl = "https://app.fpx.nz/explore-fpx-sourcing";
-const requestUrl = "https://app.fpx.nz/explore-fpx-sourcing?request=1";
+const browseUrl = "https://app.fpx.nz/sourcing-sign-up";
+const requestUrl = "/make-a-request";
 
 function Icon({type}:{type:"range"|"price"|"delivery"|"insights"|"stock"|"request"|"quote"|"orders"}){
   const common = {width:28,height:28,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round" as const,strokeLinejoin:"round" as const,"aria-hidden":true};
@@ -38,7 +38,7 @@ const customers = [
   {
     eyebrow:"TIMBER MERCHANTS",
     title:"Browse stock and fill supply gaps.",
-    cta:"Browse timber",
+    cta:"Apply for Trade Access",
     href:browseUrl,
     image:"/images/fpx-customer-merchant.png",
     alt:"Timber merchant customer",
@@ -46,7 +46,7 @@ const customers = [
   {
     eyebrow:"COMMERCIAL END USERS",
     title:"Source timber for the job at hand.",
-    cta:"Browse timber",
+    cta:"Apply for Trade Access",
     href:browseUrl,
     image:"/images/fpx-customer-builder.png",
     alt:"Commercial construction customer",
@@ -65,7 +65,7 @@ export function GeorgeHome(){
             <h1>Browse timber.<br/><span>Submit what you need.</span></h1>
             <p className="gh-lead">FPX gives commercial timber buyers one place to browse available timber and pricing, submit timber requirements, review quotations and manage orders.</p>
             <div className="gh-actions">
-              <a className="gh-btn gh-btn-light" href={browseUrl}>Browse Timber</a>
+              <a className="gh-btn gh-btn-light" href={browseUrl}>Apply for Trade Access</a>
               <a className="gh-btn gh-btn-outline" href={requestUrl}>Submit a Timber Request</a>
             </div>
             <p className="gh-trust">FPX Sourcing is operated commercially by <strong>Sutcliffe Trading</strong>, a New Zealand timber trading business established in 1988.</p>
@@ -98,7 +98,7 @@ export function GeorgeHome(){
             <div className="gh-source-image gh-source-ui-image">
               <img src="/images/fpx-browse-stock-homepage.png" alt="FPX browse available stock screen"/>
             </div>
-            <div className="gh-source-body"><div className="gh-card-icon"><Icon type="stock"/></div><h3>Browse available stock</h3><p>See available timber, specifications, pricing, specials and tier-volume pricing.</p><a href={browseUrl}>Browse Timber</a></div>
+            <div className="gh-source-body"><div className="gh-card-icon"><Icon type="stock"/></div><h3>Browse available stock</h3><p>See available timber, specifications, pricing, specials and tier-volume pricing.</p><a href={browseUrl}>Apply for Trade Access</a></div>
           </article>
           <article className="gh-source-card">
             <div className="gh-source-image gh-source-request-image gh-source-ui-image">
@@ -178,7 +178,7 @@ export function GeorgeHome(){
 
       <section className="gh-final">
         <div><p className="gh-eyebrow">START WITH FPX</p><h2>Browse timber or submit what you need.</h2></div>
-        <div className="gh-actions"><a className="gh-btn gh-btn-green" href={browseUrl}>Browse Timber</a><a className="gh-btn gh-btn-outline" href={requestUrl}>Submit a Timber Request</a></div>
+        <div className="gh-actions"><a className="gh-btn gh-btn-green" href={browseUrl}>Apply for Trade Access</a><a className="gh-btn gh-btn-outline" href={requestUrl}>Submit a Timber Request</a></div>
       </section>
     </main>
   </Shell>;

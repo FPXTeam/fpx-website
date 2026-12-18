@@ -1,7 +1,7 @@
 import Image from "next/image";
 
-const browse="https://app.fpx.nz/explore-fpx-sourcing";
-const request="https://app.fpx.nz/explore-fpx-sourcing?request=1";
+const browse="https://app.fpx.nz/sourcing-sign-up";
+const request="/make-a-request";
 const raw="/images";
 
 const categories=[
@@ -37,7 +37,7 @@ export function GeorgeTimberPage(){
         <h1>New Zealand timber for the requirement at hand.</h1>
         <p className="ap-hero-lead">Explore product categories, check current listings, or request a specific grade or specification.</p>
         <div className="ap-actions">
-          <a className="ap-button ap-button-light" href={browse}>Browse Timber</a>
+          <a className="ap-button ap-button-light" href={browse}>Apply for Trade Access</a>
           <a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a>
         </div>
       </div>
@@ -71,6 +71,6 @@ export function GeorgeTimberPage(){
       </div>
     </section>
 
-    <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>Browse timber or tell us what you need.</h2></div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Browse Timber</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div></div></section>
+    <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>Browse timber or tell us what you need.</h2></div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Apply for Trade Access</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div></div></section>
   </>;
 }

@@ -151,8 +151,8 @@ export function CustomersPage(){
           </div>
 
           <div className="poc4-actions">
-            <a href="https://app.fpx.nz/explore-fpx-sourcing">Browse timber</a>
-            <a href="https://app.fpx.nz/explore-fpx-sourcing?request=1">Create a request</a>
+            <a href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a>
+            <a href="/make-a-request">Create a request</a>
           </div>
         </div>
       </div>
@@ -160,7 +160,7 @@ export function CustomersPage(){
 
     <section className="poc2-close">
       <div><Eyebrow>START SOURCING</Eyebrow><h2>Start with the requirement you have.</h2><p>Browse available timber or send FPX the detail you already know.</p></div>
-      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/explore-fpx-sourcing">Browse timber</a><a className="m-btn m-btn-ghost" href="https://app.fpx.nz/explore-fpx-sourcing?request=1">Create a request</a></div>
+      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
     </section>
   </>;
 }
@@ -266,8 +266,8 @@ export function AboutPage(){
         <p>Browse current timber or send FPX the detail you already know.</p>
       </div>
       <div className="m-actions">
-        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/explore-fpx-sourcing">Browse timber</a>
-        <a className="m-btn m-btn-ghost" href="https://app.fpx.nz/explore-fpx-sourcing?request=1">Create a request</a>
+        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a>
+        <a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a>
       </div>
     </section>
   </>;
@@ -328,11 +328,11 @@ export function ContactPage(){
     </div>
 
     <nav className="pct2-routes" aria-label="Ways to start sourcing timber through FPX">
-      <a href="https://app.fpx.nz/explore-fpx-sourcing">
+      <a href="https://app.fpx.nz/sourcing-sign-up">
         <span>01</span>
-        <div><small>AVAILABLE TIMBER</small><h3>Browse current timber.</h3><p>Start with products that are already available through FPX.</p></div>
+        <div><small>TRADE ACCOUNT</small><h3>Apply for trade access.</h3><p>Approved accounts unlock live mill stock, trade pricing and ordering.</p></div>
       </a>
-      <a href="https://app.fpx.nz/explore-fpx-sourcing?request=1">
+      <a href="/make-a-request">
         <span>02</span>
         <div><small>SPECIFIC REQUIREMENT</small><h3>Create a timber request.</h3><p>Send the specification and quantity when you already know what the job needs.</p></div>
       </a>

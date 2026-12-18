@@ -275,4 +275,81 @@
       }).then(function () { sendBtn.disabled = false; });
     });
   }
+
+  /* ---------- Make a Request form: existing /api/contact, with email fallback ---------- */
+  var mar = document.getElementById('mar-form');
+  if (mar) {
+    var marErr = document.getElementById('mar-error');
+    var marStatus = document.getElementById('mar-status');
+    var marVal = function (name) { var el = mar.elements[name]; return el ? String(el.value || '').trim() : ''; };
+    var marValidate = function () {
+      var missing = [];
+      if (!marVal('profile')) missing.push('dimensions or profile');
+      if (!marVal('quantity')) missing.push('packet or m3 quantity');
+      if (!marVal('name')) missing.push('your name');
+      if (!marVal('email')) missing.push('your work email');
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(marVal('email'))) missing.push('a valid work email');
+      if (missing.length) {
+        marErr.hidden = false;
+        marErr.textContent = 'Please add ' + missing.join(', ') + '.';
+        return false;
+      }
+      marErr.hidden = true;
+      return true;
+    };
+    var marSummary = function () {
+      return [
+        'Timber request',
+        '',
+        'Dimensions / profile: ' + marVal('profile'),
+        'Grade: ' + (marVal('grade') || 'Not given'),
+        'Treatment: ' + (marVal('treatment') || 'Not given'),
+        'Preferred lengths: ' + (marVal('lengths') || 'Not given'),
+        'Packet / m3 quantity: ' + marVal('quantity'),
+        'Delivery region: ' + marVal('region'),
+        'Target date: ' + (marVal('targetDate') || 'Not given'),
+        'Company: ' + (marVal('company') || 'Not given'),
+        'Name: ' + marVal('name'),
+        'Work email: ' + marVal('email'),
+        'Phone: ' + (marVal('phone') || 'Not given')
+      ].join('\n');
+    };
+    mar.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (marVal('website')) return;
+      if (!marValidate()) return;
+      var href = 'mailto:support@fpx.nz?subject=' + encodeURIComponent('Timber request: ' + (marVal('company') || marVal('name'))) + '&body=' + encodeURIComponent(marSummary());
+      marStatus.textContent = 'Your email app should open with the request filled in. If it does not open, email support@fpx.nz.';
+      window.location.href = href;
+    });
+    var marSend = document.getElementById('mar-send');
+    if (marSend) marSend.addEventListener('click', function () {
+      if (marVal('website')) return;
+      if (!marValidate()) return;
+      marSend.disabled = true;
+      marStatus.textContent = 'Sending...';
+      fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          website: '',
+          name: marVal('name'),
+          company: marVal('company'),
+          email: marVal('email'),
+          phone: marVal('phone'),
+          deliveryLocation: marVal('region'),
+          topic: 'Timber sourcing requirement',
+          message: marSummary()
+        })
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          if (!response.ok) throw new Error(data.error || 'Unable to send your request right now.');
+          marStatus.textContent = 'Thanks, your timber request has been sent to FPX.';
+          track('make_a_request_submit', { source: 'make_a_request_page' });
+        });
+      }).catch(function (error) {
+        marStatus.textContent = (error instanceof Error ? error.message : 'Unable to send your request right now.') + ' Use Prepare Request Email or email support@fpx.nz instead.';
+      }).then(function () { marSend.disabled = false; });
+    });
+  }
 })();

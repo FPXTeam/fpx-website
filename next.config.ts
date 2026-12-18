@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   outputFileTracingIncludes: {
     "/fpx-sourcing": ["./content/redesign/fpx-sourcing.html"],
+    "/make-a-request": ["./content/redesign/make-a-request.html"],
     "/beat-my-quote": ["./content/redesign/beat-my-quote.html"],
   },
   images: {

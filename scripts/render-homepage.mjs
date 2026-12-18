@@ -8,6 +8,7 @@ const redesignFiles = [
   "public/styles.css",
   "public/site.js",
   "content/redesign/fpx-sourcing.html",
+  "content/redesign/make-a-request.html",
   "content/redesign/beat-my-quote.html",
 ];
 
@@ -39,8 +40,12 @@ for (const rel of redesignFiles) {
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
 if (!home.includes("Source New Zealand timber directly.")) fail("Homepage headline missing");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
-if (!home.includes("https://app.fpx.nz/stock") || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
+if (!home.includes('href="/make-a-request"') || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
+if (!home.includes("FPX Trade Portal")) fail("Homepage trade portal preview missing");
+if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
+const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
+if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Prepare Request Email")) fail("Make a Request form missing");
 if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/"')) fail("Homepage footer or Login link missing");
 for (const legacy of ["george-polish.css", "george-mobile-pass.css", "george-mobile-nav.css", "george-mobile-experience.css", "george-header-sticky.css", "george-enhancements.js", "source-flow-fix.css"]) {
   if (home.includes(legacy)) fail(`Homepage still references ${legacy}`);
@@ -58,10 +63,16 @@ async function walk(dir, found = []) {
 }
 
 const offenders = [];
+const guestLinks = [];
 const rawImagePrefix = ["https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public", "/images/"].join("");
+const guestStock = ["https://app.fpx.nz/", "stock"].join("");
+const guestExplore = ["explore-fpx-", "sourcing"].join("");
 for (const file of await walk(root)) {
   if (relative(root, file) === "scripts/render-homepage.mjs") continue;
   const text = await readFile(file, "utf8");
-  if (text.includes(rawImagePrefix)) offenders.push(relative(root, file));
+  const rel = relative(root, file);
+  if (text.includes(rawImagePrefix)) offenders.push(rel);
+  if (text.includes(guestStock) || text.includes(guestExplore)) guestLinks.push(rel);
 }
 if (offenders.length) fail(`raw.githubusercontent.com image URLs remain in ${offenders.join(", ")}`);
+if (guestLinks.length) fail(`guest app links remain in ${guestLinks.join(", ")}`);

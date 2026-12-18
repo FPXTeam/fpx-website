@@ -5,6 +5,7 @@ const base = "https://www.fpx.nz";
 const pages = [
   { path:"", modified:"2026-12-18", changeFrequency:"weekly" as const, priority:1 },
   { path:"/fpx-sourcing", modified:"2026-12-18", changeFrequency:"weekly" as const, priority:.9 },
+  { path:"/make-a-request", modified:"2026-12-18", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/beat-my-quote", modified:"2026-12-18", changeFrequency:"monthly" as const, priority:.8 },
   { path:"/timber", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/manufacturing", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
