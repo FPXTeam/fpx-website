@@ -32,7 +32,7 @@ const customers = [
     title:"Source timber to specification.",
     cta:"Submit a timber request",
     href:requestUrl,
-    image:"https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/fpx-customer-processor.png",
+    image:"/images/fpx-customer-processor.png",
     alt:"Wood processing and manufacturing customer",
   },
   {
@@ -40,7 +40,7 @@ const customers = [
     title:"Browse stock and fill supply gaps.",
     cta:"Browse timber",
     href:browseUrl,
-    image:"https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/fpx-customer-merchant.png",
+    image:"/images/fpx-customer-merchant.png",
     alt:"Timber merchant customer",
   },
   {
@@ -48,7 +48,7 @@ const customers = [
     title:"Source timber for the job at hand.",
     cta:"Browse timber",
     href:browseUrl,
-    image:"https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/fpx-customer-builder.png",
+    image:"/images/fpx-customer-builder.png",
     alt:"Commercial construction customer",
   },
 ];
@@ -72,7 +72,7 @@ export function GeorgeHome(){
           </div>
           <div className="gh-device" aria-hidden="true">
             <img
-              src="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/Laptop-phone.png"
+              src="/images/Laptop-phone.png"
               alt=""
               style={{width:"100%",height:"100%",display:"block",objectFit:"contain",objectPosition:"center right",filter:"drop-shadow(0 30px 34px rgba(0,0,0,.3))"}}
             />
@@ -96,13 +96,13 @@ export function GeorgeHome(){
         <div className="gh-two-cards">
           <article className="gh-source-card gh-source-stock">
             <div className="gh-source-image gh-source-ui-image">
-              <img src="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/fpx-browse-stock-homepage.png" alt="FPX browse available stock screen"/>
+              <img src="/images/fpx-browse-stock-homepage.png" alt="FPX browse available stock screen"/>
             </div>
             <div className="gh-source-body"><div className="gh-card-icon"><Icon type="stock"/></div><h3>Browse available stock</h3><p>See available timber, specifications, pricing, specials and tier-volume pricing.</p><a href={browseUrl}>Browse Timber</a></div>
           </article>
           <article className="gh-source-card">
             <div className="gh-source-image gh-source-request-image gh-source-ui-image">
-              <img src="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/fpx-submit-request-homepage.png" alt="FPX submit timber request screen"/>
+              <img src="/images/fpx-submit-request-homepage.png" alt="FPX submit timber request screen"/>
             </div>
             <div className="gh-source-body"><div className="gh-card-icon"><Icon type="request"/></div><h3>Submit a timber request</h3><p>Send the specification, quantity and delivery requirements for timber you need sourced and quoted.</p><a href={requestUrl}>Submit a Request</a></div>
           </article>
@@ -157,7 +157,7 @@ export function GeorgeHome(){
           </div>
           <div className="gh-intelligence-visual">
             <img
-              src="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/FPX%20Analytics%20Dashboard%20Overview.png"
+              src="/images/FPX%20Analytics%20Dashboard%20Overview.png"
               alt="Illustrative preview of the FPX Intelligence Building Consents and Diesel Price Index dashboards"
             />
             <p className="gh-intelligence-note"><strong>Sample data shown for display only.</strong> Actual Building Consents and Diesel Price Index data is available live in the FPX app.</p>
@@ -169,7 +169,7 @@ export function GeorgeHome(){
         <div className="gh-sutcliffe-mark">
           <img
             className="gh-sutcliffe-logo"
-            src="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images/Sutcliffe%20Trading%20-%20Original%20(Square).png"
+            src="/images/Sutcliffe%20Trading%20-%20Original%20(Square).png"
             alt="Sutcliffe Trading"
           />
         </div>

@@ -110,13 +110,13 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
   ],
   "What does Get FPX Access do?":[
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
-    {label:"Login",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/",external:true}
   ],
   "Can I manage orders through FPX?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login to FPX",href:"https://app.fpx.nz/",external:true}
   ],
   "Can I reorder timber I have bought before?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login to FPX",href:"https://app.fpx.nz/",external:true}
   ],
   "Who can I contact if I need help?":[
     {label:"Contact FPX",href:"/contact-us"}

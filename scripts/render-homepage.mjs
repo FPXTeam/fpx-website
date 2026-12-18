@@ -1,45 +1,67 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
-import { runInNewContext } from "node:vm";
+import { dirname, resolve, relative } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const template = await readFile(resolve(root, "scripts/george-seamless.template.html"), "utf8");
-const mockup = await readFile(resolve(root, "public/george-mockup.html"), "utf8");
-const script = template.match(/<script>\s*(\(async\(\)=>\{[\s\S]*?)<\/script>\s*<\/body>/)?.[1];
-if (!script) throw new Error("Homepage template script not found");
+const redesignFiles = [
+  "public/george-seamless.html",
+  "public/styles.css",
+  "public/site.js",
+  "content/redesign/fpx-sourcing.html",
+  "content/redesign/beat-my-quote.html",
+];
 
-let rendered = "";
-const document = {
-  open() {},
-  write(html) { rendered = html; },
-  close() {},
-  body: { innerHTML: "" },
-};
-await runInNewContext(script, {
-  fetch: async () => ({ text: async () => mockup }),
-  document,
-});
-if (!rendered.includes("<h1>New Zealand Radiata Pine.") || !rendered.includes("<footer>")) {
-  throw new Error("Homepage did not render expected content");
+function fail(message) {
+  throw new Error(message);
 }
 
-// Keep the page metadata in the generated HTML so it is available before JavaScript runs.
-rendered = rendered.replace(
-  /<script>if \(location\.pathname === '\/george-mockup\.html'\) location\.replace\('\/george-seamless\.html'\)<\/script>/,
-  "",
-);
-rendered = rendered.replace(
-  "</head>",
-  '<link rel="preload" as="image" href="/images/fpx-hero-timber-yard.webp" fetchpriority="high">\n' +
-  '<link rel="preload" as="image" href="/images/LaptopPhone2.webp">\n</head>',
-);
-rendered = rendered.replace(
-  '<div class="footer-sub"><div><span>SAW POINT</span><b>Monthly NZ timber updates.</b></div>',
-  '<div class="footer-sub" data-nosnippet><div><span>SAW POINT</span> <b>Monthly NZ timber updates.</b></div>',
-);
-rendered = rendered.replace('<div class="footer-bottom">', '<div class="footer-bottom" data-nosnippet>');
-if ((rendered.match(/<meta name="description"/g) ?? []).length !== 1) {
-  throw new Error("Homepage must contain exactly one meta description");
+const assetPattern = /(?:src|href)="(\/[^"]+\.(?:png|jpe?g|webp|gif|svg|ico|css|js|webmanifest))(?:\?[^"]*)?"/gi;
+
+for (const rel of redesignFiles) {
+  const text = await readFile(resolve(root, rel), "utf8");
+  if (text.includes("\u2014")) fail(`${rel} contains an em dash`);
+  if (text.includes("raw.githubusercontent.com")) fail(`${rel} contains a raw.githubusercontent.com URL`);
+  if (text.includes("george-mobile-final")) fail(`${rel} references george-mobile-final.css`);
+  if (text.includes("explore-fpx-sourcing")) fail(`${rel} still links to explore-fpx-sourcing`);
+  if (/https:\/\/app\.fpx\.nz(?![\/?#])/.test(text)) fail(`${rel} has an app.fpx.nz link without a trailing slash or path`);
+  const refs = [...text.matchAll(assetPattern)].map((match) => decodeURIComponent(match[1].split("?")[0]));
+  for (const asset of refs) {
+    const file = resolve(root, "public", asset.slice(1));
+    try {
+      const bytes = await readFile(file);
+      if (bytes.length === 0) fail(`${rel} references empty asset ${asset}`);
+    } catch {
+      fail(`${rel} references missing asset ${asset}`);
+    }
+  }
 }
-await writeFile(resolve(root, "public/george-seamless.html"), rendered);
+
+const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
+if (!home.includes("Source New Zealand timber directly.")) fail("Homepage headline missing");
+if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
+if (!home.includes("https://app.fpx.nz/stock") || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
+if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
+if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/"')) fail("Homepage footer or Login link missing");
+for (const legacy of ["george-polish.css", "george-mobile-pass.css", "george-mobile-nav.css", "george-mobile-experience.css", "george-header-sticky.css", "george-enhancements.js", "source-flow-fix.css"]) {
+  if (home.includes(legacy)) fail(`Homepage still references ${legacy}`);
+}
+
+async function walk(dir, found = []) {
+  const entries = await readdir(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === "node_modules" || entry.name === ".next" || entry.name === ".git") continue;
+    const full = resolve(dir, entry.name);
+    if (entry.isDirectory()) await walk(full, found);
+    else if (/\.(tsx?|jsx?|mjs|cjs|html|css|json)$/.test(entry.name)) found.push(full);
+  }
+  return found;
+}
+
+const offenders = [];
+const rawImagePrefix = ["https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public", "/images/"].join("");
+for (const file of await walk(root)) {
+  if (relative(root, file) === "scripts/render-homepage.mjs") continue;
+  const text = await readFile(file, "utf8");
+  if (text.includes(rawImagePrefix)) offenders.push(relative(root, file));
+}
+if (offenders.length) fail(`raw.githubusercontent.com image URLs remain in ${offenders.join(", ")}`);

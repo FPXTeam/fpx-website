@@ -4,10 +4,11 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { productGroups, Eyebrow, AppButtons } from "./master-shared";
 
-const rawMain="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images";
+const rawMain="/images";
 
 function resolveImage(image:string){
-  return image.startsWith("http")?image:`/images/${image}`;
+  if(image.startsWith("http")||image.startsWith("/"))return image;
+  return `/images/${image}`;
 }
 
 function productImageAlt(groupTitle:string,image:string){

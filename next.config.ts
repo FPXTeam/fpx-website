@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
+  outputFileTracingIncludes: {
+    "/fpx-sourcing": ["./content/redesign/fpx-sourcing.html"],
+    "/beat-my-quote": ["./content/redesign/beat-my-quote.html"],
+  },
   images: {
     // Keep FPX photography crisp while avoiding the q=90 payload penalty flagged by Lighthouse.
     // Individual LCP imagery can opt into 82; content photography uses 80.
@@ -10,6 +14,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/george-seamless.html", destination: "/", permanent: true },
+      { source: "/george-mockup.html", destination: "/", permanent: true },
       { source: "/faq", destination: "/frequently-asked-questions", permanent: true },
       { source: "/homepage-copy", destination: "/", permanent: true },
       { source: "/procurement-and-sales-team", destination: "/our-customers", permanent: true },
