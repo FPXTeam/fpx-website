@@ -37,7 +37,7 @@ export function GeorgeTimberPage(){
         <h1>New Zealand timber for the requirement at hand.</h1>
         <p className="ap-hero-lead">Explore product categories, check current listings, or request a specific grade or specification.</p>
         <div className="ap-actions">
-          <a className="ap-button ap-button-light" href={browse}>Apply for Trade Access</a>
+          <a className="ap-button ap-button-light" href={browse}>Get FPX Access</a>
           <a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a>
         </div>
       </div>
@@ -46,7 +46,7 @@ export function GeorgeTimberPage(){
     <section className="gtr-section">
       <div className="ap-container">
         <div className="gtr-head">
-          <p className="ap-eyebrow">TIMBER PRODUCT GROUPS</p>
+          <p className="ap-eyebrow">TIMBER RANGE</p>
           <h2>Explore our timber range</h2>
           <p>Browse timber by category, or submit a request for products you can’t find.</p>
         </div>
@@ -71,6 +71,6 @@ export function GeorgeTimberPage(){
       </div>
     </section>
 
-    <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>Browse timber or tell us what you need.</h2></div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Apply for Trade Access</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div></div></section>
+    <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>Browse timber or tell us what you need.</h2></div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Get FPX Access</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div></div></section>
   </>;
 }

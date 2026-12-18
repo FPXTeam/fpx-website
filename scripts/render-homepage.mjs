@@ -23,7 +23,7 @@ for (const rel of redesignFiles) {
   if (text.includes("\u2014")) fail(`${rel} contains an em dash`);
   if (text.includes("raw.githubusercontent.com")) fail(`${rel} contains a raw.githubusercontent.com URL`);
   if (text.includes("george-mobile-final")) fail(`${rel} references george-mobile-final.css`);
-  if (text.includes("explore-fpx-sourcing")) fail(`${rel} still links to explore-fpx-sourcing`);
+  if (text.includes("explore-fpx-sourcing") || text.includes("app.fpx.nz/stock")) fail(`${rel} still links to a guest app route`);
   if (/https:\/\/app\.fpx\.nz(?![\/?#])/.test(text)) fail(`${rel} has an app.fpx.nz link without a trailing slash or path`);
   const refs = [...text.matchAll(assetPattern)].map((match) => decodeURIComponent(match[1].split("?")[0]));
   for (const asset of refs) {
@@ -38,15 +38,18 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("Source New Zealand timber directly.")) fail("Homepage headline missing");
+if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for you.")) fail("Homepage headline missing");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
 if (!home.includes('href="/make-a-request"') || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
-if (!home.includes("FPX Trade Portal")) fail("Homepage trade portal preview missing");
+if (!home.includes("LaptopPhone2.webp") || !home.includes("data-trade-map")) fail("Homepage visual or supply map missing");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
+for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", "benchmark", "account continuity", "Source timber your way", "Source New Zealand timber directly", "FPX Trade Portal", "Trade Login", "Apply for Trade Access"]) {
+  if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);
+}
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Prepare Request Email")) fail("Make a Request form missing");
-if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/"')) fail("Homepage footer or Login link missing");
+if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/sign-in"')) fail("Homepage footer or Login link missing");
 for (const legacy of ["george-polish.css", "george-mobile-pass.css", "george-mobile-nav.css", "george-mobile-experience.css", "george-header-sticky.css", "george-enhancements.js", "source-flow-fix.css"]) {
   if (home.includes(legacy)) fail(`Homepage still references ${legacy}`);
 }

@@ -29,9 +29,9 @@ The repository is configured as a standard Next.js project for Vercel. Legacy Ch
 
 ## Timber range routes
 
-The website taxonomy now follows the approved Product Group structure:
+The website taxonomy follows the timber range:
 
-- `/products` - Product Groups + End Uses / Applications
+- `/products` - Timber types and end uses
 - `/manufacturing`
 - `/building-construction`
 - `/outdoor-landscaping`

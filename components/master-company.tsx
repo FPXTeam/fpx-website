@@ -151,7 +151,7 @@ export function CustomersPage(){
           </div>
 
           <div className="poc4-actions">
-            <a href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a>
+            <a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
             <a href="/make-a-request">Create a request</a>
           </div>
         </div>
@@ -160,7 +160,7 @@ export function CustomersPage(){
 
     <section className="poc2-close">
       <div><Eyebrow>START SOURCING</Eyebrow><h2>Start with the requirement you have.</h2><p>Browse available timber or send FPX the detail you already know.</p></div>
-      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
+      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
     </section>
   </>;
 }
@@ -225,7 +225,7 @@ export function AboutPage(){
         <p>Commercial timber buying involves product specifications, availability, pricing, lead times and delivery requirements. FPX makes those moving parts easier to navigate from the first requirement through to the sourcing decision.</p>
       </div>
       <div className="pab3-purpose-grid">
-        <article><small>UNDERSTAND</small><h3>Know what you’re looking at.</h3><p>Product groups and applications make the range easier to understand before detailed sourcing begins.</p></article>
+        <article><small>UNDERSTAND</small><h3>Know what you’re looking at.</h3><p>The timber range is grouped by use, so you can see what fits before you send a requirement.</p></article>
         <article><small>START</small><h3>Choose the right way in.</h3><p>Browse available timber, review offers or send a specific requirement.</p></article>
         <article><small>MOVE</small><h3>Keep the requirement moving.</h3><p>Use the platform and FPX team to carry the sourcing detail forward.</p></article>
       </div>
@@ -266,7 +266,7 @@ export function AboutPage(){
         <p>Browse current timber or send FPX the detail you already know.</p>
       </div>
       <div className="m-actions">
-        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a>
+        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
         <a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a>
       </div>
     </section>
@@ -294,7 +294,7 @@ export function ContactPage(){
       form.reset();
       trackFpxEvent("contact_submit",{source:"contact_page"});
       setStatus("success");
-      setMessage("Thanks — your message has been sent to FPX.");
+      setMessage("Thanks. Your message has been sent to FPX.");
     }catch(error){
       setStatus("error");
       setMessage(error instanceof Error?error.message:"Unable to send your message.");
@@ -330,7 +330,7 @@ export function ContactPage(){
     <nav className="pct2-routes" aria-label="Ways to start sourcing timber through FPX">
       <a href="https://app.fpx.nz/sourcing-sign-up">
         <span>01</span>
-        <div><small>TRADE ACCOUNT</small><h3>Apply for trade access.</h3><p>Approved accounts unlock live mill stock, trade pricing and ordering.</p></div>
+        <div><small>TRADE ACCOUNT</small><h3>Get FPX Access.</h3><p>Signed-in customers see Stock, trade pricing and orders.</p></div>
       </a>
       <a href="/make-a-request">
         <span>02</span>

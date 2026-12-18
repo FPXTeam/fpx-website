@@ -202,6 +202,43 @@
     });
   }
 
+  /* ---------- Supply map: tabs, and pause motion when off screen ---------- */
+  var tradeMap = document.querySelector('[data-trade-map]');
+  if (tradeMap) {
+    var tabButtons = tradeMap.querySelectorAll('[data-map-tab]');
+    var tabPanels = tradeMap.querySelectorAll('[data-map-panel]');
+    var showMap = function (name) {
+      tabButtons.forEach(function (button) {
+        var on = button.getAttribute('data-map-tab') === name;
+        button.setAttribute('aria-selected', String(on));
+      });
+      tabPanels.forEach(function (panel) {
+        var on = panel.getAttribute('data-map-panel') === name;
+        panel.hidden = !on;
+        panel.classList.toggle('is-active', on);
+      });
+    };
+    tabButtons.forEach(function (button) {
+      button.addEventListener('click', function () { showMap(button.getAttribute('data-map-tab')); });
+    });
+    var mapSvgs = tradeMap.querySelectorAll('svg');
+    var setMapMotion = function (play) {
+      mapSvgs.forEach(function (svg) {
+        if (play && typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
+        else if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
+      });
+    };
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      setMapMotion(false);
+    } else if ('IntersectionObserver' in window) {
+      var mapObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) { setMapMotion(entry.isIntersecting); });
+      }, { threshold: 0.08 });
+      mapObserver.observe(tradeMap);
+    }
+  }
+
   /* ---------- Beat My Quote form ---------- */
   var bmq = document.getElementById('bmq-form');
   if (bmq) {

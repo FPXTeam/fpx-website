@@ -264,7 +264,62 @@ p{margin:0 0 14px}
   .cookie-actions button,.cookie-actions a{flex:1 1 auto;justify-content:center}
   .trust-line{border-radius:12px}
 }
+/* App visual in the hero */
+.device{position:relative}
+.device img{width:100%;height:auto;filter:drop-shadow(0 28px 40px rgba(0,0,0,.4))}
+
+/* Timber range photo cards */
+.timber-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.timber-card{display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;min-height:100%}
+.timber-card img{width:100%;height:190px;object-fit:cover}
+.timber-card div{padding:16px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.timber-card h3{margin:0}
+.timber-card p{margin:0;color:var(--muted);font-size:14px}
+.timber-card .text-link{margin-top:auto}
+
+/* Supply map */
+.trade-map{background:var(--ink);color:#e7f3ee;padding:72px 0 64px}
+.trade-map h2{color:#fff}
+.trade-map-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 28px;align-items:flex-end;margin-bottom:22px}
+.trade-map-tabs{display:flex;gap:8px;background:rgba(255,255,255,.06);padding:6px;border-radius:12px}
+.trade-map-tabs button{border:0;background:transparent;color:#d5e4de;font-weight:800;font-size:14px;min-height:42px;padding:0 16px;border-radius:9px;cursor:pointer}
+.trade-map-tabs button[aria-selected="true"]{background:var(--mint);color:var(--ink)}
+.trade-map-stage{background:#071614;border:1px solid rgba(83,195,150,.28);border-radius:18px;overflow:hidden}
+.trade-map-panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:8px 28px;align-items:center;padding:18px 18px 8px}
+.trade-map-panel[hidden]{display:none}
+.trade-map-panel svg{width:100%;height:auto;display:block}
+.trade-map-panel p{margin:0;font-size:16px;line-height:1.55;color:#d5e4de}
+.trade-map-note{margin:14px 0 0;color:#9fb0a8;font-size:13px}
+.land{fill:#12312b;stroke:#53C396;stroke-width:1.4}
+.nz-mark{fill:#53C396;stroke:#e7f3ee;stroke-width:.6}
+.route{fill:none;stroke:#53C396;stroke-width:1.6;stroke-linecap:round;opacity:.9}
+.route-soft{fill:none;stroke:#40973C;stroke-width:1.2;stroke-dasharray:2 5;opacity:.55}
+.grid-line{stroke:rgba(83,195,150,.12);stroke-width:.6}
+.mover{offset-rotate:auto;animation:route-glide linear infinite}
+.mover.a{offset-path:path("M128 78 C150 120 168 150 156 198");animation-duration:16s}
+.mover.b{offset-path:path("M150 210 C132 250 118 290 126 340");animation-duration:20s;animation-delay:-7s}
+.mover.c{offset-path:path("M168 120 C190 160 176 210 150 250");animation-duration:18s;animation-delay:-4s}
+.ship.s1{offset-path:path("M250 250 C340 180 460 120 560 150");animation-duration:22s}
+.ship.s2{offset-path:path("M248 258 C300 300 390 340 470 310");animation-duration:24s;animation-delay:-8s}
+.ship.s3{offset-path:path("M246 246 C180 180 120 140 90 110");animation-duration:20s;animation-delay:-3s}
+.ship.s4{offset-path:path("M252 260 C220 300 160 330 120 300");animation-duration:18s;animation-delay:-11s}
+.ship.s5{offset-path:path("M255 240 C310 200 360 170 400 190");animation-duration:16s;animation-delay:-5s}
+@keyframes route-glide{to{offset-distance:100%}}
+.trade-map.is-paused .mover{animation-play-state:paused}
+
+@media (max-width:960px){
+  .timber-cards{grid-template-columns:1fr 1fr}
+  .trade-map-panel{grid-template-columns:1fr;padding:12px}
+}
+@media (max-width:600px){
+  .timber-cards{grid-template-columns:1fr}
+  .timber-card img{height:210px}
+  .trade-map{padding:48px 0 40px}
+  .trade-map-tabs{width:100%}
+  .trade-map-tabs button{flex:1}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important}
+  .trade-map .mover{animation:none;offset-distance:42%}
 }

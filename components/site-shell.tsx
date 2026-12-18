@@ -33,7 +33,7 @@ export function Header(){
         <Link href="/contact-us">Contact</Link>
       </nav>
       <div className="george-nav-actions">
-        <a className="george-login" href="https://app.fpx.nz/">Login</a>
+        <a className="george-login" href="https://app.fpx.nz/sign-in">Login</a>
         <a className="george-access" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
       </div>
       <details className="george-mobile-menu">
@@ -51,7 +51,7 @@ export function Header(){
             <Link href="/contact-us">Contact</Link>
           </nav>
           <div className="george-mobile-actions">
-            <a href="https://app.fpx.nz/">Login</a>
+            <a href="https://app.fpx.nz/sign-in">Login</a>
             <a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
           </div>
         </div>
@@ -70,7 +70,7 @@ export function Footer(){
         </div>
         <div className="george-footer-col"><h2>FPX</h2><Link href="/fpx-sourcing">FPX Sourcing</Link><a href="/make-a-request">Make a Request</a><a href="/beat-my-quote">Beat My Quote</a><Link href="/timber">Timber Range</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">FPX Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>
-        <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a><a href="https://app.fpx.nz/">Login</a></div>
+        <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a><a href="https://app.fpx.nz/sign-in">Login</a></div>
       </div>
       <FooterSubscribe/>
       <div className="george-footer-bottom" data-nosnippet><span>© 2026 Forest Products Exchange Limited</span><nav aria-label="Legal links"><Link href="/terms-and-conditions">Terms &amp; Conditions</Link><Link href="/privacy-policy">Privacy Policy</Link><Link href="/cookie-policy">Cookie Policy</Link><Link href="/cookie-settings">Cookie Settings</Link></nav></div>

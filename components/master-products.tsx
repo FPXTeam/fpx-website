@@ -157,12 +157,12 @@ export function ProductsPage(){
       <div className="ppr-hero-copy">
         <Eyebrow>OUR TIMBER RANGE</Eyebrow>
         <h1>Timber for the work<br/><span className="headline-accent">New Zealand does.</span></h1>
-        <p>Explore the main FPX timber product groups by application, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
+        <p>Explore the main FPX timber range by application, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
       </div>
     </section>
 
     <section className="ppr-intro">
-      <Eyebrow>TIMBER PRODUCT GROUPS</Eyebrow>
+      <Eyebrow>TIMBER RANGE</Eyebrow>
       <h2>Start with what the timber needs to do.</h2>
       <p>The range is organised around commercial applications. Start with the job, then move into the product detail, current Stock or a specific Request.</p>
     </section>
@@ -198,7 +198,7 @@ export function ProductsPage(){
           <p>{use[1]}</p>
         </article>)}
       </div>
-      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Apply for Trade Access</a>
+      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
     </section>
 
     <section className="ppr-close">
@@ -235,13 +235,13 @@ export function ProductGroupPage({slug}:{slug:string}){
     "dunnage":[
       ["SOURCING","How to source a specific dunnage requirement","/fpx-sourcing"],
       ["QUESTIONS","Answers about FPX sourcing and requests","/frequently-asked-questions"],
-      ["TIMBER RANGE","Explore all FPX timber product groups","/timber"]
+      ["TIMBER RANGE","Explore all FPX timber range","/timber"]
     ]
   };
 
   return <>
     <section className="pg-hero">
-      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Apply for Trade Access</a><a href="/make-a-request" className="m-btn m-btn-ghost">Submit a Timber Request</a></div></div>
+      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Get FPX Access</a><a href="/make-a-request" className="m-btn m-btn-ghost">Submit a Timber Request</a></div></div>
       <ProductHeroMedia group={group}/>
     </section>
 
