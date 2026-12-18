@@ -41,8 +41,10 @@ const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8"
 if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for you.")) fail("Homepage headline missing");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
 if (!home.includes('href="/make-a-request"') || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
-if (!home.includes("LaptopPhone2.webp") || !home.includes("data-trade-map")) fail("Homepage visual or supply map missing");
-if (!home.includes('class="coast"') || !home.includes('class="nz-mark"') || !home.includes('class="pulse"')) fail("Natural Earth supply map missing");
+if (!home.includes("LaptopPhone2.webp")) fail("Homepage visual missing");
+if (home.includes("data-trade-map") || home.includes('class="coast"') || home.includes("<svg")) fail("Homepage still contains the supply map");
+if (!home.includes("full packets and full truckloads, delivered FIS")) fail("Domestic delivery copy missing");
+if (!home.includes("40-foot high-cube container")) fail("Export delivery copy missing");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
 for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", "benchmark", "account continuity", "Source timber your way", "Source New Zealand timber directly", "FPX Trade Portal", "Trade Login", "Apply for Trade Access"]) {
   if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);

@@ -202,51 +202,6 @@
     });
   }
 
-  /* ---------- Supply map: tabs, and pause motion when off screen ---------- */
-  var tradeMap = document.querySelector('[data-trade-map]');
-  if (tradeMap) {
-    var tabButtons = tradeMap.querySelectorAll('[data-map-tab]');
-    var tabPanels = tradeMap.querySelectorAll('[data-map-panel]');
-    var showMap = function (name) {
-      tabButtons.forEach(function (button) {
-        var on = button.getAttribute('data-map-tab') === name;
-        button.setAttribute('aria-selected', String(on));
-      });
-      tabPanels.forEach(function (panel) {
-        var on = panel.getAttribute('data-map-panel') === name;
-        panel.hidden = !on;
-        panel.classList.toggle('is-active', on);
-      });
-    };
-    var mapSvgs = tradeMap.querySelectorAll('svg');
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var mapInView = true;
-    var setMapMotion = function () {
-      mapSvgs.forEach(function (svg) {
-        var panel = svg.closest('[data-map-panel]');
-        var play = !reduceMotion && mapInView && panel && !panel.hidden;
-        if (play && typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
-        else if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
-      });
-    };
-    var showMapAndMotion = showMap;
-    showMap = function (name) {
-      showMapAndMotion(name);
-      setMapMotion();
-    };
-    tabButtons.forEach(function (button) {
-      button.addEventListener('click', function () { showMap(button.getAttribute('data-map-tab')); });
-    });
-    if ('IntersectionObserver' in window) {
-      var mapObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { mapInView = entry.isIntersecting; setMapMotion(); });
-      }, { threshold: 0.08 });
-      mapObserver.observe(tradeMap);
-    } else {
-      setMapMotion();
-    }
-  }
-
   /* ---------- Beat My Quote form ---------- */
   var bmq = document.getElementById('bmq-form');
   if (bmq) {

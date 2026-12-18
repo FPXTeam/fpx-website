@@ -277,43 +277,24 @@ p{margin:0 0 14px}
 .timber-card p{margin:0;color:var(--muted);font-size:14px}
 .timber-card .text-link{margin-top:auto}
 
-/* Supply map */
-.trade-map{background:var(--ink);color:#e7f3ee;padding:72px 0 64px}
-.trade-map h2{color:#fff}
-.trade-map-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:18px 28px;align-items:flex-end;margin-bottom:22px}
-.trade-map-tabs{display:flex;gap:8px;background:rgba(255,255,255,.06);padding:6px;border-radius:12px}
-.trade-map-tabs button{border:0;background:transparent;color:#d5e4de;font-weight:800;font-size:14px;min-height:42px;padding:0 16px;border-radius:9px;cursor:pointer}
-.trade-map-tabs button[aria-selected="true"]{background:var(--mint);color:var(--ink)}
-.trade-map-stage{background:#071614;border:1px solid rgba(83,195,150,.28);border-radius:18px;overflow:hidden}
-.trade-map-panel{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);gap:8px 28px;align-items:center;padding:18px 18px 8px}
-.trade-map-panel[hidden]{display:none}
-.trade-map-panel svg{width:100%;height:auto;display:block}
-.trade-map-panel p{margin:0;font-size:16px;line-height:1.55;color:#d5e4de}
-.trade-map-note{margin:14px 0 0;color:#9fb0a8;font-size:13px}
-.trade-map .sphere{fill:none;stroke:rgba(83,195,150,.2);stroke-width:.8}
-.trade-map .graticule{fill:none;stroke:rgba(83,195,150,.13);stroke-width:.55}
-.trade-map .land{fill:#14332c;stroke:#2c6454;stroke-width:.7;stroke-linejoin:round}
-.trade-map .nz-mark{fill:#3f9644;stroke:#d7ffe9;stroke-width:.85;stroke-linejoin:round}
-.trade-map .coast{fill:#17382f;stroke:#53C396;stroke-width:1.35;stroke-linejoin:round}
-.trade-map .route{fill:none;stroke:#8fe0c4;stroke-width:1.35;stroke-linecap:round;opacity:.82}
-.trade-map .hub-glow,.trade-map .dest-glow{fill:#53C396;opacity:.32}
-.trade-map .hub,.trade-map .dest{fill:#f4fff9;stroke:#40973C;stroke-width:1.15}
-.trade-map .pulse-glow{fill:#53C396;opacity:.45}
-.trade-map .pulse-dot{fill:#f7fffb}
+/* Delivery coverage, plain text */
+.coverage{background:var(--ink);color:#e7f3ee;padding:28px 0 72px}
+.coverage h2{color:#fff;max-width:18ch}
+.coverage-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.coverage article{background:#071614;border:1px solid rgba(83,195,150,.28);border-radius:16px;padding:22px 22px 20px}
+.coverage h3{margin:0 0 8px;color:#fff;font-size:18px}
+.coverage p{margin:0;color:#d5e4de;font-size:16px;line-height:1.55}
 
 @media (max-width:960px){
   .timber-cards{grid-template-columns:1fr 1fr}
-  .trade-map-panel{grid-template-columns:1fr;padding:12px}
+  .coverage-grid{grid-template-columns:1fr}
 }
 @media (max-width:600px){
   .timber-cards{grid-template-columns:1fr}
   .timber-card img{height:210px}
-  .trade-map{padding:48px 0 40px}
-  .trade-map-tabs{width:100%}
-  .trade-map-tabs button{flex:1}
+  .coverage{padding:12px 0 48px}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important}
-  .trade-map .pulse{display:none}
 }
