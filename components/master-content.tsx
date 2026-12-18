@@ -81,31 +81,29 @@ export function ResourcesPage(){
 
 const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[]>={
   "What is FPX Sourcing?":[
-    {label:"Explore FPX Sourcing",href:"https://app.fpx.nz/explore-fpx-sourcing",external:true},
+    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
     {label:"How FPX works",href:"/how-fpx-works"}
   ],
   "Do I need an FPX account to explore timber?":[
-    {label:"Explore without an account",href:"https://app.fpx.nz/explore-fpx-sourcing",external:true}
+    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "Who is FPX for?":[
     {label:"See who uses FPX",href:"/our-customers"}
   ],
   "How do I start sourcing timber through FPX?":[
-    {label:"Explore FPX Sourcing",href:"https://app.fpx.nz/explore-fpx-sourcing",external:true},
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What if I cannot find the timber I need?":[
-    {label:"Create a Request",href:"https://app.fpx.nz/explore-fpx-sourcing?request=1",external:true}
+    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What information should I include in a timber request?":[
     {label:"Explore the timber range",href:"/timber"},
-    {label:"Create a Request",href:"https://app.fpx.nz/explore-fpx-sourcing?request=1",external:true}
+    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "Where can I find specials and volume pricing?":[
-    {label:"Browse current stock",href:"https://app.fpx.nz/explore-fpx-sourcing",external:true}
+    {label:"Browse current stock",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
-    {label:"Explore FPX Sourcing",href:"https://app.fpx.nz/explore-fpx-sourcing",external:true},
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What does Get FPX Access do?":[
@@ -122,7 +120,7 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Contact FPX",href:"/contact-us"}
   ],
   "Can international buyers submit a timber requirement?":[
-    {label:"Submit a Timber Request",href:"https://app.fpx.nz/explore-fpx-sourcing?request=1",external:true},
+    {label:"Submit a Timber Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
     {label:"Contact FPX",href:"/contact-us"}
   ]
 };

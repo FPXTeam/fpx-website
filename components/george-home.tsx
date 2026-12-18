@@ -4,8 +4,8 @@ import { Shell } from "./site-shell";
 import "./george-home.css";
 import "./george-home-media.css";
 
-const browseUrl = "https://app.fpx.nz/explore-fpx-sourcing";
-const requestUrl = "https://app.fpx.nz/explore-fpx-sourcing?request=1";
+const browseUrl = "https://app.fpx.nz/sourcing-sign-up";
+const requestUrl = "https://app.fpx.nz/sourcing-sign-up";
 
 function Icon({type}:{type:"range"|"price"|"delivery"|"insights"|"stock"|"request"|"quote"|"orders"}){
   const common = {width:28,height:28,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.8,strokeLinecap:"round" as const,strokeLinejoin:"round" as const,"aria-hidden":true};
