@@ -290,22 +290,16 @@ p{margin:0 0 14px}
 .trade-map-panel svg{width:100%;height:auto;display:block}
 .trade-map-panel p{margin:0;font-size:16px;line-height:1.55;color:#d5e4de}
 .trade-map-note{margin:14px 0 0;color:#9fb0a8;font-size:13px}
-.land{fill:#12312b;stroke:#53C396;stroke-width:1.4}
-.nz-mark{fill:#53C396;stroke:#e7f3ee;stroke-width:.6}
-.route{fill:none;stroke:#53C396;stroke-width:1.6;stroke-linecap:round;opacity:.9}
-.route-soft{fill:none;stroke:#40973C;stroke-width:1.2;stroke-dasharray:2 5;opacity:.55}
-.grid-line{stroke:rgba(83,195,150,.12);stroke-width:.6}
-.mover{offset-rotate:auto;animation:route-glide linear infinite}
-.mover.a{offset-path:path("M128 78 C150 120 168 150 156 198");animation-duration:16s}
-.mover.b{offset-path:path("M150 210 C132 250 118 290 126 340");animation-duration:20s;animation-delay:-7s}
-.mover.c{offset-path:path("M168 120 C190 160 176 210 150 250");animation-duration:18s;animation-delay:-4s}
-.ship.s1{offset-path:path("M250 250 C340 180 460 120 560 150");animation-duration:22s}
-.ship.s2{offset-path:path("M248 258 C300 300 390 340 470 310");animation-duration:24s;animation-delay:-8s}
-.ship.s3{offset-path:path("M246 246 C180 180 120 140 90 110");animation-duration:20s;animation-delay:-3s}
-.ship.s4{offset-path:path("M252 260 C220 300 160 330 120 300");animation-duration:18s;animation-delay:-11s}
-.ship.s5{offset-path:path("M255 240 C310 200 360 170 400 190");animation-duration:16s;animation-delay:-5s}
-@keyframes route-glide{to{offset-distance:100%}}
-.trade-map.is-paused .mover{animation-play-state:paused}
+.trade-map .sphere{fill:none;stroke:rgba(83,195,150,.2);stroke-width:.8}
+.trade-map .graticule{fill:none;stroke:rgba(83,195,150,.13);stroke-width:.55}
+.trade-map .land{fill:#14332c;stroke:#2c6454;stroke-width:.7;stroke-linejoin:round}
+.trade-map .nz-mark{fill:#3f9644;stroke:#d7ffe9;stroke-width:.85;stroke-linejoin:round}
+.trade-map .coast{fill:#17382f;stroke:#53C396;stroke-width:1.35;stroke-linejoin:round}
+.trade-map .route{fill:none;stroke:#8fe0c4;stroke-width:1.35;stroke-linecap:round;opacity:.82}
+.trade-map .hub-glow,.trade-map .dest-glow{fill:#53C396;opacity:.32}
+.trade-map .hub,.trade-map .dest{fill:#f4fff9;stroke:#40973C;stroke-width:1.15}
+.trade-map .pulse-glow{fill:#53C396;opacity:.45}
+.trade-map .pulse-dot{fill:#f7fffb}
 
 @media (max-width:960px){
   .timber-cards{grid-template-columns:1fr 1fr}
@@ -321,5 +315,5 @@ p{margin:0 0 14px}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *{transition:none!important}
-  .trade-map .mover{animation:none;offset-distance:42%}
+  .trade-map .pulse{display:none}
 }

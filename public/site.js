@@ -218,24 +218,32 @@
         panel.classList.toggle('is-active', on);
       });
     };
-    tabButtons.forEach(function (button) {
-      button.addEventListener('click', function () { showMap(button.getAttribute('data-map-tab')); });
-    });
     var mapSvgs = tradeMap.querySelectorAll('svg');
-    var setMapMotion = function (play) {
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var mapInView = true;
+    var setMapMotion = function () {
       mapSvgs.forEach(function (svg) {
+        var panel = svg.closest('[data-map-panel]');
+        var play = !reduceMotion && mapInView && panel && !panel.hidden;
         if (play && typeof svg.unpauseAnimations === 'function') svg.unpauseAnimations();
         else if (typeof svg.pauseAnimations === 'function') svg.pauseAnimations();
       });
     };
-    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) {
-      setMapMotion(false);
-    } else if ('IntersectionObserver' in window) {
+    var showMapAndMotion = showMap;
+    showMap = function (name) {
+      showMapAndMotion(name);
+      setMapMotion();
+    };
+    tabButtons.forEach(function (button) {
+      button.addEventListener('click', function () { showMap(button.getAttribute('data-map-tab')); });
+    });
+    if ('IntersectionObserver' in window) {
       var mapObserver = new IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) { setMapMotion(entry.isIntersecting); });
+        entries.forEach(function (entry) { mapInView = entry.isIntersecting; setMapMotion(); });
       }, { threshold: 0.08 });
       mapObserver.observe(tradeMap);
+    } else {
+      setMapMotion();
     }
   }
 

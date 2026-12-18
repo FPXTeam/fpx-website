@@ -42,6 +42,7 @@ if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for y
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
 if (!home.includes('href="/make-a-request"') || !home.includes('href="/beat-my-quote"')) fail("Homepage CTAs missing");
 if (!home.includes("LaptopPhone2.webp") || !home.includes("data-trade-map")) fail("Homepage visual or supply map missing");
+if (!home.includes('class="coast"') || !home.includes('class="nz-mark"') || !home.includes('class="pulse"')) fail("Natural Earth supply map missing");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
 for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", "benchmark", "account continuity", "Source timber your way", "Source New Zealand timber directly", "FPX Trade Portal", "Trade Login", "Apply for Trade Access"]) {
   if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);
