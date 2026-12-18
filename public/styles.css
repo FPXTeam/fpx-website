@@ -154,8 +154,14 @@ p{margin:0 0 14px}
 .final-in{display:grid;grid-template-columns:minmax(0,1.2fr) auto;gap:32px;align-items:center}
 .final-cta .eyebrow{color:var(--ink)}
 .final-cta .lead{color:#0b2a20;margin:0}
-.final-actions{display:flex;flex-wrap:wrap;gap:10px}
-.final-cta .btn-ghost{border-color:rgba(4,14,14,.35)}
+.final-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.final-cta .btn{min-height:50px;border-radius:999px}
+.final-cta .btn-primary{background:#071311;color:#fff;border-color:#071311}
+.final-cta .btn-primary:hover{background:#10211c}
+.final-cta .btn-dark{background:#fff;color:#071311;border-color:#fff}
+.final-cta .btn-dark:hover{background:#f4f7f5}
+.final-cta .btn-ghost{background:transparent;color:#071311;border:1px solid rgba(7,19,17,.7)}
+.final-cta .btn-ghost:hover{background:rgba(7,19,17,.1)}
 
 /* Page hero (Beat My Quote) */
 .page-hero{background:var(--ink);color:#fff;padding:72px 0}
