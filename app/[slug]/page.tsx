@@ -21,7 +21,6 @@ const masterPages = [
   "building-construction",
   "outdoor-landscaping",
   "dunnage",
-  "fpx-sourcing",
   "source-timber",
   "how-fpx-works",
   "our-customers",
@@ -63,12 +62,11 @@ const articleCitations:Record<string,string[]> = {
 
 const pageMeta: Record<MasterPage, PageMeta> = {
   timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
-  products: { title: "Timber Range for New Zealand Commercial Buyers", description: "Explore FPX timber product groups for manufacturing, building and construction, outdoor and landscaping, and dunnage applications across New Zealand.", canonical: "/timber" },
+  products: { title: "Timber Range for New Zealand Commercial Buyers", description: "Explore FPX timber range for manufacturing, building and construction, outdoor and landscaping, and dunnage applications across New Zealand.", canonical: "/timber" },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
-  "fpx-sourcing": { title: "FPX Sourcing | Browse Stock or Submit a Timber Request", description: "Browse current FPX Stock listings and specials or submit a specific timber requirement. FPX works with suppliers to source suitable options." },
   "source-timber": { title: "FPX Sourcing | Explore Timber Before You Sign Up", description: "Explore current timber supply, review offers and submit a commercial timber requirement through FPX Sourcing before creating an account.", canonical: "/fpx-sourcing" },
   "how-fpx-works": { title: "How FPX Timber Sourcing Works", description: "Browse current timber listings or send FPX a request without an account. Approved customers can use the platform for quotes and orders." },
   "our-customers": { title: "Who Uses FPX | Commercial Timber Buyers", description: "See how FPX helps wood processors plan supply, timber merchants fill gaps and commercial buyers source timber for projects." },
@@ -238,9 +236,6 @@ function pageSchema(slug: string) {
       inLanguage:"en-NZ"
     };
   }
-  if (slug === "fpx-sourcing") {
-    return { "@context":"https://schema.org", "@type":"Service", name:"FPX Sourcing", description:data.description, url, provider:{"@id":`${siteUrl}/#organization`}, audience:{"@type":"BusinessAudience","audienceType":"Commercial timber buyers"}, serviceType:"Commercial timber sourcing", isPartOf:{"@id":`${siteUrl}/#website`}, inLanguage:"en-NZ" };
-  }
   const productSchemas:Record<string,string[]> = {
     "manufacturing":["Manufacturing Timber"],
     "building-construction":["Structural Timber","Weatherboards","House Piles","Ceiling Battens","Tile Battens","Mouldings","Fascia","Scaffold Planks","Soleboards","Kickboards","Stair Treads"],
@@ -274,7 +269,6 @@ const legacyRedirects: Record<string,string> = {
 };
 
 const contentSlug: Record<string,string> = {
-  "fpx-sourcing": "source-timber",
   "timber": "products",
   "industry-insights": "industry-resources",
 };

@@ -62,10 +62,7 @@ export function GoogleAnalyticsConsent(){
    let eventName="login_click";
    try{
     const url=new URL(anchor.href);
-    if(url.pathname.startsWith("/stock"))eventName="browse_timber_click";
-    else if(url.pathname.startsWith("/request-cart"))eventName="create_request_click";
-    else if(url.pathname.startsWith("/offers"))eventName="view_offers_click";
-    else if(url.pathname.startsWith("/sourcing-sign-up"))eventName="create_account_click";
+    if(url.pathname.startsWith("/sourcing-sign-up"))eventName="create_account_click";
    }catch{return}
    window.gtag?.("event",eventName,{
     link_url:anchor.href,

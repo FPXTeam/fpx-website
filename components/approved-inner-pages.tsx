@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 const browse = "https://app.fpx.nz/sourcing-sign-up";
-const request = "https://app.fpx.nz/sourcing-sign-up";
+const request = "/make-a-request";
 const timberGroups = [
   ["Manufacturing","Timber feedstock for processors and manufacturers.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],
   ["Building & Construction","Structural, building and finishing products.","product-groups/building-construction/building-roof-framing.png","building-construction"],
@@ -12,7 +12,7 @@ const timberGroups = [
 
 function Actions({light=false}:{light?:boolean}) {
   return <div className="ap-actions">
-    <a className={light?"ap-button ap-button-light":"ap-button ap-button-green"} href={browse}>Browse Timber</a>
+    <a className={light?"ap-button ap-button-light":"ap-button ap-button-green"} href={browse}>Get FPX Access</a>
     <a className={light?"ap-button ap-button-outline":"ap-button ap-button-line"} href={request}>Submit a Timber Request</a>
   </div>;
 }
@@ -35,7 +35,7 @@ export function ApprovedSourcing(){
     <section className="ap-section ap-warm"><div className="ap-container">
       <Intro label="CHOOSE YOUR STARTING POINT" title="Browse what is available. Request what you need." copy="Browse current listings in one place or send the grade, dimensions and quantity you need. Both routes are available before requesting full account access."/>
       <div className="ap-two">
-        <article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-browse-stock-homepage.png" alt="FPX Browse Stock interface" width={1300} height={780}/></div><div className="ap-card-body"><p className="ap-number">01 · FPX STOCK</p><h3>See what is available now.</h3><p>Review current listings, specifications and pricing in one place. Specials and volume pricing appear where available.</p><a className="ap-text-link" href={browse}>Browse Timber</a></div></article>
+        <article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-browse-stock-homepage.png" alt="FPX Browse Stock interface" width={1300} height={780}/></div><div className="ap-card-body"><p className="ap-number">01 · FPX STOCK</p><h3>See what is available now.</h3><p>Review current listings, specifications and pricing in one place. Specials and volume pricing appear where available.</p><a className="ap-text-link" href={browse}>Get FPX Access</a></div></article>
         <article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-submit-request-homepage.png" alt="FPX timber request interface" width={1300} height={780}/></div><div className="ap-card-body"><p className="ap-number">02 · TIMBER REQUEST</p><h3>Source a specific requirement.</h3><p>Send the grade, dimensions, treatment, quantity and delivery location you know. FPX can investigate options without you contacting multiple suppliers.</p><a className="ap-text-link" href={request}>Submit a Timber Request</a></div></article>
       </div>
     </div></section>
@@ -55,21 +55,21 @@ const stock=[
 export function ApprovedTimber(){
   return <>
     <Hero label="TIMBER RANGE" title="New Zealand timber for the requirement at hand." copy="Explore product types, check current listings, or request a specific grade or specification." image="/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png"><Actions light/></Hero>
-    <section className="ap-section ap-warm"><div className="ap-container"><Intro label="FPX STOCK" title="Explore common timber product types." copy="These examples show the types of timber you can look for through FPX. Check current listings for individual products, specifications and availability."/><div className="ap-stock-grid">{stock.map(([title,copy,image])=><article className="ap-card ap-stock" key={title}><Image src={`/images/${image}`} alt={title} width={700} height={450}/><div className="ap-card-body"><h3>{title}</h3><p>{copy}</p></div></article>)}</div><a className="ap-button ap-button-green ap-under-grid" href={browse}>Browse current stock</a></div></section>
-    <section className="ap-section"><div className="ap-container"><Intro label="TIMBER PRODUCT GROUPS" title="Explore our timber range" copy="Browse timber by category, or submit a request for products you can&apos;t find."/><div className="ap-group-grid">{timberGroups.map(([title,copy,image,slug])=><Link className="ap-card ap-group" href={`/${slug}`} key={slug}><Image src={`/images/${image}`} alt={`${title} timber`} width={700} height={450} sizes="(max-width: 650px) 50vw, 25vw"/><div className="ap-card-body"><h3>{title}</h3><p>{copy}</p><span className="ap-text-link">Explore range</span></div></Link>)}</div></div></section>
+    <section className="ap-section ap-warm"><div className="ap-container"><Intro label="FPX STOCK" title="Explore common timber product types." copy="These examples show the types of timber you can look for through FPX. Check current listings for individual products, specifications and availability."/><div className="ap-stock-grid">{stock.map(([title,copy,image])=><article className="ap-card ap-stock" key={title}><Image src={`/images/${image}`} alt={title} width={700} height={450}/><div className="ap-card-body"><h3>{title}</h3><p>{copy}</p></div></article>)}</div><a className="ap-button ap-button-green ap-under-grid" href={browse}>Get FPX Access</a></div></section>
+    <section className="ap-section"><div className="ap-container"><Intro label="TIMBER RANGE" title="Explore our timber range" copy="Browse timber by category, or submit a request for products you can&apos;t find."/><div className="ap-group-grid">{timberGroups.map(([title,copy,image,slug])=><Link className="ap-card ap-group" href={`/${slug}`} key={slug}><Image src={`/images/${image}`} alt={`${title} timber`} width={700} height={450} sizes="(max-width: 650px) 50vw, 25vw"/><div className="ap-card-body"><h3>{title}</h3><p>{copy}</p><span className="ap-text-link">Explore range</span></div></Link>)}</div></div></section>
     <section className="ap-section"><div className="ap-container ap-request-panel"><p className="ap-eyebrow">BROADER SOURCING</p><h2>Can&apos;t find the timber you need?</h2><p>Whether you need a specific grade, custom dimensions or ongoing supply, send us your requirements and we&apos;ll work with our suppliers to find suitable solutions.</p><a className="ap-button ap-button-green" href={request}>Submit a Timber Request</a></div></section>
   </>;
 }
 
 const audiences=[
   ["WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Plan repeat supply around your production schedule. Send the grade, dimensions and volume you need so FPX can work with suppliers on suitable timber and timing.","segment-wood-processors.webp",request,"Submit a Timber Request"],
-  ["TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Check current listings, specials and volume-based pricing where available for competitive buying opportunities. Send us the products or volumes you need for your customers.","segment-timber-merchants.webp",browse,"Browse Timber"],
+  ["TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Approved trade accounts can review listings, specials and volume pricing. Send us the products or volumes you need for your customers.","segment-timber-merchants.webp",browse,"Get FPX Access"],
   ["COMMERCIAL END USERS","Keep project purchasing straightforward.","Review listed timber and pricing, or send your project specification to ask about competitive supply options. With full customer access, keep quotations and orders together in FPX. We can discuss delivery arrangements, including export where applicable.","segment-commercial-end-users.webp",request,"Submit a Timber Request"]
 ];
 export function ApprovedCustomers(){
   return <>
     <Hero label="OUR CUSTOMERS" title="Built for commercial timber buyers." copy="Find stock, fill supply gaps or send a requirement that fits the way your business buys timber." image="/images/fpx-hero-timber-yard.webp"/>
-    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports different buying needs, from repeat manufacturing supply to merchant gaps and project specifications."/><div className="ap-audiences">{audiences.map(([label,title,copy,image,href,cta])=><article className="ap-audience" key={label}><div className="ap-audience-image"><Image src={`/images/${image}`} alt={label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Submit a Timber Request":"Browse Timber"}</a></div></div></article>)}</div></div></section>
+    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports different buying needs, from repeat manufacturing supply to merchant gaps and project specifications."/><div className="ap-audiences">{audiences.map(([label,title,copy,image,href,cta])=><article className="ap-audience" key={label}><div className="ap-audience-image"><Image src={`/images/${image}`} alt={label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Submit a Timber Request":"Get FPX Access"}</a></div></div></article>)}</div></div></section>
     <Final title="Browse timber or tell us what you need."/>
   </>;
 }

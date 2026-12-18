@@ -81,46 +81,48 @@ export function ResourcesPage(){
 
 const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[]>={
   "What is FPX Sourcing?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+    {label:"FPX Sourcing",href:"/fpx-sourcing"},
     {label:"How FPX works",href:"/how-fpx-works"}
   ],
   "Do I need an FPX account to explore timber?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "Who is FPX for?":[
     {label:"See who uses FPX",href:"/our-customers"}
   ],
   "How do I start sourcing timber through FPX?":[
+    {label:"Make a Request",href:"/make-a-request"},
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What if I cannot find the timber I need?":[
-    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Create a Request",href:"/make-a-request",external:true}
   ],
   "What information should I include in a timber request?":[
     {label:"Explore the timber range",href:"/timber"},
-    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Create a Request",href:"/make-a-request",external:true}
   ],
   "Where can I find specials and volume pricing?":[
-    {label:"Browse current stock",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
+    {label:"FPX Sourcing",href:"/fpx-sourcing"},
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What does Get FPX Access do?":[
     {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
-    {label:"Login",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I manage orders through FPX?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I reorder timber I have bought before?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Who can I contact if I need help?":[
     {label:"Contact FPX",href:"/contact-us"}
   ],
   "Can international buyers submit a timber requirement?":[
-    {label:"Submit a Timber Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+    {label:"Submit a Timber Request",href:"/make-a-request",external:true},
     {label:"Contact FPX",href:"/contact-us"}
   ]
 };
