@@ -26,7 +26,7 @@ function Hero({label,title,copy,image,children}:{label:string;title:string;copy:
   </section>;
 }
 function Final({title,copy}:{title:string;copy?:string}) {
-  return <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>{title}</h2>{copy&&<p>{copy}</p>}</div><Actions light/></div></section>;
+  return <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>{title}</h2>{copy&&<p>{copy}</p>}</div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a><a className="ap-button ap-button-outline" href={request}>Make a Request</a></div></div></section>;
 }
 
 export function ApprovedSourcing(){
@@ -90,6 +90,6 @@ export function ApprovedAbout(){
     <Hero label="ABOUT FPX" title="A digital platform for the New Zealand timber industry." copy="FPX makes it easier for commercial buyers to browse timber, submit requirements and manage their purchasing." image="/images/fpx-hero-timber-yard.webp"/>
     <section className="ap-section"><div className="ap-container ap-split"><Intro label="FOREST PRODUCTS EXCHANGE" title="FPX is the place to start." copy="FPX is the platform for buying New Zealand timber, checking stock, sending requests, and following orders."/ ><div className="ap-note"><h3>Backed by New Zealand timber trading since 1988.</h3><p>If there is ever an issue with a load, you deal with the team in New Zealand.</p><Link className="ap-text-link" href="/fpx-sourcing">How FPX works</Link></div></div></section>
     <section className="pab5-team"><div className="pab5-team-head"><p className="ap-eyebrow">THE PEOPLE BEHIND FPX</p><h2>Timber knowledge behind the platform.</h2><p>FPX is digital by design, but the sourcing experience is supported by people who understand the New Zealand timber trade.</p></div><div className="pab5-team-stage"><article id={team[0].id} className="pab5-bio pab5-bio-left"><small>{team[0].role}</small><h3>{team[0].name}</h3><p>{team[0].copy}</p></article><div className="pab5-figures" aria-label="George Harman and Gabriela Molloy"><div className="pab5-mark">FPX</div><Image className="pab5-figure pab5-george" src={team[0].image} alt={`${team[0].name}, ${team[0].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/><Image className="pab5-figure pab5-gabriela" src={team[1].image} alt={`${team[1].name}, ${team[1].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/></div><article id={team[1].id} className="pab5-bio pab5-bio-right"><small>{team[1].role}</small><h3>{team[1].name}</h3><p>{team[1].copy}</p></article></div></section>
-    <Final title="Start with FPX." copy="Browse current timber or send us the requirement you have."/>
+    <Final title="Sign up for a trade account." copy="Trade accounts see Stock, requests, and orders. You can also build a request list first."/>
   </>;
 }
