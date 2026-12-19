@@ -1,16 +1,55 @@
-/* About Us: preserve the original People Behind FPX layout, only add breathing room below the intro so the team cutouts do not overlap the copy. */
+/* About Us: keep the intro copy clear of the team photos on desktop and mobile. */
+.m-inner-site .pab5-team{
+  overflow:visible!important;
+  min-height:auto!important;
+  display:block!important;
+}
 .m-inner-site .pab5-team-head{
-  margin-bottom:120px!important;
+  position:relative;
+  z-index:5;
+  max-width:780px;
+  margin-bottom:48px!important;
+  background:#fff;
+}
+.m-inner-site .pab5-team-stage{
+  margin-top:0!important;
+  align-items:end;
+}
+.m-inner-site .pab5-figures{
+  position:relative;
+  min-height:520px;
+  height:auto;
+}
+.m-inner-site .pab5-figure{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  height:500px;
 }
 
 @media(max-width:900px){
   .m-inner-site .pab5-team-head{
-    margin-bottom:88px!important;
+    margin-bottom:36px!important;
+  }
+  .m-inner-site .pab5-figures{
+    min-height:440px;
+  }
+  .m-inner-site .pab5-figure{
+    height:420px;
   }
 }
 
 @media(max-width:600px){
   .m-inner-site .pab5-team-head{
-    margin-bottom:58px!important;
+    margin-bottom:28px!important;
+  }
+  .m-inner-site .pab5-figures{
+    min-height:360px;
+    display:flex;
+    justify-content:center;
+    gap:8px;
+  }
+  .m-inner-site .pab5-figure{
+    height:340px;
   }
 }

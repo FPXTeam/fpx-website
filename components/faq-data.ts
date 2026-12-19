@@ -1,17 +1,17 @@
 export const faqGroups=[
   {title:"Getting started",items:[
-    ["What is FPX Sourcing?","FPX Sourcing is how commercial timber buyers send a request or a quote, and how signed-in customers check Stock and follow orders. Sutcliffe Trading sources, sells and invoices the timber."],
-    ["Do I need an FPX account to explore timber?","No account is required to send a timber request or a quote on this website. Live stock, trade pricing and ordering are available to approved trade accounts."],
-    ["Who is FPX for?","FPX is built for commercial timber buyers including contractors, builders, procurement teams, timber merchants and wood processors. International buyers can also submit requirements for review."],
-    ["How do I start sourcing timber through FPX?","Send a timber request on this website, or get FPX access when you need Stock, pricing and orders."]
+    ["What is FPX?","FPX is how commercial timber buyers check stock, send a request, and follow orders. Timber is supplied through the New Zealand trade team behind the platform."],
+    ["Do I need an FPX account to send a request?","No account is required to build a request list on this website. Live stock, trade pricing and ordering are available to approved trade accounts."],
+    ["Who is FPX for?","FPX is built for commercial timber buyers including contractors, builders, procurement teams, timber merchants and wood processors. International buyers can also send requirements for review."],
+    ["How do I start buying timber through FPX?","Sign up for a trade account, or build a request list on this website first."]
   ]},
-  {title:"Stock and requests",items:[["What if I cannot find the timber I need?","Submit a request with the dimensions, grade, treatment, quantity and other requirements you know. You can send the requirement through FPX without creating an account."],["What information should I include in a timber request?","Include the product or application, dimensions, grade, treatment, quantity and required timing where known. Clear specifications help FPX identify suitable options."],["Where can I find specials and volume pricing?","Where available, specials and volume pricing are shown to approved trade accounts inside FPX."]]},
+  {title:"Stock and requests",items:[["What if I cannot find the timber I need?","Add the dimensions, grade, treatment, quantity and other requirements you know to a request list."],["What information should I include in a timber request?","Include the product or application, dimensions, grade, treatment, quantity and required timing where known."],["Where can I find specials and volume pricing?","Where available, specials and volume pricing are shown to approved trade accounts inside FPX."]]},
   {title:"Orders and account",items:[
-    ["What is the difference between public FPX and full customer access?","This website lets you send a timber request or a quote. Signed-in customers continue through Stock, pricing, Requests & Quotes, My Orders and My Deliveries."],
-    ["What does Get FPX Access do?","Get FPX Access starts the sign-up process for the full FPX customer experience. Existing FPX customers can use Login to return directly to their account."],
+    ["What is the difference between this website and a trade account?","This website lets you browse public pages and build a request list. Signed-in customers continue through Stock, pricing, requests, orders and deliveries."],
+    ["What does Get FPX Access do?","Get FPX Access starts trade account sign-up. Existing FPX customers can use Login to return to their account."],
     ["Can I manage orders through FPX?","Yes. Approved FPX customers can manage order information, deliveries and previously ordered products through their buyer account."],
-    ["Can I reorder timber I have bought before?","Previously ordered products can be used as a starting point for repeat requirements, reducing the need to rebuild the same request from scratch."],
+    ["Can I reorder timber I have bought before?","Previously ordered products can be used as a starting point for repeat requirements."],
     ["How much does FPX cost for buyers?","FPX is free for buyers to use."]
   ]},
-  {title:"Support",items:[["Can international buyers submit a timber requirement?","Yes. Include the product specification, quantity and destination country in your request. FPX will review export suitability and shipping arrangements for that order. Availability depends on the product and requirement."],["Who can I contact if I need help?","Contact FPX at support@fpx.nz or use the Contact page for timber sourcing questions, platform support or general enquiries."]]}
+  {title:"Support",items:[["Can international buyers submit a timber requirement?","Yes. Include the product specification, quantity and destination country. Export suitability and shipping arrangements depend on the product and requirement."],["Who can I contact if I need help?","Sign up for a trade account, or email support@fpx.nz."]]}
 ];

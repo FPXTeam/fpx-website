@@ -6,7 +6,7 @@ import { HowPage } from "./master-sourcing";
 import { ProductGroupPage, hasProductGroup } from "./master-products";
 import { CustomersPage, AboutPage, ContactPage } from "./master-company";
 import { SawPointPage, FAQPage, LegalPage, InsightArticlePage } from "./master-content";
-import { ApprovedCustomers, ApprovedIntelligence, ApprovedAbout } from "./approved-inner-pages";
+import { ApprovedCustomers, ApprovedAbout } from "./approved-inner-pages";
 import { GeorgeTimberPage } from "./george-timber-page";
 import { GeorgeSourcingPage } from "./george-sourcing-page";
 import { InsightsLibrary } from "./insights-library";
@@ -31,7 +31,6 @@ export function MasterInnerPage({slug}:{slug:string}){
   else if(slug==="source-timber")body=<GeorgeSourcingPage/>;
   else if(slug==="how-fpx-works")body=<HowPage/>;
   else if(slug==="our-customers")body=<ApprovedCustomers/>;
-  else if(slug==="fpx-intelligence")body=<ApprovedIntelligence/>;
   else if(slug==="saw-point")body=<SawPointPage/>;
   else if(slug==="industry-resources")body=<InsightsLibrary/>;
   else if(slug==="faq"||slug==="frequently-asked-questions")body=<FAQPage/>;

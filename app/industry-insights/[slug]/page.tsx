@@ -85,7 +85,7 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
   const authorByline = (issue as Insight & {authorByline?:string}).authorByline;
   const related = issue.issue === "001"
     ? [{ href: "/manufacturing", title: "Manufacturing timber" }, { href: "/timber-growth-rings", title: "Radiata Pine characteristics" }, { href: "/the-science-of-kiln-drying", title: "The science of kiln drying" }, { href: "/fpx-sourcing", title: "FPX timber sourcing" }]
-    : [{ href: "/timber", title: "Explore the FPX timber range" }, { href: "/manufacturing", title: "Manufacturing timber" }, { href: "/fpx-intelligence", title: "FPX industry indicators" }, { href: "/the-science-of-kiln-drying", title: "Timber kiln drying guide" }];
+    : [{ href: "/timber", title: "Explore the FPX timber range" }, { href: "/manufacturing", title: "Manufacturing timber" }, { href: "/industry-insights", title: "FPX Insights" }, { href: "/the-science-of-kiln-drying", title: "Timber kiln drying guide" }];
 
   return <Shell>
     <main id="main-content" className="master-site m-inner-site spn-page">

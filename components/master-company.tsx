@@ -1,10 +1,8 @@
 "use client";
 import React from "react";
-import Link from "next/link";
 import Image from "next/image";
-import { Mail, Phone, MapPin, MessageSquareText } from "lucide-react";
-import { Eyebrow, Breadcrumbs, PageCTA } from "./master-shared";
-import { trackFpxEvent } from "./analytics-events";
+import { Mail, Phone, MapPin } from "lucide-react";
+import { Eyebrow } from "./master-shared";
 
 const customerGroups=[
   {title:"Contractors & builders",blurb:"Timber for active jobs, upcoming projects and specific applications.",image:"product-groups/building-construction/building-deck-construction.png",alt:"Timber construction project in New Zealand"},
@@ -274,101 +272,41 @@ export function AboutPage(){
 }
 
 export function ContactPage(){
-  const [status,setStatus]=React.useState<"idle"|"sending"|"success"|"error">("idle");
-  const [message,setMessage]=React.useState("");
-
-  async function handleSubmit(event:React.FormEvent<HTMLFormElement>){
-    event.preventDefault();
-    setStatus("sending");
-    setMessage("");
-    const form=event.currentTarget;
-    const payload=Object.fromEntries(new FormData(form).entries());
-    try{
-      const response=await fetch("/api/contact",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(payload)
-      });
-      const data=await response.json().catch(()=>({}));
-      if(!response.ok) throw new Error(data?.error||"Unable to send your message.");
-      form.reset();
-      trackFpxEvent("contact_submit",{source:"contact_page"});
-      setStatus("success");
-      setMessage("Thanks. Your message has been sent to FPX.");
-    }catch(error){
-      setStatus("error");
-      setMessage(error instanceof Error?error.message:"Unable to send your message.");
-    }
-  }
-
   return <>
   <section className="pct2-hero">
     <Image className="pct2-hero-image" src="/images/george-gabriela.png" alt="George Harman and Gabriela Molloy discussing timber requirements" width={1920} height={1200} sizes="100vw" priority/>
     <div className="pct2-hero-wash"/>
     <div className="pct2-hero-copy">
       <Eyebrow>CONTACT FPX</Eyebrow>
-      <h1>Tell us what timber<br/><span className="headline-accent">you need.</span></h1>
-      <p>Share the requirement you already have, including your delivery destination. We welcome enquiries from New Zealand and international buyers.</p>
+      <h1>Sign up for a<br/><span className="headline-accent">trade account.</span></h1>
+      <p>Trade accounts are the way to buy through FPX. New Zealand and offshore buyers can start there.</p>
       <div className="pct2-direct">
-        <a href="mailto:support@fpx.nz"><Mail/><span><small>EMAIL FPX</small><b>support@fpx.nz</b></span></a>
-        <a href="tel:+642108473262"><Phone/><span><small>CALL FPX</small><b>+64 210 847 3262</b></span></a>
+        <a href="https://app.fpx.nz/sourcing-sign-up"><Mail/><span><small>TRADE ACCOUNT</small><b>Sign up for a trade account</b></span></a>
+        <a href="https://app.fpx.nz/sign-in"><Phone/><span><small>EXISTING CUSTOMERS</small><b>Login</b></span></a>
       </div>
     </div>
   </section>
 
   <section className="pct2-start">
     <div className="pct2-start-copy">
-      <Eyebrow>START WHERE IT MAKES SENSE</Eyebrow>
-      <h2>Already know the requirement?</h2>
-      <p>If you know the product, dimensions, grade, treatment or quantity, use the route that best matches what you have. If you are not sure, contact FPX and we can help you choose a starting point.</p>
+      <Eyebrow>START WITH FPX</Eyebrow>
+      <h2>Ready to buy timber?</h2>
+      <p>Sign up for a trade account to see Stock, send requests, and follow orders. You can also build a request list on this website first.</p>
       <div className="pct2-team-note">
-        <span><MapPin/>NEW ZEALAND &amp; INTERNATIONAL</span>
-        <p>Delivery options across New Zealand and export shipping arrangements can be discussed for international orders, depending on the product and requirement.</p>
+        <span><MapPin/>NEW ZEALAND AND OFFSHORE</span>
+        <p>Domestic loads go by truck. Export loads go by container, depending on the product and requirement.</p>
       </div>
     </div>
 
-    <nav className="pct2-routes" aria-label="Ways to start sourcing timber through FPX">
+    <nav className="pct2-routes" aria-label="Ways to start buying timber through FPX">
       <a href="https://app.fpx.nz/sourcing-sign-up">
         <span>01</span>
-        <div><small>TRADE ACCOUNT</small><h3>Get FPX Access.</h3><p>Signed-in customers see Stock, trade pricing and orders.</p></div>
+        <div><small>TRADE ACCOUNT</small><h3>Sign up for a trade account.</h3><p>Signed-in customers see Stock, trade pricing and orders.</p></div>
       </a>
       <a href="/make-a-request">
         <span>02</span>
-        <div><small>SPECIFIC REQUIREMENT</small><h3>Create a timber request.</h3><p>Send the specification and quantity when you already know what the job needs.</p></div>
+        <div><small>REQUEST LIST</small><h3>Make a Request.</h3><p>Add more than one product, then confirm truck and trailer or standard delivery.</p></div>
       </a>
     </nav>
-  </section>
-
-  <section className="pct2-enquiry">
-    <header className="pct2-enquiry-head">
-      <Eyebrow>GENERAL ENQUIRY</Eyebrow>
-      <h2>Send FPX<br/><span className="headline-accent">a message.</span></h2>
-      <p>For timber sourcing, platform support or a general question, send through the detail you know and the FPX team can take it from there.</p>
-    </header>
-
-    <form className="pct2-form" aria-label="Contact FPX" onSubmit={handleSubmit}>
-      <input className="fpx-honeypot" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true"/>
-      <div className="pct-fields">
-        <label>Full name<input name="name" autoComplete="name" placeholder="Your name" required/></label>
-        <label>Company<input name="company" autoComplete="organization" placeholder="Company name"/></label>
-        <label>Email<input name="email" type="email" autoComplete="email" placeholder="you@company.com" required/></label>
-        <label>Phone<input name="phone" autoComplete="tel" placeholder="Your phone number"/></label>
-        <label className="wide">Delivery location (include country if outside New Zealand)<input name="deliveryLocation" autoComplete="shipping country-name" placeholder="City or region; country for international enquiries"/></label>
-        <label className="wide">What can we help with?
-          <select name="topic" defaultValue="Timber sourcing requirement">
-            <option>Timber sourcing requirement</option>
-            <option>Using the FPX platform</option>
-            <option>General enquiry</option>
-          </select>
-        </label>
-        <label className="wide">Message<textarea name="message" placeholder="Tell us the timber specification, quantity and delivery requirements you know." required/></label>
-      </div>
-      <div className="pct2-form-foot">
-        <button className="m-btn m-btn-primary" type="submit" disabled={status==="sending"}>
-          {status==="sending"?"Sending…":"Send message"}
-        </button>
-        <small aria-live="polite">{message||"Your message will be sent directly to the FPX team."}</small><p className="pct2-privacy">By sending this form, you provide the information above to FPX so we can respond to your enquiry. See our <Link href="/privacy-policy">Privacy Policy</Link>.</p>
-      </div>
-    </form>
   </section>
 </>;}

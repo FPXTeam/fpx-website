@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-const documentPaths = new Set(["/", "/fpx-sourcing", "/make-a-request", "/beat-my-quote"]);
+const documentPaths = new Set(["/", "/fpx-sourcing", "/make-a-request"]);
 
 export function FullDocumentNavigation() {
   useEffect(() => {

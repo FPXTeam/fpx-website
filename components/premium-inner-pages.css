@@ -82,6 +82,7 @@
 .pg-gallery img{width:100%;height:100%;object-fit:cover}
 .pg-gallery.is-two{grid-template-columns:1fr 1fr;grid-template-rows:500px}.pg-gallery.is-two figure:first-child{grid-row:auto}
 .pg-catalogue{padding:130px 7vw;background:#fff;border-top:1px solid var(--pi-line);display:grid;grid-template-columns:.72fr 1.28fr;gap:8vw}
+.pg-catalogue .fpx-cat-scroll{align-self:center}
 .pg-catalogue>div:first-child{position:sticky;top:125px;align-self:start}
 .pg-catalogue h2{font-size:clamp(48px,5vw,78px);line-height:.96;margin:0}
 .pg-catalogue>div:first-child>p:not(.m-eyebrow){font-size:15px;line-height:1.75;color:var(--pi-muted)}

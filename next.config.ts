@@ -5,7 +5,6 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/fpx-sourcing": ["./content/redesign/fpx-sourcing.html"],
     "/make-a-request": ["./content/redesign/make-a-request.html"],
-    "/beat-my-quote": ["./content/redesign/beat-my-quote.html"],
   },
   images: {
     // Keep FPX photography crisp while avoiding the q=90 payload penalty flagged by Lighthouse.
@@ -14,6 +13,8 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/beat-my-quote", destination: "/make-a-request", statusCode: 301 },
+      { source: "/fpx-intelligence", destination: "/industry-insights", statusCode: 301 },
       { source: "/george-seamless.html", destination: "/", permanent: true },
       { source: "/george-mockup.html", destination: "/", permanent: true },
       { source: "/faq", destination: "/frequently-asked-questions", permanent: true },

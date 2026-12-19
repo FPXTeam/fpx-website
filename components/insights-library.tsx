@@ -85,7 +85,7 @@ export function InsightsLibrary() {
       <div className="pri-hero-copy">
         <Eyebrow>INDUSTRY INSIGHTS</Eyebrow>
         <h1>Timber knowledge,<br/><span className="headline-accent">made useful.</span></h1>
-        <p>New Zealand timber news, market developments and practical timber guides from Forest Products Exchange.</p>
+        <p>New Zealand timber news, market notes and practical timber guides from FPX. Signed-in customers can also see selected market figures in FPX.</p>
       </div>
       <div className="pri-search-wrap">
         <span>EXPLORE THE LIBRARY</span>
@@ -126,6 +126,12 @@ export function InsightsLibrary() {
           </Link>)}
         </div>
       </section>}
+      <section className="fpi-section" aria-labelledby="market-figures">
+        <div className="fpi-heading">
+          <div><span className="fpi-eyebrow">IN FPX</span><h2 id="market-figures">Market figures for trade accounts</h2><p>Building consents and diesel prices are examples of figures available after you sign in. Public visitors can read the news and guides on this page.</p></div>
+          <a href="https://app.fpx.nz/sign-in" className="fpi-text-link">Sign in <ArrowUpRight aria-hidden="true" size={17}/></a>
+        </div>
+      </section>
       {filteredGuides.length > 0 && <section className="fpi-section fpi-guide-section" aria-labelledby="timber-guides">
         <div className="fpi-heading">
           <div><span className="fpi-eyebrow">PRACTICAL KNOWLEDGE</span><h2 id="timber-guides">Timber Guides</h2><p>Information on Radiata pine, timber processing and product characteristics for New Zealand buyers.</p></div>

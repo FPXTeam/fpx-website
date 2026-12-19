@@ -202,154 +202,110 @@
     });
   }
 
-  /* ---------- Beat My Quote form ---------- */
-  var bmq = document.getElementById('bmq-form');
-  if (bmq) {
-    var err = document.getElementById('bmq-error');
-    var status = document.getElementById('bmq-status');
-    var val = function (name) { var el = bmq.elements[name]; return el ? String(el.value || '').trim() : ''; };
-    var validate = function () {
-      var missing = [];
-      if (!val('specs')) missing.push('key specs or volume summary');
-      if (!val('name')) missing.push('your name');
-      if (!val('email')) missing.push('your work email');
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) missing.push('a valid work email');
-      if (missing.length) {
-        err.hidden = false;
-        err.textContent = 'Please add ' + missing.join(', ') + '.';
-        return false;
-      }
-      err.hidden = true;
-      return true;
-    };
-    var summary = function () {
-      var file = bmq.elements.quoteFile && bmq.elements.quoteFile.files[0];
-      return [
-        'Beat My Quote request',
-        '',
-        'Key specs / volume summary: ' + val('specs'),
-        'Delivery region: ' + val('region'),
-        'Company: ' + (val('company') || 'Not given'),
-        'Name: ' + val('name'),
-        'Work email: ' + val('email'),
-        'Phone: ' + (val('phone') || 'Not given'),
-        'Quote file: ' + (file ? file.name + ' (please attach this file to the email)' : 'No file selected')
-      ].join('\n');
-    };
-    bmq.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (val('website')) return;
-      if (!validate()) return;
-      var href = 'mailto:support@fpx.nz?subject=' + encodeURIComponent('Beat My Quote: ' + (val('company') || val('name'))) + '&body=' + encodeURIComponent(summary());
-      status.textContent = 'Your email app should open with the details filled in. Attach your quote file before sending. If it does not open, email support@fpx.nz.';
-      window.location.href = href;
-    });
-    var sendBtn = document.getElementById('bmq-send');
-    if (sendBtn) sendBtn.addEventListener('click', function () {
-      if (val('website')) return;
-      if (!validate()) return;
-      sendBtn.disabled = true;
-      status.textContent = 'Sending...';
-      var file = bmq.elements.quoteFile && bmq.elements.quoteFile.files[0];
-      fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          website: '',
-          name: val('name'),
-          company: val('company'),
-          email: val('email'),
-          phone: val('phone'),
-          deliveryLocation: val('region'),
-          topic: 'Timber sourcing requirement',
-          message: summary()
-        })
-      }).then(function (response) {
-        return response.json().catch(function () { return {}; }).then(function (data) {
-          if (!response.ok) throw new Error(data.error || 'Unable to send your details right now.');
-          status.textContent = 'Thanks, your quote details have been sent to FPX.' + (file ? ' Please also email the file ' + file.name + ' to support@fpx.nz so the desk can review it.' : '');
-          track('beat_my_quote_submit', { source: 'beat_my_quote_page' });
-        });
-      }).catch(function (error) {
-        status.textContent = (error instanceof Error ? error.message : 'Unable to send your details right now.') + ' Use Prepare Quote Email or email support@fpx.nz instead.';
-      }).then(function () { sendBtn.disabled = false; });
-    });
-  }
-
-  /* ---------- Make a Request form: existing /api/contact, with email fallback ---------- */
+  /* ---------- Make a Request list: local only, no email and no live submit ---------- */
   var mar = document.getElementById('mar-form');
   if (mar) {
+    var items = [];
     var marErr = document.getElementById('mar-error');
+    var marDeliveryErr = document.getElementById('mar-delivery-error');
     var marStatus = document.getElementById('mar-status');
+    var marList = document.getElementById('mar-list');
+    var marEmpty = document.getElementById('mar-empty');
+    var marSummary = document.getElementById('mar-summary');
+    var stepProducts = document.getElementById('mar-step-products');
+    var stepDelivery = document.getElementById('mar-step-delivery');
+    var stepAccount = document.getElementById('mar-step-account');
     var marVal = function (name) { var el = mar.elements[name]; return el ? String(el.value || '').trim() : ''; };
-    var marValidate = function () {
+    var showStep = function (step) {
+      stepProducts.hidden = step !== 'products';
+      stepDelivery.hidden = step !== 'delivery';
+      stepAccount.hidden = step !== 'account';
+    };
+    var renderList = function (target) {
+      if (!target) return;
+      target.innerHTML = '';
+      items.forEach(function (item, index) {
+        var li = document.createElement('li');
+        var copy = document.createElement('div');
+        copy.innerHTML = '<b></b><small></small>';
+        copy.querySelector('b').textContent = item.profile + ' · ' + item.quantity;
+        copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths].filter(Boolean).join(' · ') || 'No extra detail';
+        li.appendChild(copy);
+        if (target === marList) {
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn btn-ghost btn-sm';
+          remove.textContent = 'Remove';
+          remove.addEventListener('click', function () {
+            items.splice(index, 1);
+            renderList(marList);
+          });
+          li.appendChild(remove);
+        }
+        target.appendChild(li);
+      });
+      if (target === marList) {
+        var hasItems = items.length > 0;
+        marList.hidden = !hasItems;
+        marEmpty.hidden = hasItems;
+      }
+    };
+    document.getElementById('mar-add').addEventListener('click', function () {
       var missing = [];
       if (!marVal('profile')) missing.push('dimensions or profile');
       if (!marVal('quantity')) missing.push('packet or m3 quantity');
-      if (!marVal('name')) missing.push('your name');
-      if (!marVal('email')) missing.push('your work email');
-      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(marVal('email'))) missing.push('a valid work email');
       if (missing.length) {
         marErr.hidden = false;
         marErr.textContent = 'Please add ' + missing.join(', ') + '.';
-        return false;
+        return;
       }
       marErr.hidden = true;
-      return true;
-    };
-    var marSummary = function () {
-      return [
-        'Timber request',
-        '',
-        'Dimensions / profile: ' + marVal('profile'),
-        'Grade: ' + (marVal('grade') || 'Not given'),
-        'Treatment: ' + (marVal('treatment') || 'Not given'),
-        'Preferred lengths: ' + (marVal('lengths') || 'Not given'),
-        'Packet / m3 quantity: ' + marVal('quantity'),
-        'Delivery region: ' + marVal('region'),
-        'Target date: ' + (marVal('targetDate') || 'Not given'),
-        'Company: ' + (marVal('company') || 'Not given'),
-        'Name: ' + marVal('name'),
-        'Work email: ' + marVal('email'),
-        'Phone: ' + (marVal('phone') || 'Not given')
-      ].join('\n');
-    };
+      items.push({
+        profile: marVal('profile'),
+        grade: marVal('grade'),
+        treatment: marVal('treatment'),
+        lengths: marVal('lengths'),
+        quantity: marVal('quantity')
+      });
+      mar.elements.profile.value = '';
+      mar.elements.grade.value = '';
+      mar.elements.lengths.value = '';
+      mar.elements.quantity.value = '';
+      renderList(marList);
+    });
+    document.getElementById('mar-next').addEventListener('click', function () {
+      if (!items.length) {
+        marErr.hidden = false;
+        marErr.textContent = 'Add at least one product to the request list.';
+        return;
+      }
+      marErr.hidden = true;
+      showStep('delivery');
+    });
+    document.getElementById('mar-back').addEventListener('click', function () { showStep('products'); });
     mar.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (marVal('website')) return;
-      if (!marValidate()) return;
-      var href = 'mailto:support@fpx.nz?subject=' + encodeURIComponent('Timber request: ' + (marVal('company') || marVal('name'))) + '&body=' + encodeURIComponent(marSummary());
-      marStatus.textContent = 'Your email app should open with the request filled in. If it does not open, email support@fpx.nz.';
-      window.location.href = href;
-    });
-    var marSend = document.getElementById('mar-send');
-    if (marSend) marSend.addEventListener('click', function () {
-      if (marVal('website')) return;
-      if (!marValidate()) return;
-      marSend.disabled = true;
-      marStatus.textContent = 'Sending...';
-      fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          website: '',
-          name: marVal('name'),
-          company: marVal('company'),
-          email: marVal('email'),
-          phone: marVal('phone'),
-          deliveryLocation: marVal('region'),
-          topic: 'Timber sourcing requirement',
-          message: marSummary()
-        })
-      }).then(function (response) {
-        return response.json().catch(function () { return {}; }).then(function (data) {
-          if (!response.ok) throw new Error(data.error || 'Unable to send your request right now.');
-          marStatus.textContent = 'Thanks, your timber request has been sent to FPX.';
-          track('make_a_request_submit', { source: 'make_a_request_page' });
-        });
-      }).catch(function (error) {
-        marStatus.textContent = (error instanceof Error ? error.message : 'Unable to send your request right now.') + ' Use Prepare Request Email or email support@fpx.nz instead.';
-      }).then(function () { marSend.disabled = false; });
+      if (!items.length) {
+        showStep('products');
+        marErr.hidden = false;
+        marErr.textContent = 'Add at least one product to the request list.';
+        return;
+      }
+      if (!marVal('truckAccess')) {
+        marDeliveryErr.hidden = false;
+        marDeliveryErr.textContent = 'Choose truck and trailer or standard delivery.';
+        return;
+      }
+      marDeliveryErr.hidden = true;
+      renderList(marSummary);
+      var extra = document.createElement('li');
+      extra.innerHTML = '<div><b></b><small></small></div>';
+      extra.querySelector('b').textContent = marVal('truckAccess');
+      extra.querySelector('small').textContent = marVal('region') + (marVal('targetDate') ? ' · ' + marVal('targetDate') : '');
+      marSummary.appendChild(extra);
+      marStatus.textContent = 'Nothing has been emailed or sent. Sign up for a trade account to continue with this request.';
+      showStep('account');
+      track('make_a_request_ready', { source: 'make_a_request_page', items: items.length });
     });
   }
 })();
