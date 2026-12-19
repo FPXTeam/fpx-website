@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/beat-my-quote", destination: "/make-a-request", statusCode: 301 },
+      { source: "/login", destination: "https://app.fpx.nz/sign-in", statusCode: 301 },
       { source: "/fpx-intelligence", destination: "/industry-insights", statusCode: 301 },
       { source: "/george-seamless.html", destination: "/", permanent: true },
       { source: "/george-mockup.html", destination: "/", permanent: true },

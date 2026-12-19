@@ -35,7 +35,7 @@ p{margin:0 0 14px}
 .nav-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
 .nav-actions a{font-size:13px;font-weight:800;padding:10px 14px;border-radius:9px;white-space:nowrap}
 .nav-login{border:1px solid var(--line)}
-.nav-access{background:var(--ink);color:#fff}
+.nav-access{background:var(--ink);color:#fff;white-space:nowrap}
 .menu-toggle{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;padding:11px 10px}
 .menu-toggle span{display:block;height:2px;background:var(--ink);margin:4px 0;transition:.2s}
 .mobile-menu{display:none;border-top:1px solid var(--line);background:#fff;padding:8px 20px 20px}

@@ -92,7 +92,7 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
   ],
   "How do I start sourcing timber through FPX?":[
     {label:"Make a Request",href:"/make-a-request"},
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What if I cannot find the timber I need?":[
     {label:"Create a Request",href:"/make-a-request",external:true}
@@ -102,14 +102,14 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Create a Request",href:"/make-a-request",external:true}
   ],
   "Where can I find specials and volume pricing?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
     {label:"FPX Sourcing",href:"/fpx-sourcing"},
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
-  "What does Get FPX Access do?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+  "What does Sign up for a trade account do?":[
+    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
     {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I manage orders through FPX?":[
@@ -309,7 +309,7 @@ function RadiataPineArticle(){
         <span>06 · SOURCING</span>
         <h2>Sourcing Radiata Pine<br/><em>in a Digital Market</em></h2>
       </div>
-      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/fpx-sourcing">Explore FPX Sourcing</Link></div>
+      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/fpx-sourcing">Explore FPX</Link></div>
     </section>
 
     <section id="radiata-conclusion" className="ria-conclusion">
@@ -325,7 +325,7 @@ function RadiataPineArticle(){
     </section>
 
     <section className="ria-next">
-      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/timber">Explore timber range</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/fpx-sourcing">FPX Sourcing</Link></nav></div>
+      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/timber">Explore timber range</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/fpx-sourcing">How FPX works</Link></nav></div>
       <Link href="/the-science-of-kiln-drying">Read next</Link>
     </section>
   </article>;

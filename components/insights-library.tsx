@@ -92,7 +92,7 @@ export function InsightsLibrary() {
         <div className="pri-search">
           <Search aria-hidden="true"/>
           <label className="sr-only" htmlFor="insight-search">Search FPX Insights</label>
-          <input id="insight-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search timber news and guides"/>
+          <input id="insight-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search news and guides"/>
         </div>
         <small aria-live="polite">{count} {count === 1 ? "article" : "articles"} available</small>
       </div>

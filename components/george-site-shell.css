@@ -1,5 +1,7 @@
 /* Match the approved George preview shell without changing its static homepage. */
 body:has(.george-header){overflow-x:clip!important}
+body:has(.cookie-banner){padding-bottom:210px}
+@media(max-width:700px){body:has(.cookie-banner){padding-bottom:300px}}
 html:has(.george-header){scroll-behavior:auto!important}
 .george-header{
   position:sticky;
@@ -36,7 +38,7 @@ html:has(.george-header){scroll-behavior:auto!important}
 .george-nav-actions a:hover{transform:translateY(-2px);box-shadow:0 11px 26px rgba(4,14,14,.14)}
 .george-nav-actions a:active{transform:scale(.98)}
 .george-login{background:#fff;color:#040E0E;border:1px solid #D5DED9}
-.george-access{background:#3FA847;color:#fff;border:1px solid #3FA847}
+.george-access{background:#3FA847;color:#fff;border:1px solid #3FA847;white-space:nowrap}
 .george-mobile-menu{display:none}
 
 .george-footer{
@@ -93,7 +95,7 @@ html:has(.george-header){scroll-behavior:auto!important}
   .george-mobile-panel nav a{padding:12px 2px;border-bottom:1px solid #EDF1EF;color:#173E32;font:800 13px/1.2 Lato,Arial,sans-serif}
   .george-mobile-panel nav a:last-child{border-bottom:0}
   .george-mobile-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
-  .george-mobile-actions a{min-height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800}
+  .george-mobile-actions a{min-height:48px;border-radius:9px;display:flex;align-items:center;justify-content:center;text-align:center;padding:8px;font-size:11.5px;font-weight:800;line-height:1.25}
   .george-mobile-actions a:first-child{background:#fff;color:#174B38;border:1px solid #B9D9C6}
   .george-mobile-actions a:last-child{background:#3FA847;color:#fff;border:1px solid #3FA847}
   .george-footer-grid{grid-template-columns:1fr 1fr}

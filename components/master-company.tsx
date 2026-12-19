@@ -149,7 +149,7 @@ export function CustomersPage(){
           </div>
 
           <div className="poc4-actions">
-            <a href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+            <a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
             <a href="/make-a-request">Create a request</a>
           </div>
         </div>
@@ -158,7 +158,7 @@ export function CustomersPage(){
 
     <section className="poc2-close">
       <div><Eyebrow>START SOURCING</Eyebrow><h2>Start with the requirement you have.</h2><p>Browse available timber or send FPX the detail you already know.</p></div>
-      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
+      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
     </section>
   </>;
 }
@@ -233,7 +233,7 @@ export function AboutPage(){
       <div className="pab5-team-head">
         <Eyebrow>THE PEOPLE BEHIND FPX</Eyebrow>
         <h2>Timber knowledge behind the platform.</h2>
-        <p>FPX is digital by design, but the sourcing experience is supported by people who understand the New Zealand timber trade.</p>
+        <p>FPX runs on a digital platform, and the sourcing is still backed by people who know the New Zealand timber trade.</p>
       </div>
 
       <div className="pab5-team-stage">
@@ -264,7 +264,7 @@ export function AboutPage(){
         <p>Browse current timber or send FPX the detail you already know.</p>
       </div>
       <div className="m-actions">
-        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+        <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
         <a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a>
       </div>
     </section>

@@ -5,7 +5,7 @@ const categories = [
   { title: "Fencing", href: "/outdoor-landscaping", image: "/images/stock-fencing-outdoor.webp" },
   { title: "Retaining", href: "/outdoor-landscaping", image: "/images/Outdoor4.png" },
   { title: "Weatherboard", href: "/building-construction", image: "/images/Construction1.png" },
-  { title: "Posts", href: "/outdoor-landscaping", image: "/images/stock-posts-industrial.webp" },
+  { title: "Posts", href: "/outdoor-landscaping", image: "/images/Outdoor and landscaping1.png" },
   { title: "House Piles", href: "/building-construction", image: "/images/product-groups/building-construction/building-house-piles.png" },
   { title: "Mouldings", href: "/building-construction", image: "/images/stock-processed-remanufactured.webp" },
   { title: "Balustrades", href: "/building-construction", image: "/images/stock-premium-appearance.webp" },

@@ -205,18 +205,66 @@
   /* ---------- Make a Request list: local only, no email and no live submit ---------- */
   var mar = document.getElementById('mar-form');
   if (mar) {
+    var REQUEST_KEY = 'fpx-make-a-request';
     var items = [];
+    var currentStep = 'products';
     var marErr = document.getElementById('mar-error');
     var marDeliveryErr = document.getElementById('mar-delivery-error');
     var marStatus = document.getElementById('mar-status');
     var marList = document.getElementById('mar-list');
     var marEmpty = document.getElementById('mar-empty');
     var marSummary = document.getElementById('mar-summary');
+    var marSignup = document.getElementById('mar-signup');
     var stepProducts = document.getElementById('mar-step-products');
     var stepDelivery = document.getElementById('mar-step-delivery');
     var stepAccount = document.getElementById('mar-step-account');
     var marVal = function (name) { var el = mar.elements[name]; return el ? String(el.value || '').trim() : ''; };
+    var setVal = function (name, value) { var el = mar.elements[name]; if (el && value != null) el.value = value; };
+    var snapshot = function () {
+      return {
+        items: items,
+        region: marVal('region'),
+        targetDate: marVal('targetDate'),
+        truckAccess: marVal('truckAccess'),
+        step: currentStep
+      };
+    };
+    var persist = function () {
+      var data = snapshot();
+      try { window.localStorage.setItem(REQUEST_KEY, JSON.stringify(data)); } catch (storageErr) { void storageErr; }
+      try {
+        var encoded = encodeURIComponent(JSON.stringify(data));
+        if (encoded.length < 3500) {
+          document.cookie = 'fpx_request_list=' + encoded + '; Path=/; Max-Age=604800; SameSite=Lax';
+          if (location.hostname === 'www.fpx.nz' || location.hostname === 'fpx.nz') {
+            document.cookie = 'fpx_request_list=' + encoded + '; Path=/; Domain=.fpx.nz; Max-Age=604800; SameSite=Lax';
+          }
+        }
+      } catch (cookieErr) { void cookieErr; }
+      updateSignupLinks();
+    };
+    var signupUrl = function () {
+      var url = new URL('https://app.fpx.nz/sourcing-sign-up');
+      url.searchParams.set('from', 'fpx-website-request');
+      url.searchParams.set('return', location.origin + '/make-a-request');
+      if (items.length) {
+        url.searchParams.set('requestCount', String(items.length));
+        try {
+          var payload = JSON.stringify(snapshot());
+          if (payload.length < 1400) url.searchParams.set('request', payload);
+        } catch (payloadErr) { void payloadErr; }
+      }
+      return url.toString();
+    };
+    var updateSignupLinks = function () {
+      var href = signupUrl();
+      document.querySelectorAll('a[href^="https://app.fpx.nz/sourcing-sign-up"]').forEach(function (link) {
+        link.setAttribute('href', href);
+      });
+      if (marSignup) marSignup.setAttribute('href', href);
+    };
     var showStep = function (step) {
+      currentStep = step;
       stepProducts.hidden = step !== 'products';
       stepDelivery.hidden = step !== 'delivery';
       stepAccount.hidden = step !== 'account';
@@ -239,6 +287,7 @@
           remove.addEventListener('click', function () {
             items.splice(index, 1);
             renderList(marList);
+            persist();
           });
           li.appendChild(remove);
         }
@@ -250,6 +299,48 @@
         marEmpty.hidden = hasItems;
       }
     };
+    var renderSummary = function () {
+      renderList(marSummary);
+      var extra = document.createElement('li');
+      extra.innerHTML = '<div><b></b><small></small></div>';
+      extra.querySelector('b').textContent = marVal('truckAccess') || 'Delivery not chosen yet';
+      extra.querySelector('small').textContent = marVal('region') + (marVal('targetDate') ? ' · ' + marVal('targetDate') : '');
+      marSummary.appendChild(extra);
+    };
+    var restore = function () {
+      var raw = null;
+      try { raw = window.localStorage.getItem(REQUEST_KEY); } catch (readErr) { void readErr; }
+      if (!raw) return;
+      try {
+        var data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.items)) return;
+        items = data.items.filter(function (item) { return item && item.profile && item.quantity; });
+        setVal('region', data.region);
+        setVal('targetDate', data.targetDate);
+        if (data.truckAccess) {
+          var radios = mar.querySelectorAll('input[name="truckAccess"]');
+          radios.forEach(function (radio) { radio.checked = radio.value === data.truckAccess; });
+        }
+        renderList(marList);
+        if (data.step === 'account' && items.length) {
+          renderSummary();
+          marStatus.textContent = 'Your request list is still saved on this website. Nothing has been emailed or sent.';
+          showStep('account');
+        } else if (data.step === 'delivery' && items.length) {
+          showStep('delivery');
+        } else {
+          showStep('products');
+        }
+      } catch (parseErr) { void parseErr; }
+    };
+    restore();
+    persist();
+    ['region', 'targetDate', 'truckAccess'].forEach(function (name) {
+      var fields = mar.querySelectorAll('[name="' + name + '"]');
+      fields.forEach(function (field) {
+        field.addEventListener('change', persist);
+      });
+    });
     document.getElementById('mar-add').addEventListener('click', function () {
       var missing = [];
       if (!marVal('profile')) missing.push('dimensions or profile');
@@ -272,6 +363,7 @@
       mar.elements.lengths.value = '';
       mar.elements.quantity.value = '';
       renderList(marList);
+      persist();
     });
     document.getElementById('mar-next').addEventListener('click', function () {
       if (!items.length) {
@@ -281,8 +373,9 @@
       }
       marErr.hidden = true;
       showStep('delivery');
+      persist();
     });
-    document.getElementById('mar-back').addEventListener('click', function () { showStep('products'); });
+    document.getElementById('mar-back').addEventListener('click', function () { showStep('products'); persist(); });
     mar.addEventListener('submit', function (e) {
       e.preventDefault();
       if (!items.length) {
@@ -297,14 +390,10 @@
         return;
       }
       marDeliveryErr.hidden = true;
-      renderList(marSummary);
-      var extra = document.createElement('li');
-      extra.innerHTML = '<div><b></b><small></small></div>';
-      extra.querySelector('b').textContent = marVal('truckAccess');
-      extra.querySelector('small').textContent = marVal('region') + (marVal('targetDate') ? ' · ' + marVal('targetDate') : '');
-      marSummary.appendChild(extra);
-      marStatus.textContent = 'Nothing has been emailed or sent. Sign up for a trade account to continue with this request.';
+      renderSummary();
+      marStatus.textContent = 'Nothing has been emailed or sent. The list stays saved on this website. Sign up for a trade account to continue, then return here if you need the list again.';
       showStep('account');
+      persist();
       track('make_a_request_ready', { source: 'make_a_request_page', items: items.length });
     });
   }

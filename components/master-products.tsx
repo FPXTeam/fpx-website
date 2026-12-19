@@ -200,7 +200,7 @@ export function ProductsPage(){
           <p>{use[1]}</p>
         </article>)}
       </div>
-      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
     </section>
 
     <section className="ppr-close">
