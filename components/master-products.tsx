@@ -58,14 +58,14 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
   "building-construction":{
     title:"Building & Construction",
     description:"Structural, building, finishing and specialist construction timber for commercial projects across New Zealand.",
-    hero:`${rawMain}/Construction1.png`,
+    hero:`${rawMain}/category-structural-timber.webp`,
     heroImages:[
-      `${rawMain}/Construction1.png`,
-      `${rawMain}/Construction2.png`,
+      `${rawMain}/category-structural-timber.webp`,
+      "product-groups/building-construction/building-roof-framing.png",
+      "product-groups/building-construction/building-symmetrical-framing.png",
       `${rawMain}/Construction3.png`,
-      `${rawMain}/Construction4.png`,
-      `${rawMain}/Construction5.png`,
-      `${rawMain}/Construction6.png`
+      `${rawMain}/ConstructionUse1.png`,
+      `${rawMain}/stock-sawn-timber.webp`
     ],
     applications:[
       "product-groups/building-construction/building-roof-framing.png",
@@ -82,12 +82,12 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
   "outdoor-landscaping":{
     title:"Outdoor & Landscaping",
     description:"Treated and purpose-made timber for fencing, retaining, landscaping and outdoor construction across New Zealand.",
-    hero:`${rawMain}/Outdoor1.png`,
+    hero:`${rawMain}/category-outdoor-timber.webp`,
     heroImages:[
-      `${rawMain}/Outdoor1.png`,
-      `${rawMain}/Outdoor2.png`,
-      `${rawMain}/Outdoor3.png`,
-      `${rawMain}/Outdoor4.png`
+      `${rawMain}/category-outdoor-timber.webp`,
+      `${rawMain}/category-treated-timber.webp`,
+      "product-groups/outdoor-landscaping/outdoor-slat-fence.png",
+      `${rawMain}/Outdoor and landscaping3.png`
     ],
     applications:[
       "product-groups/outdoor-landscaping/outdoor-slat-fence.png",
