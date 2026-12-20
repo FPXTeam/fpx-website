@@ -307,9 +307,52 @@
       extra.querySelector('small').textContent = marVal('region') + (marVal('targetDate') ? ' · ' + marVal('targetDate') : '');
       marSummary.appendChild(extra);
     };
+    var requestListText = function () {
+      var lines = ['FPX request list'];
+      items.forEach(function (item, index) {
+        var detail = [item.grade, item.treatment, item.lengths].filter(Boolean).join(', ');
+        lines.push((index + 1) + '. ' + item.profile + ' · ' + item.quantity + (detail ? ' · ' + detail : ''));
+      });
+      lines.push('Delivery region: ' + (marVal('region') || 'Not chosen'));
+      if (marVal('targetDate')) lines.push('Target date: ' + marVal('targetDate'));
+      lines.push('Truck access: ' + (marVal('truckAccess') || 'Not chosen'));
+      return lines.join('\n');
+    };
+    var copyRequestList = function () {
+      var text = requestListText();
+      var done = function (ok) {
+        marStatus.textContent = ok
+          ? 'Request list copied. Paste it into sign-up or onboarding if you need it there. The list stays saved on this website when you return.'
+          : 'Copy did not work in this browser. The list stays saved on this website when you return.';
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(false); });
+        return;
+      }
+      try {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.left = '-9999px';
+        document.body.appendChild(area);
+        area.select();
+        done(document.execCommand('copy'));
+        document.body.removeChild(area);
+      } catch (copyErr) {
+        void copyErr;
+        done(false);
+      }
+    };
     var restore = function () {
       var raw = null;
       try { raw = window.localStorage.getItem(REQUEST_KEY); } catch (readErr) { void readErr; }
+      if (!raw) {
+        var match = document.cookie.match(/(?:^|; )fpx_request_list=([^;]*)/);
+        if (match) {
+          try { raw = decodeURIComponent(match[1]); } catch (cookieReadErr) { void cookieReadErr; }
+        }
+      }
       if (!raw) return;
       try {
         var data = JSON.parse(raw);
@@ -324,7 +367,7 @@
         renderList(marList);
         if (data.step === 'account' && items.length) {
           renderSummary();
-          marStatus.textContent = 'Your request list is still saved on this website. Nothing has been emailed or sent.';
+          marStatus.textContent = 'Your request list stays saved on this website when you return. Nothing has been emailed or sent.';
           showStep('account');
         } else if (data.step === 'delivery' && items.length) {
           showStep('delivery');
@@ -391,10 +434,12 @@
       }
       marDeliveryErr.hidden = true;
       renderSummary();
-      marStatus.textContent = 'Nothing has been emailed or sent. The list stays saved on this website. Sign up for a trade account to continue, then return here if you need the list again.';
+      marStatus.textContent = 'Nothing has been emailed or sent. The list stays saved on this website when you return. Copy the list if you want to paste it into sign-up.';
       showStep('account');
       persist();
       track('make_a_request_ready', { source: 'make_a_request_page', items: items.length });
     });
+    var marCopy = document.getElementById('mar-copy');
+    if (marCopy) marCopy.addEventListener('click', copyRequestList);
   }
 })();

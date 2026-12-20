@@ -50,7 +50,7 @@ const stock=[
   ["Dressed & Machined","Processed, dressed and machined timber.","Manufacturing2.png"],
   ["Premium & Appearance","Clear and higher-grade timber.","stock-premium-appearance.webp"],
   ["Fencing & Outdoor","Treated timber for fencing and outdoor use.","product-groups/outdoor-landscaping/outdoor-slat-fence.png"],
-  ["Posts & Heavy Treated","Posts and heavier treated sections.","product-groups/building-construction/building-house-piles.png"]
+  ["Posts & Heavy Treated","Posts and heavier treated sections.","Construction3.png"]
 ];
 export function ApprovedTimber(){
   return <>
@@ -63,7 +63,7 @@ export function ApprovedTimber(){
 
 const audiences=[
   ["WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Send the grade, dimensions and volume you need for production. Domestic loads go direct from the mill.","segment-timber-merchants.webp",request,"Make a Request"],
-  ["TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Trade accounts can review listings, specials and volume pricing. Send the products or volumes you need for your customers.","category-treated-timber.webp",browse,"Sign up for a trade account"],
+  ["TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Trade accounts can review listings, specials and volume pricing. Send the products or volumes you need for your customers.","app-manufacturing3.png",browse,"Sign up for a trade account"],
   ["COMMERCIAL END USERS","Keep project purchasing straightforward.","Send the project specification, or sign up to keep quotations and orders together in FPX. Domestic and offshore delivery can be discussed.","segment-commercial-end-users.webp",request,"Make a Request"]
 ];
 export function ApprovedCustomers(){

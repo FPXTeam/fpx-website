@@ -95,11 +95,11 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What if I cannot find the timber I need?":[
-    {label:"Create a Request",href:"/make-a-request",external:true}
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "What information should I include in a timber request?":[
     {label:"Explore the timber range",href:"/timber"},
-    {label:"Create a Request",href:"/make-a-request",external:true}
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "Where can I find specials and volume pricing?":[
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}

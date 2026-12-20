@@ -1,7 +1,7 @@
 /* Match the approved George preview shell without changing its static homepage. */
 body:has(.george-header){overflow-x:clip!important}
 body:has(.cookie-banner){padding-bottom:210px}
-@media(max-width:700px){body:has(.cookie-banner){padding-bottom:300px}}
+@media(max-width:700px){body:has(.cookie-banner){padding-bottom:360px}}
 html:has(.george-header){scroll-behavior:auto!important}
 .george-header{
   position:sticky;
