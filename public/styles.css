@@ -303,6 +303,8 @@ p{margin:0 0 14px}
 .req-list li{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--paper)}
 .req-list b{display:block}
 .req-list small{color:var(--muted)}
+.req-remove{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid #C9B4B4;background:#fff;color:#8E2F2F;font-family:Montserrat,Arial,sans-serif;font-size:13px;font-weight:700;line-height:1.2;cursor:pointer;white-space:nowrap}
+.req-remove:hover{background:#F8EEEE;border-color:#8E2F2F;color:#6E2222}
 .req-empty{margin:0 0 16px;color:var(--muted)}
 .choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
 .choice-grid label{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;background:#fff}

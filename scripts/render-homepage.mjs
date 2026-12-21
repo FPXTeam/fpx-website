@@ -131,8 +131,9 @@ if (!sourcingPage.includes("Domestic and export")) fail("FPX sourcing domestic a
 if (!sourcingPage.includes("Open a trade account for your business.")) fail("FPX sourcing trade account heading missing");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
-if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Add product to list") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");
-if (!requestPage.includes("Untreated timber") || !requestPage.includes(">Other<")) fail("Make a Request is missing Untreated timber or Other");
+if (!requestPage.includes('id="mar-form"') || !requestPage.includes("+ Add product") || !requestPage.includes("Search or describe") || !requestPage.includes("Build a spec") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");
+if (requestPage.includes("Choose a product type")) fail("Make a Request still asks to choose a product type");
+if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreated treatment");
 if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");
 if (requestPage.includes("Latest acceptable delivery date") || requestPage.includes("Required delivery date")) fail("Make a Request still has split delivery dates");
 if (requestPage.includes("mailto:")) fail("Make a Request must not use a mailto fallback");

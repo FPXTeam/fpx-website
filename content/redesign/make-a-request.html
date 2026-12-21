@@ -93,7 +93,7 @@
 
       <div class="req-step" id="mar-step-products">
         <div class="spec-tabs" role="tablist" aria-label="How to add timber">
-          <button type="button" role="tab" id="mar-tab-catalogue" aria-selected="true" aria-controls="mar-catalogue-panel">Search catalogue</button>
+          <button type="button" role="tab" id="mar-tab-catalogue" aria-selected="true" aria-controls="mar-catalogue-panel">Search or describe</button>
           <button type="button" role="tab" id="mar-tab-spec" aria-selected="false" aria-controls="mar-spec-panel">Build a spec</button>
         </div>
         <div id="mar-catalogue-panel">
@@ -106,72 +106,43 @@
         </div>
         <div id="mar-spec-panel" hidden>
           <p class="lead">Enter the size, grade, treatment, length and quantity. The list is not limited to one catalogue line.</p>
-        </div>
-        <div class="field" hidden>
-          <label for="mar-product">Product</label>
-          <select id="mar-product" name="productType" tabindex="-1">
-            <option value="">Choose a product type</option>
-            <option>Manufacturing Timber</option>
-            <option>Untreated timber</option>
-            <option>Structural (Stress Graded)</option>
-            <option>Decking</option>
-            <option>Fencing</option>
-            <option>Palings</option>
-            <option>Retaining</option>
-            <option>Posts</option>
-            <option>Rails</option>
-            <option>House Piles</option>
-            <option>Weatherboard</option>
-            <option>Roundwood</option>
-            <option>Mouldings</option>
-            <option>Balustrades</option>
-            <option>Ceiling Batten</option>
-            <option>Fascia</option>
-            <option>Kickboards</option>
-            <option>Pegs</option>
-            <option>Screening</option>
-            <option>Sleepers, Squares and Beams</option>
-            <option>Trellis Batten</option>
-            <option>Dunnage</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="mar-profile">Dimensions / profile <span aria-hidden="true">*</span></label>
-          <input id="mar-profile" name="profile" placeholder="e.g. 90x45, or describe the profile">
-        </div>
-        <div class="field-row">
           <div class="field">
-            <label for="mar-grade">Grade</label>
-            <input id="mar-grade" name="grade" placeholder="e.g. SG8, clears, industrial">
+            <label for="mar-profile">Size <span aria-hidden="true">*</span></label>
+            <input id="mar-profile" name="profile" placeholder="e.g. 90x45">
           </div>
-          <div class="field">
-            <label for="mar-treatment">Treatment</label>
-            <select id="mar-treatment" name="treatment">
-              <option>Not sure yet</option>
-              <option>Untreated</option>
-              <option>H1.2 Boron</option>
-              <option>H3.2 CCA</option>
-              <option>H3.2 MCA</option>
-              <option>H4</option>
-              <option>H5</option>
-              <option>H6</option>
-            </select>
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-grade">Grade</label>
+              <input id="mar-grade" name="grade" placeholder="e.g. SG8, clears, industrial">
+            </div>
+            <div class="field">
+              <label for="mar-treatment">Treatment</label>
+              <select id="mar-treatment" name="treatment">
+                <option>Not sure yet</option>
+                <option>Untreated</option>
+                <option>H1.2 Boron</option>
+                <option>H3.2 CCA</option>
+                <option>H3.2 MCA</option>
+                <option>H4</option>
+                <option>H5</option>
+                <option>H6</option>
+              </select>
+            </div>
           </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="mar-lengths">Preferred lengths</label>
-            <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-lengths">Length</label>
+              <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
+            </div>
+            <div class="field">
+              <label for="mar-quantity">Quantity <span aria-hidden="true">*</span></label>
+              <input id="mar-quantity" name="quantity" placeholder="Packets, m3, or a truck and trailer">
+            </div>
           </div>
-          <div class="field">
-            <label for="mar-quantity">Quantity <span aria-hidden="true">*</span></label>
-            <input id="mar-quantity" name="quantity" placeholder="Packets or m3">
+          <p class="form-error" id="mar-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="btn btn-dark" type="button" id="mar-add">+ Add product</button>
           </div>
-        </div>
-        <p class="form-error" id="mar-error" role="alert" hidden></p>
-        <div class="form-actions">
-          <button class="btn btn-dark" type="button" id="mar-add">Add product to list</button>
         </div>
         <p class="req-empty" id="mar-empty">No products on this request yet.</p>
         <ul class="req-list" id="mar-list" hidden></ul>

@@ -292,11 +292,18 @@
         btn.querySelector('small').textContent = [item.profile, item.grade, item.treatment].filter(Boolean).join(' · ');
         btn.setAttribute('aria-pressed', String(marVal('productType') === item.productType && marVal('profile') === item.profile && marVal('grade') === item.grade && marVal('treatment') === item.treatment));
         btn.addEventListener('click', function () {
-          setVal('productType', item.productType);
-          setVal('profile', item.profile);
-          setVal('grade', item.grade);
-          setVal('treatment', item.treatment || 'Not sure yet');
-          renderCatalogue(document.getElementById('mar-search').value);
+          items.push({
+            productType: item.productType || item.name,
+            profile: item.profile || item.name,
+            grade: item.grade || '',
+            treatment: item.treatment || '',
+            lengths: '',
+            quantity: marVal('quantity') || 'To confirm'
+          });
+          if (search) search.value = '';
+          catalogue = [];
+          renderCatalogue('');
+          renderList(marList);
           persist();
         });
         catPicks.appendChild(btn);
@@ -356,7 +363,7 @@
         if (target === marList) {
           var remove = document.createElement('button');
           remove.type = 'button';
-          remove.className = 'btn btn-ghost btn-sm';
+          remove.className = 'req-remove';
           remove.textContent = 'Remove';
           remove.addEventListener('click', function () {
             items.splice(index, 1);
@@ -537,7 +544,7 @@
         lengths: marVal('lengths'),
         quantity: marVal('quantity')
       });
-      mar.elements.productType.value = '';
+      if (mar.elements.productType) mar.elements.productType.value = '';
       mar.elements.profile.value = '';
       mar.elements.grade.value = '';
       mar.elements.treatment.value = 'Not sure yet';
@@ -695,12 +702,16 @@
           tab.hidden = false;
           shown += 1;
         });
+        var weekPill = document.getElementById('week-pill');
         if (!shown) {
+          if (weekPill) weekPill.hidden = true;
+          if (weekTabs) weekTabs.hidden = true;
           if (weekStatus) weekStatus.textContent = data && data.configured === false
             ? 'Live stock opens for approved trade accounts. Sign in to see current lines.'
             : 'No public lines are listed this week. Sign in for live stock and account pricing.';
           return;
         }
+        if (weekPill) weekPill.hidden = false;
         if (weekTabs) weekTabs.hidden = false;
         if (weekStatus) weekStatus.textContent = 'Public lines from live stock. Trade pricing stays on your account.';
         var first = visibleWeekTabs()[0];
@@ -755,7 +766,7 @@
           copy.appendChild(small);
           var remove = document.createElement('button');
           remove.type = 'button';
-          remove.className = 'btn btn-ghost btn-sm';
+          remove.className = 'req-remove';
           remove.textContent = 'Remove';
           remove.addEventListener('click', function () {
             homeItems.splice(index, 1);
