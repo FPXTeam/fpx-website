@@ -72,7 +72,6 @@
     <div class="mobile-actions">
       <a class="btn btn-dark" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
       <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
-      <a class="btn btn-ghost" href="/make-a-request">Make a Request</a>
     </div>
   </div>
 </header>
@@ -102,7 +101,8 @@
             <label for="mar-search">Search or describe</label>
             <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated">
           </div>
-          <div class="cat-picks" id="mar-cat-picks" aria-label="FPX catalogue categories"></div>
+          <div class="cat-picks" id="mar-cat-picks" aria-label="FPX catalogue products"></div>
+          <p class="req-empty" id="mar-catalogue-empty" hidden>No exact catalogue match. Use Build a spec below to add custom dimensions.</p>
         </div>
         <div id="mar-spec-panel" hidden>
           <p class="lead">Enter the specification you need. Product type includes Untreated timber and Other so the list is not limited to one catalogue line.</p>
@@ -214,7 +214,7 @@
         <div class="export-fields" id="mar-export-fields" hidden>
           <div class="field">
             <label for="mar-port">Destination port <span aria-hidden="true">*</span></label>
-            <input id="mar-port" name="portSearch" value="Shanghai, China" autocomplete="off" placeholder="Search a port or country, e.g. China">
+            <input id="mar-port" name="portSearch" value="Shanghai, China" autocomplete="off" placeholder="Search a port or country, e.g. China" aria-controls="mar-port-results">
             <input type="hidden" id="mar-port-value" name="destinationPort" value="Shanghai, China">
             <ul class="port-results" id="mar-port-results" hidden></ul>
             <small>Search common timber shipping ports. China ports are listed first.</small>

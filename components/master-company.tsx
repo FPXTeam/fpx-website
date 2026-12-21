@@ -281,7 +281,7 @@ export function ContactPage(){
     <div className="pct2-hero-copy">
       <Eyebrow>CONTACT FPX</Eyebrow>
       <h1>Sign up for a<br/><span className="headline-accent">trade account.</span></h1>
-      <p>Trade accounts are the way to buy through FPX. New Zealand and offshore buyers can start there.</p>
+      <p>Trade accounts are the way to buy through FPX. New Zealand and export buyers can start there.</p>
       <div className="pct2-direct">
         <a href="https://app.fpx.nz/sourcing-sign-up"><Mail/><span><small>TRADE ACCOUNT</small><b>Sign up for a trade account</b></span></a>
         <a href="https://app.fpx.nz/sign-in"><Phone/><span><small>EXISTING CUSTOMERS</small><b>Login</b></span></a>
@@ -295,7 +295,7 @@ export function ContactPage(){
       <h2>Ready to buy timber?</h2>
       <p>Sign up for a trade account to see Stock, send requests, and follow orders. You can also build a request list on this website first.</p>
       <div className="pct2-team-note">
-        <span><MapPin/>NEW ZEALAND AND OFFSHORE</span>
+        <span><MapPin/>NEW ZEALAND AND EXPORT</span>
         <p>Domestic loads go by truck. Export loads go by container, depending on the product and requirement.</p>
       </div>
     </div>

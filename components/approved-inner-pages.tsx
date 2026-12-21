@@ -62,18 +62,14 @@ export function ApprovedTimber(){
 }
 
 const audiences=[
-  ["wood-processors","WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Send the grade, dimensions and volume you need for production. Domestic loads go direct from the mill by curtainsider or flatdeck.","segment-wood-processors.webp",request,"Make a Request"],
-  ["timber-merchants","TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Trade accounts can review listings, specials and volume pricing. Send the products or volumes you need for retail timber stock.","merchant-retail-timber-yard.webp",browse,"Sign up for a trade account"],
-  ["commercial-end-users","COMMERCIAL END USERS","Keep project purchasing straightforward.","Send the project specification, or sign up to keep quotations and orders together in FPX. Domestic delivery and export containers can be discussed.","segment-commercial-end-users.webp",request,"Make a Request"]
-];
+  ["wood-processors","WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Send the grade, dimensions and volume you need for production.","segment-wood-processors.webp",request,"Make a Request",["Direct from the mill","Curtainsiders","Flatdecks"]],
+  ["timber-merchants","TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Trade accounts can review listings, specials and volume pricing. Send the products or volumes you need for retail timber stock.","merchant-retail-timber-yard.webp",browse,"Sign up for a trade account",["Direct from the mill","Curtainsiders","Flatdecks"]],
+  ["commercial-end-users","COMMERCIAL END USERS","Keep project purchasing straightforward.","Send the project specification, or sign up to keep quotations and orders together in FPX.","segment-commercial-end-users.webp",request,"Make a Request",["Direct from the mill","Curtainsiders","Flatdecks","40-foot high-cube containers"]]
+] as const;
 export function ApprovedCustomers(){
   return <>
     <Hero label="OUR CUSTOMERS" title="Built for commercial timber buyers." copy="Wood processors, timber merchants, and commercial buyers in New Zealand and for export." image="/images/fpx-hero-timber-yard.webp"/>
-    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports repeat manufacturing supply, merchant gaps, and project specifications. Domestic loads move by truck. Export loads move by container."/><div className="ap-audiences">{audiences.map(([id,label,title,copy,image,href,cta])=><article className="ap-audience" id={id} key={label}><div className="ap-audience-image"><Image src={`/images/${image}`} alt={label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Make a Request":"Sign up for a trade account"}</a></div></div></article>)}</div>
-      <div className="ap-supply-benefits">
-        <article><h3>Domestic supply</h3><p>Curtainsiders and flatdecks, by the packet or as truck and trailer loads, delivered direct from the mill.</p></article>
-        <article><h3>Export supply</h3><p>Generally from one 40-foot high-cube container. Faster sourcing and less admin for buyers outside New Zealand.</p></article>
-      </div>
+    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports repeat manufacturing supply, merchant gaps, and project specifications."/><div className="ap-audiences">{audiences.map(([id,label,title,copy,image,href,cta,supply])=><article className="ap-audience" id={id} key={label}><div className="ap-audience-image"><Image src={`/images/${image}`} alt={label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><ul className="ap-supply-badges">{supply.map(item=><li key={item}>{item}</li>)}</ul><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Make a Request":"Sign up for a trade account"}</a></div></div></article>)}</div>
     </div></section>
     <Final title="Sign up for a trade account."/>
   </>;

@@ -43,7 +43,8 @@ if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for y
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
 if (!home.includes('href="/make-a-request"') || !home.includes("https://app.fpx.nz/sourcing-sign-up")) fail("Homepage CTAs missing");
 if (home.includes("data-trade-map") || home.includes('class="coast"')) fail("Homepage still contains the supply map");
-if (!/curtainsiders and flatdecks/i.test(home)) fail("Domestic delivery copy missing");
+if (!/curtainsiders/i.test(home) || !/flatdecks/i.test(home)) fail("Domestic delivery copy missing");
+if (home.includes("<h3>Domestic supply</h3>") || home.includes("<h3>Export supply</h3>")) fail("Homepage still has separate supply text blocks");
 if (!home.includes("40-foot high-cube container")) fail("Export delivery copy missing");
 if (!home.includes("Explore some of the categories that can be found on FPX")) fail("Timber range exploration copy missing");
 if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");

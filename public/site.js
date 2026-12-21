@@ -227,7 +227,26 @@
     var portSearch = document.getElementById('mar-port');
     var portValue = document.getElementById('mar-port-value');
     var portResults = document.getElementById('mar-port-results');
-    var catalogue = ['Manufacturing Timber','Untreated timber','Structural (Stress Graded)','Decking','Fencing','Palings','Retaining','Posts','Rails','House Piles','Weatherboard','Roundwood','Mouldings','Balustrades','Ceiling Batten','Fascia','Kickboards','Pegs','Screening','Sleepers, Squares and Beams','Trellis Batten','Dunnage','Other'];
+    var catalogueEmpty = document.getElementById('mar-catalogue-empty');
+    var catalogue = [
+      { name: 'Structural SG8 90x45 H1.2', productType: 'Structural (Stress Graded)', profile: '90x45', grade: 'SG8', treatment: 'H1.2 Boron', category: 'Structural' },
+      { name: 'Structural SG8 90x45 Untreated', productType: 'Structural (Stress Graded)', profile: '90x45', grade: 'SG8', treatment: 'Untreated', category: 'Structural Untreated timber' },
+      { name: 'Structural SG10 140x45 H1.2', productType: 'Structural (Stress Graded)', profile: '140x45', grade: 'SG10', treatment: 'H1.2 Boron', category: 'Structural' },
+      { name: 'Structural SG8 140x45 H1.2', productType: 'Structural (Stress Graded)', profile: '140x45', grade: 'SG8', treatment: 'H1.2 Boron', category: 'Structural' },
+      { name: 'Untreated timber 90x45', productType: 'Untreated timber', profile: '90x45', grade: '', treatment: 'Untreated', category: 'Untreated timber' },
+      { name: 'Untreated timber 140x45', productType: 'Untreated timber', profile: '140x45', grade: '', treatment: 'Untreated', category: 'Untreated timber' },
+      { name: 'Manufacturing Timber industrial', productType: 'Manufacturing Timber', profile: 'Manufacturing grade', grade: 'industrial', treatment: 'Untreated', category: 'Manufacturing Timber' },
+      { name: 'Decking H3.2 90x19', productType: 'Decking', profile: '90x19', grade: '', treatment: 'H3.2 CCA', category: 'Decking' },
+      { name: 'Fencing H3.2 palings', productType: 'Fencing', profile: 'Palings', grade: '', treatment: 'H3.2 CCA', category: 'Fencing Palings' },
+      { name: 'Posts H4', productType: 'Posts', profile: 'Posts', grade: '', treatment: 'H4', category: 'Posts' },
+      { name: 'Retaining H4', productType: 'Retaining', profile: 'Retaining boards', grade: '', treatment: 'H4', category: 'Retaining' },
+      { name: 'House Piles H5', productType: 'House Piles', profile: 'House piles', grade: '', treatment: 'H5', category: 'House Piles' },
+      { name: 'Weatherboard', productType: 'Weatherboard', profile: 'Weatherboard', grade: '', treatment: 'H3.2 CCA', category: 'Weatherboard' },
+      { name: 'Dunnage', productType: 'Dunnage', profile: 'Dunnage', grade: '', treatment: 'Untreated', category: 'Dunnage' }
+    ];
+    var portShowAll = false;
+    var portActive = -1;
+    var visiblePorts = [];
     var ports = [
       'Shanghai, China','Qingdao, China','Ningbo, China','Tianjin, China','Shenzhen, China','Guangzhou, China','Xiamen, China','Dalian, China',
       'Busan, South Korea','Tokyo, Japan','Singapore','Port Klang, Malaysia','Ho Chi Minh City, Vietnam','Jebel Ali, United Arab Emirates',
@@ -267,54 +286,77 @@
       cataloguePanel.hidden = !catalogueMode;
       specPanel.hidden = catalogueMode;
     };
+    var catalogueHaystack = function (item) {
+      return [item.name, item.productType, item.profile, item.grade, item.treatment, item.category].join(' ').toLowerCase();
+    };
     var renderCatalogue = function (query) {
       if (!catPicks) return;
       var q = String(query || '').trim().toLowerCase();
+      var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+      var matches = catalogue.filter(function (item) {
+        if (!tokens.length) return true;
+        var hay = catalogueHaystack(item);
+        return tokens.every(function (token) { return hay.indexOf(token) !== -1; });
+      });
       catPicks.innerHTML = '';
-      catalogue.forEach(function (name) {
-        if (q && name.toLowerCase().indexOf(q) === -1) return;
+      matches.forEach(function (item) {
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = name;
-        btn.setAttribute('aria-pressed', String(marVal('productType') === name));
+        btn.innerHTML = '<span></span><small></small>';
+        btn.querySelector('span').textContent = item.name;
+        btn.querySelector('small').textContent = [item.profile, item.grade, item.treatment].filter(Boolean).join(' · ');
+        btn.setAttribute('aria-pressed', String(marVal('productType') === item.productType && marVal('profile') === item.profile && marVal('grade') === item.grade && marVal('treatment') === item.treatment));
         btn.addEventListener('click', function () {
-          setVal('productType', name);
+          setVal('productType', item.productType);
+          setVal('profile', item.profile);
+          setVal('grade', item.grade);
+          setVal('treatment', item.treatment || 'Not sure yet');
           renderCatalogue(document.getElementById('mar-search').value);
+          persist();
         });
         catPicks.appendChild(btn);
       });
+      if (catalogueEmpty) catalogueEmpty.hidden = matches.length > 0 || !q;
     };
     var syncRoute = function () {
       var exportRoute = marVal('supplyRoute') === 'Export';
       if (nzFields) nzFields.hidden = exportRoute;
       if (exportFields) exportFields.hidden = !exportRoute;
     };
-    var renderPorts = function (query) {
-      if (!portResults) return;
+    var portMatches = function (port, query) {
       var q = String(query || '').trim().toLowerCase();
-      var matches = ports.filter(function (port) {
-        if (!q) return true;
-        var hay = port.toLowerCase();
-        if (hay.indexOf(q) !== -1) return true;
-        return q.indexOf('chai') === 0 && hay.indexOf('china') !== -1;
-      });
+      if (!q) return true;
+      var hay = port.toLowerCase();
+      if (hay.indexOf(q) !== -1) return true;
+      return q.indexOf('chai') === 0 && hay.indexOf('china') !== -1;
+    };
+    var choosePort = function (port) {
+      if (portSearch) portSearch.value = port;
+      if (portValue) portValue.value = port;
+      if (portResults) portResults.hidden = true;
+      if (portSearch) portSearch.setAttribute('aria-expanded', 'false');
+      portShowAll = false;
+      portActive = -1;
+      persist();
+    };
+    var renderPorts = function (query, showAll) {
+      if (!portResults) return;
+      var matches = ports.filter(function (port) { return portMatches(port, showAll ? '' : query); });
+      visiblePorts = matches;
       portResults.innerHTML = '';
-      matches.forEach(function (port) {
+      matches.forEach(function (port, index) {
         var li = document.createElement('li');
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.textContent = port;
         btn.setAttribute('aria-selected', String((portValue && portValue.value) === port));
-        btn.addEventListener('click', function () {
-          if (portSearch) portSearch.value = port;
-          if (portValue) portValue.value = port;
-          portResults.hidden = true;
-          persist();
-        });
+        if (index === portActive) btn.classList.add('is-active');
+        btn.addEventListener('click', function () { choosePort(port); });
         li.appendChild(btn);
         portResults.appendChild(li);
       });
       portResults.hidden = matches.length === 0;
+      if (portSearch) portSearch.setAttribute('aria-expanded', String(!portResults.hidden));
     };
     var renderList = function (target) {
       if (!target) return;
@@ -399,11 +441,57 @@
       radio.addEventListener('change', function () { syncRoute(); persist(); });
     });
     if (portSearch) {
-      portSearch.addEventListener('focus', function () { renderPorts(portSearch.value); });
+      portSearch.setAttribute('role', 'combobox');
+      portSearch.setAttribute('aria-autocomplete', 'list');
+      portSearch.setAttribute('aria-controls', 'mar-port-results');
+      portSearch.setAttribute('aria-expanded', 'false');
+      portSearch.addEventListener('focus', function () {
+        portShowAll = true;
+        portActive = Math.max(0, ports.indexOf(portValue && portValue.value ? portValue.value : portSearch.value));
+        renderPorts(portSearch.value, true);
+      });
+      portSearch.addEventListener('click', function () {
+        portShowAll = true;
+        renderPorts(portSearch.value, true);
+      });
       portSearch.addEventListener('input', function () {
+        portShowAll = false;
+        portActive = 0;
         if (portValue) portValue.value = '';
-        renderPorts(portSearch.value);
+        renderPorts(portSearch.value, false);
         persist();
+      });
+      portSearch.addEventListener('keydown', function (event) {
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          var opening = portResults.hidden;
+          if (opening && ports.indexOf(portSearch.value) !== -1) {
+            portShowAll = true;
+            portActive = ports.indexOf(portSearch.value);
+          }
+          if (opening) renderPorts(portSearch.value, portShowAll);
+          if (!visiblePorts.length) return;
+          if (!opening) {
+            if (event.key === 'ArrowDown') portActive = portActive < visiblePorts.length - 1 ? portActive + 1 : 0;
+            else portActive = portActive > 0 ? portActive - 1 : visiblePorts.length - 1;
+          } else if (portActive < 0) {
+            portActive = event.key === 'ArrowDown' ? 0 : visiblePorts.length - 1;
+          }
+          renderPorts(portSearch.value, portShowAll);
+          var activeBtn = portResults.querySelector('.is-active');
+          if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+        } else if (event.key === 'Enter' && !portResults.hidden && portActive >= 0 && visiblePorts[portActive]) {
+          event.preventDefault();
+          choosePort(visiblePorts[portActive]);
+        } else if (event.key === 'Escape') {
+          portResults.hidden = true;
+          portSearch.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('click', function (event) {
+        if (!exportFields || exportFields.contains(event.target)) return;
+        if (portResults) portResults.hidden = true;
+        portSearch.setAttribute('aria-expanded', 'false');
       });
     }
     ['location', 'requestedDate', 'truckAccess', 'name', 'business', 'email', 'phone', 'notes', 'productType'].forEach(function (name) {
@@ -434,10 +522,14 @@
         lengths: marVal('lengths'),
         quantity: marVal('quantity')
       });
+      mar.elements.productType.value = '';
       mar.elements.profile.value = '';
       mar.elements.grade.value = '';
+      mar.elements.treatment.value = 'Not sure yet';
       mar.elements.lengths.value = '';
       mar.elements.quantity.value = '';
+      if (search) search.value = '';
+      renderCatalogue('');
       renderList(marList);
       persist();
     });
