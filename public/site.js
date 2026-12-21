@@ -228,22 +228,7 @@
     var portValue = document.getElementById('mar-port-value');
     var portResults = document.getElementById('mar-port-results');
     var catalogueEmpty = document.getElementById('mar-catalogue-empty');
-    var catalogue = [
-      { name: 'Structural SG8 90x45 H1.2', productType: 'Structural (Stress Graded)', profile: '90x45', grade: 'SG8', treatment: 'H1.2 Boron', category: 'Structural' },
-      { name: 'Structural SG8 90x45 Untreated', productType: 'Structural (Stress Graded)', profile: '90x45', grade: 'SG8', treatment: 'Untreated', category: 'Structural Untreated timber' },
-      { name: 'Structural SG10 140x45 H1.2', productType: 'Structural (Stress Graded)', profile: '140x45', grade: 'SG10', treatment: 'H1.2 Boron', category: 'Structural' },
-      { name: 'Structural SG8 140x45 H1.2', productType: 'Structural (Stress Graded)', profile: '140x45', grade: 'SG8', treatment: 'H1.2 Boron', category: 'Structural' },
-      { name: 'Untreated timber 90x45', productType: 'Untreated timber', profile: '90x45', grade: '', treatment: 'Untreated', category: 'Untreated timber' },
-      { name: 'Untreated timber 140x45', productType: 'Untreated timber', profile: '140x45', grade: '', treatment: 'Untreated', category: 'Untreated timber' },
-      { name: 'Manufacturing Timber industrial', productType: 'Manufacturing Timber', profile: 'Manufacturing grade', grade: 'industrial', treatment: 'Untreated', category: 'Manufacturing Timber' },
-      { name: 'Decking H3.2 90x19', productType: 'Decking', profile: '90x19', grade: '', treatment: 'H3.2 CCA', category: 'Decking' },
-      { name: 'Fencing H3.2 palings', productType: 'Fencing', profile: 'Palings', grade: '', treatment: 'H3.2 CCA', category: 'Fencing Palings' },
-      { name: 'Posts H4', productType: 'Posts', profile: 'Posts', grade: '', treatment: 'H4', category: 'Posts' },
-      { name: 'Retaining H4', productType: 'Retaining', profile: 'Retaining boards', grade: '', treatment: 'H4', category: 'Retaining' },
-      { name: 'House Piles H5', productType: 'House Piles', profile: 'House piles', grade: '', treatment: 'H5', category: 'House Piles' },
-      { name: 'Weatherboard', productType: 'Weatherboard', profile: 'Weatherboard', grade: '', treatment: 'H3.2 CCA', category: 'Weatherboard' },
-      { name: 'Dunnage', productType: 'Dunnage', profile: 'Dunnage', grade: '', treatment: 'Untreated', category: 'Dunnage' }
-    ];
+    var catalogue = [];
     var portShowAll = false;
     var portActive = -1;
     var visiblePorts = [];
@@ -436,7 +421,38 @@
     if (tabCatalogue) tabCatalogue.addEventListener('click', function () { setTab('catalogue'); });
     if (tabSpec) tabSpec.addEventListener('click', function () { setTab('spec'); });
     var search = document.getElementById('mar-search');
-    if (search) search.addEventListener('input', function () { renderCatalogue(search.value); });
+    var catalogueRequest = 0;
+    var loadCatalogue = function (query) {
+      var q = String(query || '').trim();
+      if (q.length < 2) {
+        catalogue = [];
+        renderCatalogue(q);
+        return;
+      }
+      var requestId = ++catalogueRequest;
+      fetch('/api/fpx-catalogue?q=' + encodeURIComponent(q))
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (requestId !== catalogueRequest) return;
+          catalogue = Array.isArray(data.products) ? data.products.map(function (item) {
+            return {
+              name: item.title,
+              productType: item.title,
+              profile: item.size || item.title,
+              grade: item.grade || '',
+              treatment: item.treatment || 'Not sure yet',
+              category: item.title
+            };
+          }) : [];
+          renderCatalogue(q);
+        })
+        .catch(function () {
+          if (requestId !== catalogueRequest) return;
+          catalogue = [];
+          renderCatalogue(q);
+        });
+    };
+    if (search) search.addEventListener('input', function () { loadCatalogue(search.value); });
     mar.querySelectorAll('input[name="supplyRoute"]').forEach(function (radio) {
       radio.addEventListener('change', function () { syncRoute(); persist(); });
     });
@@ -505,7 +521,6 @@
     persist();
     document.getElementById('mar-add').addEventListener('click', function () {
       var missing = [];
-      if (!marVal('productType')) missing.push('a product type');
       if (!marVal('profile')) missing.push('dimensions or profile');
       if (!marVal('quantity')) missing.push('quantity');
       if (missing.length) {
@@ -515,7 +530,7 @@
       }
       marErr.hidden = true;
       items.push({
-        productType: marVal('productType'),
+        productType: marVal('productType') || marVal('profile') || 'Timber',
         profile: marVal('profile'),
         grade: marVal('grade'),
         treatment: marVal('treatment'),
@@ -592,59 +607,268 @@
     });
   }
 
-  /* ---------- V3 homepage: stock tabs, request starter, range filters, sticky CTA ---------- */
+  /* ---------- V3 homepage: live stock, request list, range filters, sticky CTA ---------- */
   if (document.body.classList.contains('page-v3')) {
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('.teaser [role="tab"]'));
+    var weekStatus = document.getElementById('week-status');
+    var weekTabs = document.getElementById('week-tabs');
+    var weekButtons = Array.prototype.slice.call(document.querySelectorAll('.teaser [role="tab"]'));
+    var thumbs = {
+      h12: ['/images/thumb-h12.png', 'Pink Boron H1.2 treated timber'],
+      h3: ['/images/thumb-h3.png', 'Olive-green CCA treated timber'],
+      untreated: ['/images/thumb-untreated.png', 'Untreated radiata pine']
+    };
+    function visibleWeekTabs() {
+      return weekButtons.filter(function (tab) { return !tab.hidden; });
+    }
     function selectTab(tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute('aria-selected', on ? 'true' : 'false');
-        t.tabIndex = on ? 0 : -1;
-        var panel = document.getElementById(t.getAttribute('aria-controls'));
+      visibleWeekTabs().forEach(function (item) {
+        var on = item === tab;
+        item.setAttribute('aria-selected', on ? 'true' : 'false');
+        item.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(item.getAttribute('aria-controls'));
         if (panel) panel.hidden = !on;
       });
-      if (focus) tab.focus();
+      if (focus && tab) tab.focus();
     }
-    tabs.forEach(function (tab, i) {
+    function renderWeekLines(panel, lines, kind) {
+      panel.innerHTML = '';
+      lines.forEach(function (line) {
+        var tone = thumbs[line.tone] || thumbs.untreated;
+        var item = document.createElement('div');
+        item.className = 'item';
+        var img = document.createElement('img');
+        img.className = 'thumb';
+        img.src = tone[0];
+        img.alt = tone[1];
+        img.width = 52;
+        img.height = 52;
+        var copy = document.createElement('div');
+        var title = document.createElement('h3');
+        title.textContent = line.title || 'Timber line';
+        var detail = document.createElement('p');
+        var status = document.createElement('span');
+        status.className = 'status' + (kind === 'incoming' ? ' due' : kind === 'specials' ? ' spec' : '');
+        status.textContent = kind === 'incoming' ? 'Incoming' : kind === 'specials' ? 'Special' : 'In stock';
+        detail.appendChild(status);
+        var extra = [line.length, line.grade, line.treatment, line.availability].filter(Boolean).join(' · ');
+        if (extra) detail.appendChild(document.createTextNode(' · ' + extra));
+        copy.appendChild(title);
+        copy.appendChild(detail);
+        var lock = document.createElement('span');
+        lock.className = 'lock';
+        lock.textContent = 'Account pricing';
+        item.appendChild(img);
+        item.appendChild(copy);
+        item.appendChild(lock);
+        panel.appendChild(item);
+      });
+    }
+    weekButtons.forEach(function (tab, index) {
       tab.addEventListener('click', function () { selectTab(tab, false); });
-      tab.addEventListener('keydown', function (e) {
+      tab.addEventListener('keydown', function (event) {
+        var open = visibleWeekTabs();
+        var current = open.indexOf(tab);
         var next = null;
-        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
-        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
-        else if (e.key === 'Home') next = tabs[0];
-        else if (e.key === 'End') next = tabs[tabs.length - 1];
-        if (next) { e.preventDefault(); selectTab(next, true); }
+        if (event.key === 'ArrowRight') next = open[(current + 1) % open.length];
+        else if (event.key === 'ArrowLeft') next = open[(current - 1 + open.length) % open.length];
+        else if (event.key === 'Home') next = open[0];
+        else if (event.key === 'End') next = open[open.length - 1];
+        if (next) { event.preventDefault(); selectTab(next, true); }
+        void index;
       });
     });
-
-    var buyer = document.getElementById('q-buyer');
-    var delivery = document.getElementById('q-delivery');
-    var hint = document.getElementById('q-hint');
-    var nzHint = 'Full loads delivered to your NZ yard or site.';
-    function syncDelivery() {
-      if (!buyer || !delivery || !hint) return;
-      if (buyer.value === 'export') {
-        delivery.value = 'container-40';
-        hint.textContent = 'Export loads are quoted as 40ft containers to your destination port on CIF, CFR or other agreed incoterms.';
-        hint.classList.add('on');
-      } else {
-        if (delivery.value === 'container-40') delivery.value = 'curtainsider';
-        hint.textContent = nzHint;
-        hint.classList.remove('on');
-      }
-    }
-    if (buyer && delivery && hint) {
-      buyer.addEventListener('change', syncDelivery);
-      delivery.addEventListener('change', function () {
-        hint.textContent = delivery.value === 'container-40' ? 'Quoted as a 40ft container to your destination port on CIF, CFR or other agreed incoterms.' : nzHint;
-        hint.classList.toggle('on', delivery.value === 'container-40');
+    fetch('/api/fpx-week')
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        var groups = [
+          ['stock', 'panel-stock', 'tab-stock'],
+          ['incoming', 'panel-incoming', 'tab-incoming'],
+          ['specials', 'panel-specials', 'tab-specials']
+        ];
+        var shown = 0;
+        groups.forEach(function (group) {
+          var lines = Array.isArray(data[group[0]]) ? data[group[0]].filter(function (line) { return line && line.title; }) : [];
+          var panel = document.getElementById(group[1]);
+          var tab = document.getElementById(group[2]);
+          if (!panel || !tab || !lines.length) return;
+          renderWeekLines(panel, lines.slice(0, 4), group[0]);
+          tab.hidden = false;
+          shown += 1;
+        });
+        if (!shown) {
+          if (weekStatus) weekStatus.textContent = data && data.configured === false
+            ? 'Live stock opens for approved trade accounts. Sign in to see current lines.'
+            : 'No public lines are listed this week. Sign in for live stock and account pricing.';
+          return;
+        }
+        if (weekTabs) weekTabs.hidden = false;
+        if (weekStatus) weekStatus.textContent = 'Public lines from live stock. Trade pricing stays on your account.';
+        var first = visibleWeekTabs()[0];
+        if (first) selectTab(first, false);
+      })
+      .catch(function () {
+        if (weekStatus) weekStatus.textContent = 'Live stock opens for approved trade accounts. Sign in to see current lines.';
       });
+
+    var homeRequest = document.getElementById('home-request');
+    if (homeRequest) {
+      var homeItems = [];
+      var homeList = document.getElementById('home-list');
+      var homeEmpty = document.getElementById('home-empty');
+      var homeError = document.getElementById('home-request-error');
+      var homeResults = document.getElementById('home-results');
+      var homeSearch = document.getElementById('home-search');
+      var homeSearchEmpty = document.getElementById('home-search-empty');
+      var homeSearchPanel = document.getElementById('home-search-panel');
+      var homeSpecPanel = document.getElementById('home-spec-panel');
+      var homeTabSearch = document.getElementById('home-tab-search');
+      var homeTabSpec = document.getElementById('home-tab-spec');
+      var homeField = function (id) {
+        var field = document.getElementById(id);
+        return field ? String(field.value || '').trim() : '';
+      };
+      var homeSet = function (id, value) {
+        var field = document.getElementById(id);
+        if (field) field.value = value || '';
+      };
+      var homePersist = function () {
+        try {
+          var existing = {};
+          var raw = window.localStorage.getItem('fpx-make-a-request');
+          if (raw) existing = JSON.parse(raw) || {};
+          existing.items = homeItems;
+          existing.step = 'products';
+          window.localStorage.setItem('fpx-make-a-request', JSON.stringify(existing));
+        } catch (storageErr) { void storageErr; }
+      };
+      var homeRender = function () {
+        if (!homeList || !homeEmpty) return;
+        homeList.innerHTML = '';
+        homeItems.forEach(function (item, index) {
+          var li = document.createElement('li');
+          var copy = document.createElement('div');
+          var title = document.createElement('b');
+          title.textContent = item.productType || item.profile;
+          var small = document.createElement('small');
+          small.textContent = [item.profile, item.grade, item.treatment, item.lengths, item.quantity].filter(Boolean).join(' · ');
+          copy.appendChild(title);
+          copy.appendChild(small);
+          var remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'btn btn-ghost btn-sm';
+          remove.textContent = 'Remove';
+          remove.addEventListener('click', function () {
+            homeItems.splice(index, 1);
+            homeRender();
+            homePersist();
+          });
+          li.appendChild(copy);
+          li.appendChild(remove);
+          homeList.appendChild(li);
+        });
+        var hasItems = homeItems.length > 0;
+        homeList.hidden = !hasItems;
+        homeEmpty.hidden = hasItems;
+      };
+      var homeAdd = function (item) {
+        if (!item.profile && !item.productType) return;
+        homeItems.push(item);
+        homeRender();
+        homePersist();
+        if (homeError) homeError.hidden = true;
+      };
+      var setHomeTab = function (spec) {
+        if (homeTabSearch) homeTabSearch.setAttribute('aria-selected', String(!spec));
+        if (homeTabSpec) homeTabSpec.setAttribute('aria-selected', String(spec));
+        if (homeSearchPanel) homeSearchPanel.hidden = spec;
+        if (homeSpecPanel) homeSpecPanel.hidden = !spec;
+      };
+      if (homeTabSearch) homeTabSearch.addEventListener('click', function () { setHomeTab(false); });
+      if (homeTabSpec) homeTabSpec.addEventListener('click', function () { setHomeTab(true); });
+      setHomeTab(false);
+      var homeSearchRequest = 0;
+      if (homeSearch) {
+        homeSearch.addEventListener('input', function () {
+          var q = homeSearch.value.trim();
+          if (homeSearchEmpty) homeSearchEmpty.hidden = true;
+          if (q.length < 2) {
+            if (homeResults) homeResults.innerHTML = '';
+            return;
+          }
+          var requestId = ++homeSearchRequest;
+          fetch('/api/fpx-catalogue?q=' + encodeURIComponent(q))
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+              if (requestId !== homeSearchRequest || !homeResults) return;
+              var products = Array.isArray(data.products) ? data.products : [];
+              homeResults.innerHTML = '';
+              products.forEach(function (product) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                var label = document.createElement('span');
+                label.textContent = product.title;
+                var small = document.createElement('small');
+                small.textContent = [product.size, product.grade, product.treatment].filter(Boolean).join(' · ');
+                button.appendChild(label);
+                button.appendChild(small);
+                button.addEventListener('click', function () {
+                  homeAdd({
+                    productType: product.title,
+                    profile: product.size || product.title,
+                    grade: product.grade || '',
+                    treatment: product.treatment || '',
+                    lengths: '',
+                    quantity: homeField('h-quantity') || 'To confirm'
+                  });
+                  homeSearch.value = '';
+                  homeResults.innerHTML = '';
+                });
+                homeResults.appendChild(button);
+              });
+              if (homeSearchEmpty) homeSearchEmpty.hidden = products.length > 0;
+            })
+            .catch(function () {
+              if (homeSearchEmpty) homeSearchEmpty.hidden = false;
+            });
+        });
+      }
+      var homeAddButton = document.getElementById('home-add');
+      if (homeAddButton) homeAddButton.addEventListener('click', function () {
+        var profile = homeField('h-profile');
+        var quantity = homeField('h-quantity');
+        if (!profile || !quantity) {
+          if (homeError) {
+            homeError.hidden = false;
+            homeError.textContent = 'Add a size and a quantity, or choose a product from search.';
+          }
+          setHomeTab(true);
+          return;
+        }
+        homeAdd({
+          productType: profile,
+          profile: profile,
+          grade: homeField('h-grade'),
+          treatment: homeField('h-treatment'),
+          lengths: homeField('h-lengths'),
+          quantity: quantity
+        });
+        ['h-profile', 'h-grade', 'h-treatment', 'h-lengths', 'h-quantity'].forEach(function (id) { homeSet(id, ''); });
+      });
+      var homeGo = document.getElementById('home-go');
+      if (homeGo) homeGo.addEventListener('click', homePersist);
+      try {
+        var stored = JSON.parse(window.localStorage.getItem('fpx-make-a-request') || '{}');
+        if (stored && Array.isArray(stored.items)) {
+          homeItems = stored.items.filter(function (item) { return item && (item.profile || item.productType); });
+          homeRender();
+        }
+      } catch (readErr) { void readErr; }
     }
 
     Array.prototype.forEach.call(document.querySelectorAll('a[href="#request"]'), function (a) {
       a.addEventListener('click', function () {
         setTimeout(function () {
-          var field = document.getElementById('q-need');
+          var field = document.getElementById('home-search');
           if (field) field.focus({ preventScroll: true });
         }, 450);
       });
@@ -656,6 +880,8 @@
       btn.addEventListener('click', function () {
         var value = btn.getAttribute('data-range-filter');
         filters.forEach(function (item) { item.setAttribute('aria-selected', item === btn ? 'true' : 'false'); });
+        var board = document.querySelector('.range-board');
+        if (board) board.classList.toggle('is-filtered', value !== 'all');
         groups.forEach(function (group) {
           group.hidden = value !== 'all' && group.getAttribute('data-range-group') !== value;
         });

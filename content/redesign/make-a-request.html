@@ -105,11 +105,11 @@
           <p class="req-empty" id="mar-catalogue-empty" hidden>No exact catalogue match. Use Build a spec below to add custom dimensions.</p>
         </div>
         <div id="mar-spec-panel" hidden>
-          <p class="lead">Enter the specification you need. Product type includes Untreated timber and Other so the list is not limited to one catalogue line.</p>
+          <p class="lead">Enter the size, grade, treatment, length and quantity. The list is not limited to one catalogue line.</p>
         </div>
-        <div class="field">
-          <label for="mar-product">Product type <span aria-hidden="true">*</span></label>
-          <select id="mar-product" name="productType">
+        <div class="field" hidden>
+          <label for="mar-product">Product</label>
+          <select id="mar-product" name="productType" tabindex="-1">
             <option value="">Choose a product type</option>
             <option>Manufacturing Timber</option>
             <option>Untreated timber</option>
