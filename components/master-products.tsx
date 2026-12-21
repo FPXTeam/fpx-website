@@ -77,7 +77,7 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
       `${rawMain}/ConstructionUse3.png`
     ],
     gallery:[],
-    categories:["Structural (Stress Graded)","Weatherboard","House Piles","Mouldings","Balustrades","Ceiling Batten","Fascia","Kickboards"],
+    categories:["Structural (Stress Graded)","Ceiling Batten","Mouldings","Fascia","Weatherboard","Kickboards"],
     note:"A broad construction timber range covering structural requirements, finishing timber and specialist site applications."
   },
   "outdoor-landscaping":{
@@ -98,7 +98,7 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
       `${rawMain}/OutdoorUse1.png`
     ],
     gallery:[],
-    categories:["Decking","Fencing","Retaining","Posts","Palings","Pegs","Rails","Roundwood","Screening","Sleepers, Squares and Beams","Trellis Batten"],
+    categories:["Retaining","Posts","Decking","Rails","Palings","Fencing","Pegs","House Piles","Roundwood","Sleepers, Squares and Beams","Balustrades","Screening","Trellis Batten"],
     note:"The outdoor and landscaping timber range supports fencing, decking, retaining structures and larger outdoor works."
   },
   "dunnage":{

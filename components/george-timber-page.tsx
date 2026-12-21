@@ -25,7 +25,7 @@ export function GeorgeTimberPage(){
         <div className="gtr-head">
           <p className="ap-eyebrow">TIMBER RANGE</p>
           <h2>Timber range</h2>
-          <p>Explore some of the categories that can be found on FPX.</p>
+          <p>Browse the visible FPX categories by product group, or send your specs through.</p>
         </div>
         <CategoryScroller />
       </div>
@@ -35,7 +35,7 @@ export function GeorgeTimberPage(){
       <div className="ap-container ap-request-panel">
         <p className="ap-eyebrow">NEED A SPECIFIC LINE</p>
         <h2>Send your requirements. We will source it.</h2>
-        <p>Tell us what you need, even if grade or treatment is still open. Domestic loads go direct from the mill.</p>
+        <p>Tell us what you need, even if grade or treatment is still open. Send your specs through and our NZ team will come back to you.</p>
         <a className="ap-button ap-button-green" href={request}>Make a Request</a>
       </div>
     </section>

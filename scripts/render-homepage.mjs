@@ -6,6 +6,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const redesignFiles = [
   "public/george-seamless.html",
   "public/styles.css",
+  "public/home-v3.css",
   "public/site.js",
   "content/redesign/fpx-sourcing.html",
   "content/redesign/make-a-request.html",
@@ -20,6 +21,7 @@ const assetPattern = /(?:src|href)="(\/[^"]+\.(?:png|jpe?g|webp|gif|svg|ico|css|
 for (const rel of redesignFiles) {
   const text = await readFile(resolve(root, rel), "utf8");
   if (text.includes("\u2014")) fail(`${rel} contains an em dash`);
+  if (text.includes("\u2013")) fail(`${rel} contains an en dash`);
   if (text.includes("raw.githubusercontent.com")) fail(`${rel} contains a raw.githubusercontent.com URL`);
   if (text.includes("george-mobile-final")) fail(`${rel} references george-mobile-final.css`);
   if (text.includes("explore-fpx-sourcing") || text.includes("app.fpx.nz/stock")) fail(`${rel} still links to a guest app route`);
@@ -39,24 +41,78 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for you.")) fail("Homepage headline missing");
-if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
-if (!home.includes('href="/make-a-request"') || !home.includes("https://app.fpx.nz/sourcing-sign-up")) fail("Homepage CTAs missing");
+if (!home.includes("New Zealand timber.") || !home.includes("Sorted in one place.")) fail("Homepage headline missing");
+if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
+if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
+if (!home.includes("https://app.fpx.nz/sourcing-sign-up") || !home.includes("Open a trade account")) fail("Homepage CTAs missing");
 if (home.includes("data-trade-map") || home.includes('class="coast"')) fail("Homepage still contains the supply map");
-if (!/curtainsiders/i.test(home) || !/flatdecks/i.test(home)) fail("Domestic delivery copy missing");
-if (home.includes("<h3>Domestic supply</h3>") || home.includes("<h3>Export supply</h3>")) fail("Homepage still has separate supply text blocks");
-if (!home.includes("40-foot high-cube container")) fail("Export delivery copy missing");
-if (!home.includes("Explore some of the categories that can be found on FPX")) fail("Timber range exploration copy missing");
+if (!/curtainsider/i.test(home) || !/flatdeck/i.test(home)) fail("Domestic delivery copy missing");
+if (!home.includes("40ft container")) fail("Export delivery copy missing");
+if (!home.includes("CIF") || !home.includes("CFR")) fail("Export incoterm copy missing");
+if (!home.includes("wood processors") && !home.includes("Wood Processors")) fail("Homepage is missing wood processor trade account messaging");
+if (!home.includes("credit application") || !home.includes("terms of trade") || !home.includes("request list")) fail("Homepage onboarding steps missing");
+const visibleCategories = [
+  "Manufacturing Grades",
+  "Structural (Stress Graded)",
+  "Ceiling Batten",
+  "Mouldings",
+  "Fascia",
+  "Weatherboard",
+  "Kickboards",
+  "Retaining",
+  "Posts",
+  "Decking",
+  "Rails",
+  "Palings",
+  "Fencing",
+  "Pegs",
+  "House Piles",
+  "Roundwood",
+  "Sleepers, Squares and Beams",
+  "Balustrades",
+  "Screening",
+  "Trellis Batten",
+  "Dunnage",
+];
+for (const category of visibleCategories) {
+  if (!home.includes(category)) fail(`Homepage timber range missing category: ${category}`);
+}
+if (home.includes("Appearance Grades")) fail("Homepage still shows hidden Appearance Grades");
 if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");
 if (home.includes("a request from this website")) fail("Homepage still uses request-from-this-website copy");
 const desktopNav = home.match(/<nav class="links"[\s\S]*?<\/nav>/)?.[0] || "";
-if (desktopNav.includes('href="/industry-insights">Insights</a>')) fail("Homepage still has a standalone Insights nav item");
-if (!desktopNav.includes("Resources")) fail("Homepage Resources menu missing");
+if (!desktopNav.includes("Timber range") || !desktopNav.includes("Who we supply") || !desktopNav.includes("How FPX works")) fail("Homepage V3 navigation missing");
 if (!home.includes("since 1988")) fail("Homepage is missing the remaining since 1988 mention");
+if (!home.includes("Sutcliffe Trading")) fail("Homepage is missing Sutcliffe Trading");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
-for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", "benchmark", "account continuity", "Source timber your way", "Source New Zealand timber directly", "FPX Trade Portal", "Trade Login", "Apply for Trade Access", "Ask FPX"]) {
+const bannedHome = [
+  "unlock",
+  "trade desk",
+  "ticket queue",
+  "benchmark",
+  "account continuity",
+  "Source timber your way",
+  "Source New Zealand timber directly",
+  "FPX Trade Portal",
+  "Trade Login",
+  "Apply for Trade Access",
+  "Ask FPX",
+  "Direct from the mill",
+  "Working Stock",
+  "WorkingStock",
+  "Free Interstore",
+  "Two ways to buy",
+  "Order on account, or send us a request",
+  "Independent merchant",
+  "Independent merchants",
+  "Send the size, grade, treatment",
+  "Sign up for a trade account",
+  "marketplace",
+];
+for (const banned of bannedHome) {
   if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);
 }
+if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Add product to list") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");

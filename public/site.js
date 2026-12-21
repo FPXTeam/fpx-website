@@ -591,4 +591,83 @@
       });
     });
   }
+
+  /* ---------- V3 homepage: stock tabs, request starter, range filters, sticky CTA ---------- */
+  if (document.body.classList.contains('page-v3')) {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.teaser [role="tab"]'));
+    function selectTab(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { selectTab(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(i + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(i - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); selectTab(next, true); }
+      });
+    });
+
+    var buyer = document.getElementById('q-buyer');
+    var delivery = document.getElementById('q-delivery');
+    var hint = document.getElementById('q-hint');
+    var nzHint = 'Full loads delivered to your NZ yard or site.';
+    function syncDelivery() {
+      if (!buyer || !delivery || !hint) return;
+      if (buyer.value === 'export') {
+        delivery.value = 'container-40';
+        hint.textContent = 'Export loads are quoted as 40ft containers to your destination port on CIF, CFR or other agreed incoterms.';
+        hint.classList.add('on');
+      } else {
+        if (delivery.value === 'container-40') delivery.value = 'curtainsider';
+        hint.textContent = nzHint;
+        hint.classList.remove('on');
+      }
+    }
+    if (buyer && delivery && hint) {
+      buyer.addEventListener('change', syncDelivery);
+      delivery.addEventListener('change', function () {
+        hint.textContent = delivery.value === 'container-40' ? 'Quoted as a 40ft container to your destination port on CIF, CFR or other agreed incoterms.' : nzHint;
+        hint.classList.toggle('on', delivery.value === 'container-40');
+      });
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="#request"]'), function (a) {
+      a.addEventListener('click', function () {
+        setTimeout(function () {
+          var field = document.getElementById('q-need');
+          if (field) field.focus({ preventScroll: true });
+        }, 450);
+      });
+    });
+
+    var filters = Array.prototype.slice.call(document.querySelectorAll('[data-range-filter]'));
+    var groups = Array.prototype.slice.call(document.querySelectorAll('[data-range-group]'));
+    filters.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var value = btn.getAttribute('data-range-filter');
+        filters.forEach(function (item) { item.setAttribute('aria-selected', item === btn ? 'true' : 'false'); });
+        groups.forEach(function (group) {
+          group.hidden = value !== 'all' && group.getAttribute('data-range-group') !== value;
+        });
+      });
+    });
+
+    var sticky = document.getElementById('sticky-cta');
+    var hero = document.querySelector('.hero');
+    if (sticky && hero && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        sticky.classList.toggle('show', !entries[0].isIntersecting);
+      }).observe(hero);
+    }
+  }
 })();

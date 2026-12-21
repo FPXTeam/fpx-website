@@ -1,6 +1,14 @@
+.fpx-cat-wrap{display:grid;gap:16px}
+.fpx-cat-filters{display:flex;flex-wrap:wrap;gap:8px}
+.fpx-cat-filter{border:1px solid #dce5e0;background:#fff;border-radius:999px;padding:8px 14px;font:700 13px/1.2 Lato,Arial,sans-serif;cursor:pointer;color:#071512}
+.fpx-cat-filter[aria-selected="true"]{background:#0E2A1B;border-color:#0E2A1B;color:#fff}
 .fpx-cat-scroll{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
 .fpx-cat-card{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;background:#fff;border:1px solid #dce5e0;border-radius:14px;overflow:hidden;color:#071512;text-decoration:none}
 .fpx-cat-card img{width:100%;height:140px;object-fit:cover;display:block}
 .fpx-cat-card b{display:block;padding:14px 14px 16px;font:800 15px/1.3 Lato,Arial,sans-serif}
 .fpx-cat-card:hover{border-color:#2c725a}
-@media(max-width:600px){.fpx-cat-card{flex-basis:78vw}}
+@media(max-width:600px){
+  .fpx-cat-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+  .fpx-cat-filter{flex:0 0 auto}
+  .fpx-cat-card{flex-basis:78vw}
+}
