@@ -83,7 +83,9 @@ body:has(.m-inner-site) footer{background:#040e0e}
 .ap-request-panel .ap-range-close{font-weight:700;color:#163e2b}
 .ap-request-panel .ap-button{margin-top:12px}
 .ap-audiences{display:grid;gap:18px}
-.ap-audience{display:grid;grid-template-columns:1fr 1fr;min-height:340px;background:#f4f7f5;border:1px solid #dce5e0;border-radius:18px;overflow:hidden}
+.ap-supply-badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 18px;padding:0}
+.ap-supply-badges li{border:1px solid #c5d5cc;border-radius:999px;padding:5px 10px;background:#fff;color:#1d4a38;font-size:12px;font-weight:700}
+.ap-audience{display:grid;grid-template-columns:1fr 1fr;min-height:340px;background:#f4f7f5;border:1px solid #dce5e0;border-radius:18px;overflow:hidden;scroll-margin-top:7rem}
 .ap-audience:nth-child(even) .ap-audience-image{order:2}
 .ap-audience-image{position:relative;min-height:340px}
 .ap-audience-image img{object-fit:cover}

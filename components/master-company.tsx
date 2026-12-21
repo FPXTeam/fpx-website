@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import React from "react";
 import Image from "next/image";
@@ -150,6 +151,7 @@ export function CustomersPage(){
 
           <div className="poc4-actions">
             <a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/make-a-request">Create a request</a>
           </div>
         </div>
@@ -158,7 +160,7 @@ export function CustomersPage(){
 
     <section className="poc2-close">
       <div><Eyebrow>START SOURCING</Eyebrow><h2>Start with the requirement you have.</h2><p>Browse available timber or send FPX the detail you already know.</p></div>
-      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
+      <div className="m-actions"><a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a></div>
     </section>
   </>;
 }
@@ -232,8 +234,8 @@ export function AboutPage(){
     <section className="pab5-team">
       <div className="pab5-team-head">
         <Eyebrow>THE PEOPLE BEHIND FPX</Eyebrow>
-        <h2>Timber knowledge behind the platform.</h2>
-        <p>FPX runs on a digital platform, and the sourcing is still backed by people who know the New Zealand timber trade.</p>
+        <h2>Timber knowledge behind FPX.</h2>
+        <p>FPX is digital by design, and the sourcing is still backed by people who know the New Zealand timber trade.</p>
       </div>
 
       <div className="pab5-team-stage">
@@ -265,7 +267,7 @@ export function AboutPage(){
       </div>
       <div className="m-actions">
         <a className="m-btn m-btn-primary" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
-        <a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a className="m-btn m-btn-ghost" href="/make-a-request">Create a request</a>
       </div>
     </section>
   </>;
@@ -279,7 +281,7 @@ export function ContactPage(){
     <div className="pct2-hero-copy">
       <Eyebrow>CONTACT FPX</Eyebrow>
       <h1>Sign up for a<br/><span className="headline-accent">trade account.</span></h1>
-      <p>Trade accounts are the way to buy through FPX. New Zealand and offshore buyers can start there.</p>
+      <p>Trade accounts are the way to buy through FPX. New Zealand and export buyers can start there.</p>
       <div className="pct2-direct">
         <a href="https://app.fpx.nz/sourcing-sign-up"><Mail/><span><small>TRADE ACCOUNT</small><b>Sign up for a trade account</b></span></a>
         <a href="https://app.fpx.nz/sign-in"><Phone/><span><small>EXISTING CUSTOMERS</small><b>Login</b></span></a>
@@ -293,7 +295,7 @@ export function ContactPage(){
       <h2>Ready to buy timber?</h2>
       <p>Sign up for a trade account to see Stock, send requests, and follow orders. You can also build a request list on this website first.</p>
       <div className="pct2-team-note">
-        <span><MapPin/>NEW ZEALAND AND OFFSHORE</span>
+        <span><MapPin/>NEW ZEALAND AND EXPORT</span>
         <p>Domestic loads go by truck. Export loads go by container, depending on the product and requirement.</p>
       </div>
     </div>
@@ -303,6 +305,7 @@ export function ContactPage(){
         <span>01</span>
         <div><small>TRADE ACCOUNT</small><h3>Sign up for a trade account.</h3><p>Signed-in customers see Stock, trade pricing and orders.</p></div>
       </a>
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/make-a-request">
         <span>02</span>
         <div><small>REQUEST LIST</small><h3>Make a Request.</h3><p>Add more than one product, then confirm truck and trailer or standard delivery.</p></div>

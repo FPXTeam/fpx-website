@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail, Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Eyebrow } from "./master-shared";
 import sawPointIssues from "../data/saw-point-issues.json";
@@ -184,7 +185,7 @@ export function SawPointPage(){
         <label><span>Name</span><input name="name" autoComplete="name" placeholder="Your name" required/></label>
         <label><span>Email</span><input name="email" type="email" autoComplete="email" placeholder="you@company.co.nz" required/></label>
         <button type="submit" disabled={subscribeStatus==="sending"}>{subscribeStatus==="sending"?"Subscribing…":"Subscribe"}</button>
-        <small aria-live="polite">{subscribeMessage||<>Monthly Saw Point updates. Unsubscribe any time. See our <a href="/privacy-policy">Privacy Policy</a>.</>}</small>
+        <small aria-live="polite">{subscribeMessage||<>Monthly Saw Point updates. Unsubscribe any time. See our <Link href="/privacy-policy">Privacy Policy</Link>.</>}</small>
       </form>
     </section>
 

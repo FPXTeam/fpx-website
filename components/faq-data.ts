@@ -1,6 +1,6 @@
 export const faqGroups=[
   {title:"Getting started",items:[
-    ["What is FPX?","FPX is how commercial timber buyers check stock, send a request, and follow orders. Timber is supplied through the New Zealand trade team behind the platform."],
+    ["What is FPX?","FPX is how commercial timber buyers check stock, send a request, and follow orders. Timber is supplied through the New Zealand trade team behind FPX."],
     ["Do I need an FPX account to send a request?","No account is required to build a request list on this website. Live stock, trade pricing and ordering are available to approved trade accounts."],
     ["Who is FPX for?","FPX is built for commercial timber buyers including contractors, builders, procurement teams, timber merchants and wood processors. International buyers can also send requirements for review."],
     ["How do I start buying timber through FPX?","Sign up for a trade account, or build a request list on this website first."]
