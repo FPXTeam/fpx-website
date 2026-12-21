@@ -188,7 +188,7 @@ export function AboutPage(){
         <h2>We bring the timber requirement and the sourcing process into one place.</h2>
       </div>
       <div className="pab3-statement-side">
-        <p>FPX gives commercial buyers a digital starting point for timber sourcing, supported by practical industry knowledge behind the platform.</p>
+        <p>FPX gives commercial buyers a digital starting point for timber sourcing, supported by practical industry knowledge behind FPX.</p>
         <div className="pab3-meta">
           <div><small>COMPANY</small><b>Forest Products Exchange Limited</b><span>Company number 8469278</span></div>
           <div><small>FOCUS</small><b>Commercial timber sourcing</b><span>Across New Zealand</span></div>
@@ -212,7 +212,7 @@ export function AboutPage(){
         <div className="pab3-platform-photo"><Image src="/images/product-groups/manufacturing/manufacturing-rollers.png" alt="Timber processing in New Zealand" width={1400} height={1000} sizes="(max-width: 900px) 100vw, 50vw"/></div>
         <div className="pab3-platform-device">
           <div className="pab3-device-top"><span/><span/><span/></div>
-          <Image src="/images/fpx-app-shop.png" alt="FPX timber sourcing platform" width={1500} height={960} sizes="(max-width: 900px) 90vw, 48vw"/>
+          <Image src="/images/fpx-app-shop.png" alt="FPX timber sourcing" width={1500} height={960} sizes="(max-width: 900px) 90vw, 48vw"/>
           <div className="pab3-device-base"/>
         </div>
       </div>
@@ -227,7 +227,7 @@ export function AboutPage(){
       <div className="pab3-purpose-grid">
         <article><small>UNDERSTAND</small><h3>Know what you’re looking at.</h3><p>The timber range is grouped by use, so you can see what fits before you send a requirement.</p></article>
         <article><small>START</small><h3>Choose the right way in.</h3><p>Browse available timber, review offers or send a specific requirement.</p></article>
-        <article><small>MOVE</small><h3>Keep the requirement moving.</h3><p>Use the platform and FPX team to carry the sourcing detail forward.</p></article>
+        <article><small>MOVE</small><h3>Keep the requirement moving.</h3><p>Use the FPX portal and FPX team to carry the sourcing detail forward.</p></article>
       </div>
     </section>
 

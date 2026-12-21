@@ -85,7 +85,7 @@ function IntelligenceStory(){
     <div className="ph-platform-head">
       <Eyebrow>FPX INTELLIGENCE</Eyebrow>
       <h2>Useful market information.<br/><span className="headline-accent">Inside FPX.</span></h2>
-      <p>FPX Intelligence brings selected information into the platform to support day-to-day timber and market decisions.</p>
+      <p>FPX Intelligence brings selected information into FPX to support day-to-day timber and market decisions.</p>
     </div>
     <div className="fpx-route-showcase" aria-label="FPX Intelligence information">
       {items.map((item,i)=><div className="fpx-route-card" key={item[0]}>

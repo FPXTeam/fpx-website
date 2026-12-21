@@ -102,6 +102,8 @@ const bannedHome = [
   "WorkingStock",
   "Free Interstore",
   "Two ways to buy",
+  "Two ways to start",
+  "platform",
   "Order on account, or send us a request",
   "Independent merchant",
   "Independent merchants",
@@ -113,6 +115,13 @@ for (const banned of bannedHome) {
   if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);
 }
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
+if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use Construction3.png");
+if (!home.includes("The FPX portal at fpx.nz")) fail("Homepage FPX portal copy missing");
+const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");
+if (!homeCss.includes("body.page-v3 .footer-col{display:flex;flex-direction:column")) fail("Homepage footer columns must stack links");
+const sourcingPage = await readFile(resolve(root, "content/redesign/fpx-sourcing.html"), "utf8");
+if (/two ways to start/i.test(sourcingPage)) fail("FPX sourcing still uses Two ways to start");
+if (!sourcingPage.includes("Open a trade account for your business.")) fail("FPX sourcing trade account heading missing");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Add product to list") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");

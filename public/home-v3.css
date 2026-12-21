@@ -223,7 +223,8 @@ body.page-v3 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;g
 body.page-v3 .footer-brand img{width:140px;height:auto;margin-bottom:16px}
 body.page-v3 .footer-brand p,body.page-v3 .footer-brand a{color:var(--v3-ink)}
 body.page-v3 .footer-col h2{color:var(--v3-ink);font-size:13px;letter-spacing:.1em}
-body.page-v3 .footer-col a{color:var(--v3-ink);display:inline-flex;align-items:center;min-height:44px}
+body.page-v3 .footer-col{display:flex;flex-direction:column;align-items:flex-start}
+body.page-v3 .footer-col a{color:var(--v3-ink);display:flex;align-items:center;min-height:44px;width:100%}
 body.page-v3 .account .text-link,body.page-v3 .teaser-small a,body.page-v3 .legal a{display:inline-flex;align-items:center;min-height:44px}
 body.page-v3 .footer-col a:hover{color:var(--v3-brand)}
 body.page-v3 .footer-sub{border-top:1px solid #E4DECB;border-bottom:1px solid #E4DECB}

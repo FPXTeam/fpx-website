@@ -153,7 +153,7 @@ export function GeorgeHome(){
           <div className="gh-intelligence-copy">
             <p className="gh-eyebrow">FPX INTELLIGENCE</p>
             <h2>Market data for better timber decisions.</h2>
-            <p>FPX Intelligence brings key New Zealand market indicators into the platform, including Building Consents and the Diesel Price Index.</p>
+            <p>FPX Intelligence brings key New Zealand market indicators into FPX, including Building Consents and the Diesel Price Index.</p>
           </div>
           <div className="gh-intelligence-visual">
             <img
@@ -173,7 +173,7 @@ export function GeorgeHome(){
             alt="Sutcliffe Trading"
           />
         </div>
-        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX SOURCING</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing digital platform. FPX Sourcing is operated commercially by Sutcliffe Trading, which sources, sells and invoices timber supplied through the platform.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
+        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX SOURCING</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing portal. FPX Sourcing is operated commercially by Sutcliffe Trading, which sources, sells and invoices timber supplied through FPX.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
       </section>
 
       <section className="gh-final">
