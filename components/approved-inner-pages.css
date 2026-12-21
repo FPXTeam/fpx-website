@@ -83,6 +83,11 @@ body:has(.m-inner-site) footer{background:#040e0e}
 .ap-request-panel .ap-range-close{font-weight:700;color:#163e2b}
 .ap-request-panel .ap-button{margin-top:12px}
 .ap-audiences{display:grid;gap:18px}
+.ap-supply-benefits{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.ap-supply-benefits article{border:1px solid #dce5e0;border-radius:14px;padding:20px 22px;background:#fff}
+.ap-supply-benefits h3{margin:0 0 8px}
+.ap-supply-benefits p{margin:0;color:#586b61}
+@media(max-width:650px){.ap-supply-benefits{grid-template-columns:1fr}}
 .ap-audience{display:grid;grid-template-columns:1fr 1fr;min-height:340px;background:#f4f7f5;border:1px solid #dce5e0;border-radius:18px;overflow:hidden}
 .ap-audience:nth-child(even) .ap-audience-image{order:2}
 .ap-audience-image{position:relative;min-height:340px}

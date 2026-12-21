@@ -25,7 +25,7 @@ export async function GET(request:Request){
   }
 
   const data=await response.json();
-  const deployment=(data.deployments||[]).find((item:any)=>{
+  const deployment=(data.deployments||[]).find((item:{meta?:{githubCommitSha?:string}})=>{
     const meta=item.meta||{};
     return meta.githubCommitSha===sha || meta.githubCommitSha?.startsWith(sha) || sha.startsWith(meta.githubCommitSha||"__");
   });

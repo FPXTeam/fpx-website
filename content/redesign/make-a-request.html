@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make a Request | Build a timber request list | FPX</title>
-<meta name="description" content="Add more than one timber product to a request list, confirm delivery, then sign up for a trade account.">
+<meta name="description" content="Build a multi-item timber request from the FPX catalogue, confirm delivery, and submit it without an account.">
 <link rel="canonical" href="https://www.fpx.nz/make-a-request">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_NZ">
@@ -40,7 +40,6 @@
       <a href="/make-a-request" aria-current="page">Make a Request</a>
       <a href="/timber">Timber Range</a>
       <a href="/our-customers">Our Customers</a>
-      <a href="/industry-insights">Insights</a>
       <div class="resources">
         <button type="button" aria-haspopup="true" aria-expanded="false">Resources</button>
         <div class="resources-menu">
@@ -82,7 +81,7 @@
   <div class="wrap">
     <p class="eyebrow light">Make a Request &middot; Wholesale trade</p>
     <h1>Build a request list.</h1>
-    <p class="hero-lead">Add more than one product to the same request. Domestic supply is in full packets and full truckloads, delivered direct from the mill, FIS. Export enquiries generally start from one 40-foot high-cube container.</p>
+    <p class="hero-lead">Choose timber from the FPX catalogue or build your own spec. Add more than one product, then send the request. No account is needed.</p>
   </div>
 </section>
 
@@ -90,9 +89,53 @@
   <div class="wrap bmq-grid">
     <form class="bmq-form card" id="mar-form" aria-labelledby="mar-title" novalidate>
       <h2 id="mar-title">Your request list</h2>
-      <p class="lead">This list stays saved on this website if you reload or leave the page. Nothing is emailed or sent to FPX from here. After the delivery questions, sign up for a trade account. The sign-up form does not yet take the list automatically, so come back to Make a Request if you need it again.</p>
+      <p class="lead">Build a multi-item timber request from the FPX catalogue, or describe a specification. The list stays saved on this website if you reload. Guests can submit the request without an account.</p>
+      <input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div class="req-step" id="mar-step-products">
+        <div class="spec-tabs" role="tablist" aria-label="How to add timber">
+          <button type="button" role="tab" id="mar-tab-catalogue" aria-selected="true" aria-controls="mar-catalogue-panel">Search catalogue</button>
+          <button type="button" role="tab" id="mar-tab-spec" aria-selected="false" aria-controls="mar-spec-panel">Build a spec</button>
+        </div>
+        <div id="mar-catalogue-panel">
+          <div class="field">
+            <label for="mar-search">Search or describe</label>
+            <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated">
+          </div>
+          <div class="cat-picks" id="mar-cat-picks" aria-label="FPX catalogue categories"></div>
+        </div>
+        <div id="mar-spec-panel" hidden>
+          <p class="lead">Enter the specification you need. Product type includes Untreated timber and Other so the list is not limited to one catalogue line.</p>
+        </div>
+        <div class="field">
+          <label for="mar-product">Product type <span aria-hidden="true">*</span></label>
+          <select id="mar-product" name="productType">
+            <option value="">Choose a product type</option>
+            <option>Manufacturing Timber</option>
+            <option>Untreated timber</option>
+            <option>Structural (Stress Graded)</option>
+            <option>Decking</option>
+            <option>Fencing</option>
+            <option>Palings</option>
+            <option>Retaining</option>
+            <option>Posts</option>
+            <option>Rails</option>
+            <option>House Piles</option>
+            <option>Weatherboard</option>
+            <option>Roundwood</option>
+            <option>Mouldings</option>
+            <option>Balustrades</option>
+            <option>Ceiling Batten</option>
+            <option>Fascia</option>
+            <option>Kickboards</option>
+            <option>Pegs</option>
+            <option>Screening</option>
+            <option>Sleepers, Squares and Beams</option>
+            <option>Trellis Batten</option>
+            <option>Dunnage</option>
+            <option>Other</option>
+          </select>
+        </div>
         <div class="field">
           <label for="mar-profile">Dimensions / profile <span aria-hidden="true">*</span></label>
           <input id="mar-profile" name="profile" placeholder="e.g. 90x45, or describe the profile">
@@ -122,8 +165,8 @@
             <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
           </div>
           <div class="field">
-            <label for="mar-quantity">Packet / m&sup3; quantity <span aria-hidden="true">*</span></label>
-            <input id="mar-quantity" name="quantity" placeholder="Packets or m&sup3;">
+            <label for="mar-quantity">Quantity <span aria-hidden="true">*</span></label>
+            <input id="mar-quantity" name="quantity" placeholder="Packets or m3">
           </div>
         </div>
         <p class="form-error" id="mar-error" role="alert" hidden></p>
@@ -138,43 +181,89 @@
       </div>
 
       <div class="req-step" id="mar-step-delivery" hidden>
-        <h3>Delivery</h3>
-        <div class="field">
-          <label for="mar-region">Delivery region</label>
-          <select id="mar-region" name="region">
-            <option>Auckland / Northland</option>
-            <option>Waikato / Bay of Plenty</option>
-            <option>Central / Lower North Island</option>
-            <option>South Island</option>
-            <option>Export: Container / Port</option>
-          </select>
+        <h3>Delivery and contact details</h3>
+        <p><b>Supply route</b></p>
+        <div class="supply-route" role="radiogroup" aria-label="Supply route">
+          <label><input type="radio" name="supplyRoute" value="New Zealand delivery" checked> <span><b>New Zealand delivery</b><br><small>Deliver to your site or arrange collection.</small></span></label>
+          <label><input type="radio" name="supplyRoute" value="Export"> <span><b>Export</b><br><small>Container or international shipment.</small></span></label>
+        </div>
+        <div class="nz-fields" id="mar-nz-fields">
+          <div class="field">
+            <label for="mar-location">Delivery location</label>
+            <input id="mar-location" name="location" list="mar-nz-places" placeholder="Town, region or delivery address">
+            <datalist id="mar-nz-places">
+              <option value="Auckland"></option>
+              <option value="Hamilton"></option>
+              <option value="Tauranga"></option>
+              <option value="Rotorua"></option>
+              <option value="Napier"></option>
+              <option value="Palmerston North"></option>
+              <option value="Wellington"></option>
+              <option value="Nelson"></option>
+              <option value="Christchurch"></option>
+              <option value="Dunedin"></option>
+              <option value="Invercargill"></option>
+            </datalist>
+          </div>
+          <p><b>Truck access</b></p>
+          <div class="choice-grid truck-fields" id="mar-truck-fields" role="radiogroup" aria-label="Truck access">
+            <label><input type="radio" name="truckAccess" value="Truck and trailer" checked> <span><b>Truck and trailer</b><br><small>Full curtain-side or flat-deck truck and trailer access.</small></span></label>
+            <label><input type="radio" name="truckAccess" value="Standard delivery"> <span><b>Standard delivery</b><br><small>Rigid truck for tighter delivery sites.</small></span></label>
+          </div>
+        </div>
+        <div class="export-fields" id="mar-export-fields" hidden>
+          <div class="field">
+            <label for="mar-port">Destination port <span aria-hidden="true">*</span></label>
+            <input id="mar-port" name="portSearch" value="Shanghai, China" autocomplete="off" placeholder="Search a port or country, e.g. China">
+            <input type="hidden" id="mar-port-value" name="destinationPort" value="Shanghai, China">
+            <ul class="port-results" id="mar-port-results" hidden></ul>
+            <small>Search common timber shipping ports. China ports are listed first.</small>
+          </div>
         </div>
         <div class="field">
-          <label for="mar-date">Target date</label>
-          <input id="mar-date" name="targetDate" type="date">
+          <label for="mar-date">Requested delivery date (from)</label>
+          <input id="mar-date" name="requestedDate" type="date">
         </div>
-        <p><b>Truck access</b></p>
-        <div class="choice-grid" role="radiogroup" aria-label="Truck access">
-          <label><input type="radio" name="truckAccess" value="Truck and trailer" checked> <span><b>Truck and trailer</b><br><small>Full curtain-side or flat-deck truck and trailer access. Full load.</small></span></label>
-          <label><input type="radio" name="truckAccess" value="Standard delivery"> <span><b>Standard delivery</b><br><small>Rigid truck for tighter delivery sites.</small></span></label>
+        <div class="field-row">
+          <div class="field">
+            <label for="mar-name">Your name <span aria-hidden="true">*</span></label>
+            <input id="mar-name" name="name" autocomplete="name" placeholder="Your name">
+          </div>
+          <div class="field">
+            <label for="mar-business">Business</label>
+            <input id="mar-business" name="business" autocomplete="organization" placeholder="Business name">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="mar-email">Email <span aria-hidden="true">*</span></label>
+            <input id="mar-email" name="email" type="email" autocomplete="email" placeholder="name@business.co.nz">
+          </div>
+          <div class="field">
+            <label for="mar-phone">Phone (optional)</label>
+            <input id="mar-phone" name="phone" autocomplete="tel" placeholder="Phone number">
+          </div>
+        </div>
+        <div class="field">
+          <label for="mar-notes">Additional notes</label>
+          <textarea id="mar-notes" name="notes" rows="3" placeholder="Lengths, preferred grade alternatives, access constraints, or unloading notes."></textarea>
         </div>
         <p class="form-error" id="mar-delivery-error" role="alert" hidden></p>
         <div class="form-actions">
           <button class="btn btn-ghost" type="button" id="mar-back">Back to products</button>
-          <button class="btn btn-primary" type="submit">Continue to trade account</button>
+          <button class="btn btn-primary" type="submit">Submit request</button>
         </div>
       </div>
 
       <div class="req-step" id="mar-step-account" hidden>
-        <h3>Sign up for a trade account</h3>
-        <p>Your request list stays saved on this website when you return. Sign up for a trade account to continue. The sign-up page does not yet show this list, so copy it here and paste it into sign-up or onboarding if you need it there.</p>
+        <h3>Request sent</h3>
+        <p>Your request list has been submitted to FPX. You can sign up for a trade account if you want Stock, orders, and deliveries in one place.</p>
         <ul class="req-list" id="mar-summary"></ul>
         <p class="form-status" id="mar-status" aria-live="polite"></p>
         <div class="form-actions">
-          <button type="button" class="btn btn-ghost" id="mar-copy">Copy request list</button>
           <a class="btn btn-primary" id="mar-signup" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
           <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
-          <a class="btn btn-ghost" href="/make-a-request">Return to this request list</a>
+          <a class="btn btn-ghost" href="/make-a-request">Start another request</a>
         </div>
       </div>
     </form>
@@ -183,9 +272,9 @@
       <div class="card">
         <p class="eyebrow">How it works</p>
         <ol class="steps compact">
-          <li><span>1</span><div><b>Add the timber</b><p>Put more than one product on the same request list.</p></div></li>
-          <li><span>2</span><div><b>Confirm delivery</b><p>Choose truck and trailer for a full load, or standard delivery.</p></div></li>
-          <li><span>3</span><div><b>Sign up</b><p>A trade account is how the request is sent and followed in FPX.</p></div></li>
+          <li><span>1</span><div><b>Add the timber</b><p>Search the catalogue or build a spec, including Untreated timber or Other.</p></div></li>
+          <li><span>2</span><div><b>Confirm delivery</b><p>Choose New Zealand delivery or an export destination port.</p></div></li>
+          <li><span>3</span><div><b>Submit</b><p>Guests can send the request without creating an account.</p></div></li>
         </ol>
       </div>
       <div class="card card-dark">

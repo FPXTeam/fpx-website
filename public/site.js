@@ -202,7 +202,7 @@
     });
   }
 
-  /* ---------- Make a Request list: local only, no email and no live submit ---------- */
+  /* ---------- Make a Request: catalogue spec builder with live guest submit ---------- */
   var mar = document.getElementById('mar-form');
   if (mar) {
     var REQUEST_KEY = 'fpx-make-a-request';
@@ -214,60 +214,107 @@
     var marList = document.getElementById('mar-list');
     var marEmpty = document.getElementById('mar-empty');
     var marSummary = document.getElementById('mar-summary');
-    var marSignup = document.getElementById('mar-signup');
     var stepProducts = document.getElementById('mar-step-products');
     var stepDelivery = document.getElementById('mar-step-delivery');
     var stepAccount = document.getElementById('mar-step-account');
+    var cataloguePanel = document.getElementById('mar-catalogue-panel');
+    var specPanel = document.getElementById('mar-spec-panel');
+    var tabCatalogue = document.getElementById('mar-tab-catalogue');
+    var tabSpec = document.getElementById('mar-tab-spec');
+    var catPicks = document.getElementById('mar-cat-picks');
+    var nzFields = document.getElementById('mar-nz-fields');
+    var exportFields = document.getElementById('mar-export-fields');
+    var portSearch = document.getElementById('mar-port');
+    var portValue = document.getElementById('mar-port-value');
+    var portResults = document.getElementById('mar-port-results');
+    var catalogue = ['Manufacturing Timber','Untreated timber','Structural (Stress Graded)','Decking','Fencing','Palings','Retaining','Posts','Rails','House Piles','Weatherboard','Roundwood','Mouldings','Balustrades','Ceiling Batten','Fascia','Kickboards','Pegs','Screening','Sleepers, Squares and Beams','Trellis Batten','Dunnage','Other'];
+    var ports = [
+      'Shanghai, China','Qingdao, China','Ningbo, China','Tianjin, China','Shenzhen, China','Guangzhou, China','Xiamen, China','Dalian, China',
+      'Busan, South Korea','Tokyo, Japan','Singapore','Port Klang, Malaysia','Ho Chi Minh City, Vietnam','Jebel Ali, United Arab Emirates',
+      'Sydney, Australia','Melbourne, Australia','Los Angeles, United States','Rotterdam, Netherlands'
+    ];
     var marVal = function (name) { var el = mar.elements[name]; return el ? String(el.value || '').trim() : ''; };
     var setVal = function (name, value) { var el = mar.elements[name]; if (el && value != null) el.value = value; };
     var snapshot = function () {
       return {
         items: items,
-        region: marVal('region'),
-        targetDate: marVal('targetDate'),
+        supplyRoute: marVal('supplyRoute'),
+        location: marVal('location'),
+        destinationPort: marVal('destinationPort') || marVal('portSearch'),
+        requestedDate: marVal('requestedDate'),
         truckAccess: marVal('truckAccess'),
+        name: marVal('name'),
+        business: marVal('business'),
+        email: marVal('email'),
+        phone: marVal('phone'),
+        notes: marVal('notes'),
         step: currentStep
       };
     };
     var persist = function () {
-      var data = snapshot();
-      try { window.localStorage.setItem(REQUEST_KEY, JSON.stringify(data)); } catch (storageErr) { void storageErr; }
-      try {
-        var encoded = encodeURIComponent(JSON.stringify(data));
-        if (encoded.length < 3500) {
-          document.cookie = 'fpx_request_list=' + encoded + '; Path=/; Max-Age=604800; SameSite=Lax';
-          if (location.hostname === 'www.fpx.nz' || location.hostname === 'fpx.nz') {
-            document.cookie = 'fpx_request_list=' + encoded + '; Path=/; Domain=.fpx.nz; Max-Age=604800; SameSite=Lax';
-          }
-        }
-      } catch (cookieErr) { void cookieErr; }
-      updateSignupLinks();
-    };
-    var signupUrl = function () {
-      var url = new URL('https://app.fpx.nz/sourcing-sign-up');
-      url.searchParams.set('from', 'fpx-website-request');
-      url.searchParams.set('return', location.origin + '/make-a-request');
-      if (items.length) {
-        url.searchParams.set('requestCount', String(items.length));
-        try {
-          var payload = JSON.stringify(snapshot());
-          if (payload.length < 1400) url.searchParams.set('request', payload);
-        } catch (payloadErr) { void payloadErr; }
-      }
-      return url.toString();
-    };
-    var updateSignupLinks = function () {
-      var href = signupUrl();
-      document.querySelectorAll('a[href^="https://app.fpx.nz/sourcing-sign-up"]').forEach(function (link) {
-        link.setAttribute('href', href);
-      });
-      if (marSignup) marSignup.setAttribute('href', href);
+      try { window.localStorage.setItem(REQUEST_KEY, JSON.stringify(snapshot())); } catch (storageErr) { void storageErr; }
     };
     var showStep = function (step) {
       currentStep = step;
       stepProducts.hidden = step !== 'products';
       stepDelivery.hidden = step !== 'delivery';
       stepAccount.hidden = step !== 'account';
+    };
+    var setTab = function (mode) {
+      var catalogueMode = mode !== 'spec';
+      tabCatalogue.setAttribute('aria-selected', String(catalogueMode));
+      tabSpec.setAttribute('aria-selected', String(!catalogueMode));
+      cataloguePanel.hidden = !catalogueMode;
+      specPanel.hidden = catalogueMode;
+    };
+    var renderCatalogue = function (query) {
+      if (!catPicks) return;
+      var q = String(query || '').trim().toLowerCase();
+      catPicks.innerHTML = '';
+      catalogue.forEach(function (name) {
+        if (q && name.toLowerCase().indexOf(q) === -1) return;
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = name;
+        btn.setAttribute('aria-pressed', String(marVal('productType') === name));
+        btn.addEventListener('click', function () {
+          setVal('productType', name);
+          renderCatalogue(document.getElementById('mar-search').value);
+        });
+        catPicks.appendChild(btn);
+      });
+    };
+    var syncRoute = function () {
+      var exportRoute = marVal('supplyRoute') === 'Export';
+      if (nzFields) nzFields.hidden = exportRoute;
+      if (exportFields) exportFields.hidden = !exportRoute;
+    };
+    var renderPorts = function (query) {
+      if (!portResults) return;
+      var q = String(query || '').trim().toLowerCase();
+      var matches = ports.filter(function (port) {
+        if (!q) return true;
+        var hay = port.toLowerCase();
+        if (hay.indexOf(q) !== -1) return true;
+        return q.indexOf('chai') === 0 && hay.indexOf('china') !== -1;
+      });
+      portResults.innerHTML = '';
+      matches.forEach(function (port) {
+        var li = document.createElement('li');
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = port;
+        btn.setAttribute('aria-selected', String((portValue && portValue.value) === port));
+        btn.addEventListener('click', function () {
+          if (portSearch) portSearch.value = port;
+          if (portValue) portValue.value = port;
+          portResults.hidden = true;
+          persist();
+        });
+        li.appendChild(btn);
+        portResults.appendChild(li);
+      });
+      portResults.hidden = matches.length === 0;
     };
     var renderList = function (target) {
       if (!target) return;
@@ -276,7 +323,7 @@
         var li = document.createElement('li');
         var copy = document.createElement('div');
         copy.innerHTML = '<b></b><small></small>';
-        copy.querySelector('b').textContent = item.profile + ' · ' + item.quantity;
+        copy.querySelector('b').textContent = (item.productType || 'Timber') + ' · ' + item.profile + ' · ' + item.quantity;
         copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths].filter(Boolean).join(' · ') || 'No extra detail';
         li.appendChild(copy);
         if (target === marList) {
@@ -303,71 +350,39 @@
       renderList(marSummary);
       var extra = document.createElement('li');
       extra.innerHTML = '<div><b></b><small></small></div>';
-      extra.querySelector('b').textContent = marVal('truckAccess') || 'Delivery not chosen yet';
-      extra.querySelector('small').textContent = marVal('region') + (marVal('targetDate') ? ' · ' + marVal('targetDate') : '');
+      extra.querySelector('b').textContent = marVal('supplyRoute') || 'Delivery not chosen yet';
+      var place = marVal('supplyRoute') === 'Export' ? (marVal('destinationPort') || marVal('portSearch')) : marVal('location');
+      extra.querySelector('small').textContent = [place, marVal('requestedDate')].filter(Boolean).join(' · ');
       marSummary.appendChild(extra);
-    };
-    var requestListText = function () {
-      var lines = ['FPX request list'];
-      items.forEach(function (item, index) {
-        var detail = [item.grade, item.treatment, item.lengths].filter(Boolean).join(', ');
-        lines.push((index + 1) + '. ' + item.profile + ' · ' + item.quantity + (detail ? ' · ' + detail : ''));
-      });
-      lines.push('Delivery region: ' + (marVal('region') || 'Not chosen'));
-      if (marVal('targetDate')) lines.push('Target date: ' + marVal('targetDate'));
-      lines.push('Truck access: ' + (marVal('truckAccess') || 'Not chosen'));
-      return lines.join('\n');
-    };
-    var copyRequestList = function () {
-      var text = requestListText();
-      var done = function (ok) {
-        marStatus.textContent = ok
-          ? 'Request list copied. Paste it into sign-up or onboarding if you need it there. The list stays saved on this website when you return.'
-          : 'Copy did not work in this browser. The list stays saved on this website when you return.';
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () { done(false); });
-        return;
-      }
-      try {
-        var area = document.createElement('textarea');
-        area.value = text;
-        area.setAttribute('readonly', '');
-        area.style.position = 'fixed';
-        area.style.left = '-9999px';
-        document.body.appendChild(area);
-        area.select();
-        done(document.execCommand('copy'));
-        document.body.removeChild(area);
-      } catch (copyErr) {
-        void copyErr;
-        done(false);
-      }
     };
     var restore = function () {
       var raw = null;
       try { raw = window.localStorage.getItem(REQUEST_KEY); } catch (readErr) { void readErr; }
-      if (!raw) {
-        var match = document.cookie.match(/(?:^|; )fpx_request_list=([^;]*)/);
-        if (match) {
-          try { raw = decodeURIComponent(match[1]); } catch (cookieReadErr) { void cookieReadErr; }
-        }
-      }
       if (!raw) return;
       try {
         var data = JSON.parse(raw);
         if (!data || !Array.isArray(data.items)) return;
         items = data.items.filter(function (item) { return item && item.profile && item.quantity; });
-        setVal('region', data.region);
-        setVal('targetDate', data.targetDate);
+        setVal('supplyRoute', data.supplyRoute);
+        if (data.supplyRoute) {
+          mar.querySelectorAll('input[name="supplyRoute"]').forEach(function (radio) { radio.checked = radio.value === data.supplyRoute; });
+        }
+        setVal('location', data.location);
+        setVal('destinationPort', data.destinationPort || 'Shanghai, China');
+        if (portSearch) portSearch.value = data.destinationPort || 'Shanghai, China';
+        setVal('requestedDate', data.requestedDate);
+        setVal('name', data.name);
+        setVal('business', data.business);
+        setVal('email', data.email);
+        setVal('phone', data.phone);
+        setVal('notes', data.notes);
         if (data.truckAccess) {
-          var radios = mar.querySelectorAll('input[name="truckAccess"]');
-          radios.forEach(function (radio) { radio.checked = radio.value === data.truckAccess; });
+          mar.querySelectorAll('input[name="truckAccess"]').forEach(function (radio) { radio.checked = radio.value === data.truckAccess; });
         }
         renderList(marList);
+        syncRoute();
         if (data.step === 'account' && items.length) {
           renderSummary();
-          marStatus.textContent = 'Your request list stays saved on this website when you return. Nothing has been emailed or sent.';
           showStep('account');
         } else if (data.step === 'delivery' && items.length) {
           showStep('delivery');
@@ -376,18 +391,35 @@
         }
       } catch (parseErr) { void parseErr; }
     };
-    restore();
-    persist();
-    ['region', 'targetDate', 'truckAccess'].forEach(function (name) {
-      var fields = mar.querySelectorAll('[name="' + name + '"]');
-      fields.forEach(function (field) {
+    if (tabCatalogue) tabCatalogue.addEventListener('click', function () { setTab('catalogue'); });
+    if (tabSpec) tabSpec.addEventListener('click', function () { setTab('spec'); });
+    var search = document.getElementById('mar-search');
+    if (search) search.addEventListener('input', function () { renderCatalogue(search.value); });
+    mar.querySelectorAll('input[name="supplyRoute"]').forEach(function (radio) {
+      radio.addEventListener('change', function () { syncRoute(); persist(); });
+    });
+    if (portSearch) {
+      portSearch.addEventListener('focus', function () { renderPorts(portSearch.value); });
+      portSearch.addEventListener('input', function () {
+        if (portValue) portValue.value = '';
+        renderPorts(portSearch.value);
+        persist();
+      });
+    }
+    ['location', 'requestedDate', 'truckAccess', 'name', 'business', 'email', 'phone', 'notes', 'productType'].forEach(function (name) {
+      mar.querySelectorAll('[name="' + name + '"]').forEach(function (field) {
         field.addEventListener('change', persist);
       });
     });
+    renderCatalogue('');
+    restore();
+    syncRoute();
+    persist();
     document.getElementById('mar-add').addEventListener('click', function () {
       var missing = [];
+      if (!marVal('productType')) missing.push('a product type');
       if (!marVal('profile')) missing.push('dimensions or profile');
-      if (!marVal('quantity')) missing.push('packet or m3 quantity');
+      if (!marVal('quantity')) missing.push('quantity');
       if (missing.length) {
         marErr.hidden = false;
         marErr.textContent = 'Please add ' + missing.join(', ') + '.';
@@ -395,6 +427,7 @@
       }
       marErr.hidden = true;
       items.push({
+        productType: marVal('productType'),
         profile: marVal('profile'),
         grade: marVal('grade'),
         treatment: marVal('treatment'),
@@ -427,19 +460,43 @@
         marErr.textContent = 'Add at least one product to the request list.';
         return;
       }
-      if (!marVal('truckAccess')) {
+      var exportRoute = marVal('supplyRoute') === 'Export';
+      var chosenPort = marVal('destinationPort') || marVal('portSearch');
+      if (exportRoute && ports.indexOf(chosenPort) === -1) {
         marDeliveryErr.hidden = false;
-        marDeliveryErr.textContent = 'Choose truck and trailer or standard delivery.';
+        marDeliveryErr.textContent = 'Choose a destination port from the search list.';
+        return;
+      }
+      if (!marVal('name') || !marVal('email')) {
+        marDeliveryErr.hidden = false;
+        marDeliveryErr.textContent = 'Please add your name and email so FPX can reply.';
         return;
       }
       marDeliveryErr.hidden = true;
-      renderSummary();
-      marStatus.textContent = 'Nothing has been emailed or sent. The list stays saved on this website when you return. Copy the list if you want to paste it into sign-up.';
-      showStep('account');
-      persist();
-      track('make_a_request_ready', { source: 'make_a_request_page', items: items.length });
+      var submitBtn = mar.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
+      var payload = snapshot();
+      payload.destinationPort = exportRoute ? chosenPort : '';
+      payload.website = marVal('website');
+      fetch('/api/timber-request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          if (!response.ok) throw new Error(data.error || 'Unable to send your request right now.');
+          renderSummary();
+          marStatus.textContent = 'Request sent. FPX will review the list and come back to you.';
+          showStep('account');
+          try { window.localStorage.removeItem(REQUEST_KEY); } catch (clearErr) { void clearErr; }
+          track('make_a_request_submitted', { source: 'make_a_request_page', items: items.length });
+        });
+      }).catch(function (error) {
+        marDeliveryErr.hidden = false;
+        marDeliveryErr.textContent = error instanceof Error ? error.message : 'Unable to send your request right now.';
+      }).finally(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
     });
-    var marCopy = document.getElementById('mar-copy');
-    if (marCopy) marCopy.addEventListener('click', copyRequestList);
   }
 })();

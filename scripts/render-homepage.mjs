@@ -43,8 +43,14 @@ if (!home.includes("New Zealand Radiata Pine.") || !home.includes("Sourced for y
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"')) fail("Homepage must use /styles.css and /site.js");
 if (!home.includes('href="/make-a-request"') || !home.includes("https://app.fpx.nz/sourcing-sign-up")) fail("Homepage CTAs missing");
 if (home.includes("data-trade-map") || home.includes('class="coast"')) fail("Homepage still contains the supply map");
-if (!/full packets and full truckloads/i.test(home)) fail("Domestic delivery copy missing");
+if (!/curtainsiders and flatdecks/i.test(home)) fail("Domestic delivery copy missing");
 if (!home.includes("40-foot high-cube container")) fail("Export delivery copy missing");
+if (!home.includes("Explore some of the categories that can be found on FPX")) fail("Timber range exploration copy missing");
+if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");
+if (home.includes("a request from this website")) fail("Homepage still uses request-from-this-website copy");
+const desktopNav = home.match(/<nav class="links"[\s\S]*?<\/nav>/)?.[0] || "";
+if (desktopNav.includes('href="/industry-insights">Insights</a>')) fail("Homepage still has a standalone Insights nav item");
+if (!desktopNav.includes("Resources")) fail("Homepage Resources menu missing");
 if (!home.includes("since 1988")) fail("Homepage is missing the remaining since 1988 mention");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
 for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", "benchmark", "account continuity", "Source timber your way", "Source New Zealand timber directly", "FPX Trade Portal", "Trade Login", "Apply for Trade Access", "Ask FPX"]) {
@@ -53,7 +59,10 @@ for (const banned of ["unlock", "trade desk", "product groups", "ticket queue", 
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!requestPage.includes('id="mar-form"') || !requestPage.includes("Add product to list") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");
-if (requestPage.includes("/api/contact") || requestPage.includes("mailto:")) fail("Make a Request must not send email or post to a live system");
+if (!requestPage.includes("Untreated timber") || !requestPage.includes(">Other<")) fail("Make a Request is missing Untreated timber or Other");
+if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");
+if (requestPage.includes("Latest acceptable delivery date") || requestPage.includes("Required delivery date")) fail("Make a Request still has split delivery dates");
+if (requestPage.includes("mailto:")) fail("Make a Request must not use a mailto fallback");
 if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/sign-in"')) fail("Homepage footer or Login link missing");
 for (const legacy of ["george-polish.css", "george-mobile-pass.css", "george-mobile-nav.css", "george-mobile-experience.css", "george-header-sticky.css", "george-enhancements.js", "source-flow-fix.css"]) {
   if (home.includes(legacy)) fail(`Homepage still references ${legacy}`);

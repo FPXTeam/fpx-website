@@ -12,7 +12,7 @@ export function GeorgeTimberPage(){
       <div className="ap-container ap-hero-content">
         <p className="ap-eyebrow">TIMBER RANGE</p>
         <h1>New Zealand timber for the job at hand.</h1>
-        <p className="ap-hero-lead">Browse the same categories used in the FPX app, or send a request if you already know the timber.</p>
+        <p className="ap-hero-lead">Explore some of the categories that can be found on FPX, or send your requirements and we will source the timber.</p>
         <div className="ap-actions">
           <a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a>
           <a className="ap-button ap-button-outline" href={request}>Make a Request</a>
@@ -24,8 +24,8 @@ export function GeorgeTimberPage(){
       <div className="ap-container">
         <div className="gtr-head">
           <p className="ap-eyebrow">TIMBER RANGE</p>
-          <h2>Browse by category</h2>
-          <p>Categories match the FPX app. Open a public page, or make a request.</p>
+          <h2>Timber range</h2>
+          <p>Explore some of the categories that can be found on FPX.</p>
         </div>
         <CategoryScroller />
       </div>
@@ -34,8 +34,8 @@ export function GeorgeTimberPage(){
     <section className="ap-section">
       <div className="ap-container ap-request-panel">
         <p className="ap-eyebrow">NEED A SPECIFIC LINE</p>
-        <h2>Can&apos;t find the timber you need?</h2>
-        <p>Send the grade, dimensions, treatment, and quantity. Domestic loads go direct from the mill.</p>
+        <h2>Send your requirements. We will source it.</h2>
+        <p>Tell us what you need, even if grade or treatment is still open. Domestic loads go direct from the mill.</p>
         <a className="ap-button ap-button-green" href={request}>Make a Request</a>
       </div>
     </section>

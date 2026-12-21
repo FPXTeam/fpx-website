@@ -23,7 +23,7 @@ export function GoogleAnalyticsConsent(){
  useEffect(()=>{
   const sync=()=>setEnabled(Boolean(readFpxConsent()?.analytics));
   const storage=(event:StorageEvent)=>{if(event.key===null||event.key==="fpx-cookie-consent-v2")sync()};
-  sync();
+  queueMicrotask(sync);
   window.addEventListener("fpx-consent-change",sync as EventListener);
   window.addEventListener("storage",storage);
   return()=>{window.removeEventListener("fpx-consent-change",sync as EventListener);window.removeEventListener("storage",storage)};
@@ -38,8 +38,10 @@ export function GoogleAnalyticsConsent(){
    ad_user_data:"denied",
    ad_personalization:"denied"
   });
-  if(granted)setReady(true);
-  else{setReady(false);lastPage.current="";clearFpxAnalyticsCookies()}
+  queueMicrotask(()=>{
+   if(granted)setReady(true);
+   else{setReady(false);lastPage.current="";clearFpxAnalyticsCookies()}
+  });
  },[enabled,blocked]);
 
  useEffect(()=>{

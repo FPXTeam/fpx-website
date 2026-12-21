@@ -75,7 +75,7 @@ export const metadata: Metadata = {
     type: "website", locale: "en_NZ", url: siteUrl, siteName: "FPX | Forest Products Exchange",
     title: "FPX | New Zealand Timber Sourcing",
     description: platformDescription,
-    images: [{ url: socialImage, width: 1200, height: 630, alt: "FPX Forest Products Exchange digital timber platform" }],
+    images: [{ url: socialImage, width: 1200, height: 630, alt: "FPX Forest Products Exchange timber hub" }],
   },
   twitter: {
     card: "summary_large_image", title: "FPX | New Zealand Timber Sourcing",

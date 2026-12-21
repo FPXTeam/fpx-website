@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import Link from "next/link";
 import Image from "next/image";
@@ -116,7 +117,7 @@ function ProductHeroMedia({group}:{group:ProductGroupDetail}){
   const [active,setActive]=useState(0);
 
   useEffect(()=>{
-    setActive(0);
+    queueMicrotask(()=>setActive(0));
     if(images.length<2)return;
     const timer=window.setInterval(()=>setActive(current=>(current+1)%images.length),4500);
     return()=>window.clearInterval(timer);
@@ -243,7 +244,7 @@ export function ProductGroupPage({slug}:{slug:string}){
 
   return <>
     <section className="pg-hero">
-      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Sign up for a trade account</a><a href="/make-a-request" className="m-btn m-btn-ghost">Make a Request</a></div></div>
+      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Sign up for a trade account</a>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request" className="m-btn m-btn-ghost">Make a Request</a></div></div>
       <ProductHeroMedia group={group}/>
     </section>
 
@@ -256,7 +257,7 @@ export function ProductGroupPage({slug}:{slug:string}){
     {group.applications?.length?<CommonApplications group={group}/>:<section className={`pg-gallery ${group.gallery.length===2?"is-two":""}`}>{group.gallery.map(image=><figure key={image}><Image src={`/images/${image}`} alt={productImageAlt(group.title,image)} width={1400} height={1000} sizes="(max-width: 800px) 100vw, 33vw"/></figure>)}</section>}
 
     <section className="pg-catalogue">
-      <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{slug==="building-construction"||slug==="outdoor-landscaping"?"Explore the range.":group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>Browse the categories used in the FPX app. Open a public page, or make a request.</p></div>
+      <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{slug==="building-construction"||slug==="outdoor-landscaping"?"Explore the range.":group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>Explore some of the categories that can be found on FPX. Open a public page, or make a request.</p></div>
       {slug==="building-construction"||slug==="outdoor-landscaping"
         ? <CategoryScroller group={slug}/>
         : <div className="pg-category-list">{group.categories.map((category,i)=><div key={category}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>}

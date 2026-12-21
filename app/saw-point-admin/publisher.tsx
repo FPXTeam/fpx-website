@@ -44,11 +44,13 @@ export default function SawPointPublisher(){
   const [pasteLinkMessage,setPasteLinkMessage]=useState("");
 
   useEffect(()=>{
-    try{const stored=localStorage.getItem(STORAGE);if(stored){
-      const value=JSON.parse(stored) as Partial<Draft>;
-      setDraft({...INITIAL,...value,approved:false});
-    }}catch{}
-    setHydrated(true);
+    queueMicrotask(()=>{
+      try{const stored=localStorage.getItem(STORAGE);if(stored){
+        const value=JSON.parse(stored) as Partial<Draft>;
+        setDraft({...INITIAL,...value,approved:false});
+      }}catch{}
+      setHydrated(true);
+    });
   },[]);
   useEffect(()=>{if(hydrated){try{localStorage.setItem(STORAGE,JSON.stringify(draft));}catch{}}},[draft,hydrated]);
 
@@ -196,8 +198,8 @@ export default function SawPointPublisher(){
     }}/>
     <section className="spap-panel" aria-labelledby="spap-step2">
       <span className="spap-kicker">STEP 02 · APPROVED ARTICLE</span>
-      <h2 id="spap-step2">Paste George's final copy.</h2>
-      <p>Paste George’s complete approved handoff from Notion, even if it includes a separate LinkedIn caption and internal review notes. The publisher extracts only the article for LinkedIn and FPX. Nothing is rewritten.</p>
+      <h2 id="spap-step2">Paste George&apos;s final copy.</h2>
+      <p>Paste George&apos;s complete approved handoff from Notion, even if it includes a separate LinkedIn caption and internal review notes. The publisher extracts only the article for LinkedIn and FPX. Nothing is rewritten.</p>
       <div className="spap-grid">
         <label><span>Issue number</span><input value={draft.issue} onChange={e=>setInput("issue",e.target.value)} placeholder="005" inputMode="numeric" maxLength={3}/></label>
         <label><span>Issue month and year</span><input value={draft.date} onChange={e=>setInput("date",e.target.value)} placeholder="DECEMBER 2026"/></label>
@@ -208,10 +210,10 @@ export default function SawPointPublisher(){
       {pasteLinkMessage&&<div className="spap-status" role="status" aria-live="polite">{pasteLinkMessage}</div>}
       <div className="spap-extraction" aria-live="polite">
         <strong>Publication boundary check</strong>
-        {documentParts.article?<p><strong>Article extracted.</strong> The first section through George's closing subscription line will be used without rewriting the article.</p>:<p>Paste the article to see what can be published.</p>}
-        {documentParts.hasSuppliedCaption&&<p><strong>LinkedIn caption detected.</strong> George's original caption will be kept separate and used in Step 3, not published as article text.</p>}
+        {documentParts.article?<p><strong>Article extracted.</strong> The first section through George&apos;s closing subscription line will be used without rewriting the article.</p>:<p>Paste the article to see what can be published.</p>}
+        {documentParts.hasSuppliedCaption&&<p><strong>LinkedIn caption detected.</strong> George&apos;s original caption will be kept separate and used in Step 3, not published as article text.</p>}
         {documentParts.hasInternalNotes&&<p><strong>Internal content excluded:</strong> {documentParts.excludedHeadings.join(", ")}. These sections are excluded from LinkedIn, Brevo and the FPX article.</p>}
-        <p><strong>References:</strong> Inline source credits appear on separate Source:/Sources: lines without changing George's article wording. Only links actually included in your pasted Notion content are clickable.</p>
+        <p><strong>References:</strong> Inline source credits appear on separate Source:/Sources: lines without changing George&apos;s article wording. Only links actually included in your pasted Notion content are clickable.</p>
         <details>
           <summary>Review exact article text selected for publication</summary>
           <textarea aria-label="Extracted article text, read only" rows={12} readOnly value={documentParts.article}/>
@@ -244,7 +246,7 @@ export default function SawPointPublisher(){
       <div className="spap-inline"><strong>LinkedIn post caption</strong><button type="button" onClick={()=>copy(draft.caption)}><ClipboardCopy size={15}/> Copy caption</button></div>
       <textarea rows={11} value={draft.caption} onChange={e=>setField("caption",e.target.value)}/>
       <div className="spap-note">{documentParts.hasSuppliedCaption?"LinkedIn caption: supplied by George, not generated or rewritten.":"LinkedIn caption: "+(draft.prepared.source==="ai"?"AI-assisted draft":"Structured draft from article text")+". Review before posting."} Only the approved article is used for website publication and email summaries.</div>
-      {missingSources.length>0&&<div className="spap-warning"><strong>Source references missing clickable URLs</strong><p>These source descriptions will be preserved, but won't be linked automatically. Add verified URLs to the approved article if available.</p><ul>{missingSources.slice(0,10).map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
+      {missingSources.length>0&&<div className="spap-warning"><strong>Source references missing clickable URLs</strong><p>These source descriptions will be preserved, but won&apos;t be linked automatically. Add verified URLs to the approved article if available.</p><ul>{missingSources.slice(0,10).map((x,i)=><li key={i}>{x}</li>)}</ul></div>}
     </section>}
     {draft.prepared&&<SawPointWebsitePreview draft={{issue:draft.issue,date:draft.date,title:draft.title,body:documentParts.article,excerpt:draft.excerpt,coverUrl:draft.coverUrl,linkedinUrl:draft.linkedinUrl}}/>}
     {draft.prepared&&<section className="spap-panel" aria-labelledby="spap-step4">
@@ -270,7 +272,7 @@ export default function SawPointPublisher(){
           <strong>{emailSubject}</strong>
           <p>{draft.prepared.preheader}</p>
         </div>
-        <p className="spap-email-help">Copy the subject and preview text into the corresponding fields in Brevo's campaign setup. The HTML email keeps your approved design.</p>
+        <p className="spap-email-help">Copy the subject and preview text into the corresponding fields in Brevo&apos;s campaign setup. The HTML email keeps your approved design.</p>
       </div>
       <label><span>Email body headline</span><input value={draft.prepared.emailHeadline} onChange={e=>setDraft(p=>({...p,prepared:p.prepared?{...p.prepared,emailHeadline:e.target.value}:null}))}/></label>
       <label><span>Email introduction</span><textarea rows={3} value={draft.prepared.emailIntro} onChange={e=>setDraft(p=>({...p,prepared:p.prepared?{...p.prepared,emailIntro:e.target.value}:null}))}/></label>
@@ -278,7 +280,7 @@ export default function SawPointPublisher(){
       <div className="spap-inline"><strong>Brevo HTML</strong><div><button type="button" onClick={()=>copy(brevoHtml)}><ClipboardCopy size={15}/> Copy code</button><button type="button" onClick={downloadEmail}><Mail size={15}/> Download HTML</button></div></div>
       <textarea className="spap-code" rows={10} readOnly value={brevoHtml}/>
       <div className="spap-note">The original Brevo template layout is maintained, including native preference and unsubscribe placeholders. No email is sent from FPX Admin.</div>
-      <label className="spap-checkbox"><input type="checkbox" checked={draft.approved} onChange={e=>setField("approved",e.target.checked)}/> I have reviewed the final copy and confirm George's approval for website publication.</label>
+      <label className="spap-checkbox"><input type="checkbox" checked={draft.approved} onChange={e=>setField("approved",e.target.checked)}/> I have reviewed the final copy and confirm George&apos;s approval for website publication.</label>
       <button type="button" className="spap-primary" disabled={!canPublish||publishStatus==="working"||publishStatus==="deploying"||publishStatus==="ready"} onClick={publish}>
         <Upload size={17}/>{publishStatus==="working"?"Publishing...":publishStatus==="deploying"?"Deploying...":"Publish on Saw Point + FPX Insights"}
       </button>

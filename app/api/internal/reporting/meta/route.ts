@@ -63,14 +63,14 @@ async function graphFetch<T>(host: string, path: string, token: string): Promise
     headers: { Authorization: `Bearer ${token}` },
   });
 
-  let json: any;
+  let json: unknown;
   try {
     json = await response.json();
   } catch {
     return { data: null, error: `Meta API returned a non-JSON response (${response.status}).` };
   }
 
-  const metaError = json?.error as MetaError | undefined;
+  const metaError = json && typeof json === "object" && "error" in json ? (json as { error?: MetaError }).error : undefined;
   if (!response.ok || metaError) {
     return {
       data: null,

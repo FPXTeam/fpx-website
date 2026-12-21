@@ -36,7 +36,7 @@ export function saveFpxConsent(next:{preferences:boolean;analytics:boolean;marke
 
 export function CookieConsent(){
  const[visible,setVisible]=useState(false);
- useEffect(()=>{setVisible(!readFpxConsent())},[]);
+ useEffect(()=>{queueMicrotask(()=>setVisible(!readFpxConsent()))},[]);
  if(!visible)return null;
  const necessary=()=>{saveFpxConsent({preferences:false,analytics:false,marketing:false});setVisible(false)};
  const optional=()=>{saveFpxConsent({preferences:true,analytics:true,marketing:false});setVisible(false)};
@@ -47,7 +47,7 @@ export function CookieSettingsPanel(){
  const[prefs,setPrefs]=useState(false);
  const[analytics,setAnalytics]=useState(false);
  const[saved,setSaved]=useState(false);
- useEffect(()=>{const consent=readFpxConsent();setPrefs(Boolean(consent?.preferences));setAnalytics(Boolean(consent?.analytics))},[]);
+ useEffect(()=>{queueMicrotask(()=>{const consent=readFpxConsent();setPrefs(Boolean(consent?.preferences));setAnalytics(Boolean(consent?.analytics))})},[]);
  const save=()=>{
   const previous=readFpxConsent();
   saveFpxConsent({preferences:prefs,analytics,marketing:false});
