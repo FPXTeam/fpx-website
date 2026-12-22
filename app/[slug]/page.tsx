@@ -121,11 +121,12 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["NZ Mill Supply","Direct mill relationships since 1988."],
+  ["Verified New Zealand Supply","Timber is checked against the specification before it is offered."],
   ["Live Stock or Request List","Browse live NZ stock and specials, or submit a spec request."],
   ["Order in the FPX Portal","Upfront volume pricing, with fast checkout or quote approval."],
-  ["Mill-to-Site Delivery","Coordinated freight direct to yard or site."],
+  ["Delivery","Coordinated freight to yard or site, in New Zealand or by export."],
   ["Fast Reorder","Order history, deliveries, and saved specs in one portal."],
+  ["Trade Support","Trade support continues after the order is placed."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {

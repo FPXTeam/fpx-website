@@ -118,10 +118,13 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes("Upfront volume pricing") || !home.includes("Mill-to-site delivery") || !home.includes("Order or request in minutes") || !home.includes("Backed by Sutcliffe since 1988") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes(">Price<") || !home.includes(">Ease<") || !home.includes(">Speed<") || !home.includes(">Trust<") || !home.includes("Backed by Sutcliffe since 1988") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
-if (!home.includes('id="home-request"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
+if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
+if (!home.includes("Built for trade buyers in New Zealand and offshore.")) fail("Homepage audience heading missing");
+if (home.includes("Public lines from live stock. Trade pricing stays on your account.")) fail("Homepage still shows the removed week-card line");
+if (home.includes("cat-placeholder") || home.includes("outdoor-pegs-and-stakes.png")) fail("Homepage still uses a placeholder tile or an application photo");
 if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX works to /fpx-sourcing");
 if (!home.includes('href="/how-fpx-works"')) fail("Homepage How FPX works link missing");
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
@@ -135,7 +138,7 @@ if (!sourcingPage.includes("Domestic and export")) fail("FPX sourcing domestic a
 if (!sourcingPage.includes("Open a trade account for your business.")) fail("FPX sourcing trade account heading missing");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
-if (!requestPage.includes('id="mar-form"') || !requestPage.includes("+ Add product") || !requestPage.includes("Search or describe") || !requestPage.includes("Build a spec") || !requestPage.includes("Truck and trailer")) fail("Make a Request form missing");
+if (!home.includes("Search verified New Zealand standard specs") || !home.includes("Can't find it? Build a spec") || !home.includes("Truck and trailer")) fail("Request modal search or delivery fields missing");
 if (requestPage.includes("Choose a product type")) fail("Make a Request still asks to choose a product type");
 if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreated treatment");
 if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");

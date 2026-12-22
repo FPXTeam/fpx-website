@@ -585,30 +585,47 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   }
   const rank = (source: PublicProduct["photoSource"]) => source === "pieces" ? 3 : source === "lengthless" ? 2 : source === "packet" ? 1 : 0;
   const candidates = new Map<string, PhotoChoice[]>();
+  const addCandidate = (category: string, photo: PhotoChoice) => {
+    if (!photo.photo) return;
+    const list = candidates.get(category) || [];
+    list.push(photo);
+    candidates.set(category, list);
+  };
   for (const record of productRecords) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const photo = photoChoice(fields, true);
-    if (!photo.photo) continue;
-    for (const categoryId of linkedIds(fields[PRODUCT_CATEGORIES])) {
-      const category = names.get(categoryId);
-      if (!category) continue;
-      const list = candidates.get(category) || [];
-      list.push(photo);
-      candidates.set(category, list);
+    const piece = attachmentChoice(fields[PIECES_PHOTO]);
+    const fallback = photoChoice(fields, true);
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]).toLowerCase();
+    const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => names.get(id)).filter((name): name is string => Boolean(name));
+    for (const category of linked) {
+      if (piece.url && sharpEnough(piece)) addCandidate(category, { photo: piece.url, photoSource: "pieces", attachmentId: piece.id });
+      else if (fallback.photo) addCandidate(category, fallback);
+    }
+    if (!linked.length && title) {
+      for (const category of names.values()) {
+        if (title.includes(category.toLowerCase()) && fallback.photo) addCandidate(category, piece.url && sharpEnough(piece) ? { photo: piece.url, photoSource: "pieces", attachmentId: piece.id } : fallback);
+      }
     }
   }
   const usedUrls = new Set<string>();
   const usedAttachmentIds = new Set<string>();
   const assigned = new Map<string, CategoryPhoto>();
-  const categories = [...candidates.keys()].sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
-  for (const category of categories) {
-    const options = [...(candidates.get(category) || [])].sort((left, right) => rank(right.photoSource) - rank(left.photoSource));
-    const choice = options.find((item) => !usedUrls.has(item.photo) && !usedAttachmentIds.has(item.attachmentId));
-    if (!choice) continue;
-    usedUrls.add(choice.photo);
-    if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
-    assigned.set(category, { category, photo: choice.photo, photoSource: choice.photoSource });
-  }
+  const assignPass = (piecesOnly: boolean) => {
+    const categories = [...names.values()].filter((category) => !assigned.has(category) && candidates.has(category));
+    categories.sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
+    for (const category of categories) {
+      const options = [...(candidates.get(category) || [])]
+        .filter((item) => !piecesOnly || item.photoSource === "pieces")
+        .sort((left, right) => rank(right.photoSource) - rank(left.photoSource));
+      const choice = options.find((item) => !usedUrls.has(item.photo) && !usedAttachmentIds.has(item.attachmentId));
+      if (!choice) continue;
+      usedUrls.add(choice.photo);
+      if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
+      assigned.set(category, { category, photo: choice.photo, photoSource: choice.photoSource });
+    }
+  };
+  assignPass(true);
+  assignPass(false);
   return { configured: true, categories: [...assigned.values()] };
 }

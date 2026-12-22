@@ -139,8 +139,13 @@ img[src*="fpx-app-"],
 }
 .phw-hero-flowcard span{font:800 12px Montserrat,Arial,sans-serif;color:#CDE9A0}
 .phw-hero-flowcard b{font:700 15px Montserrat,Arial,sans-serif}
-.phw-flow-chain{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.phw-flow-chain{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 .phw-flow-chain>div{display:grid;gap:0}
+.phw-paths{display:grid;gap:14px}
+.phw-paths article{padding:22px;border:1px solid #DDE4DE;border-radius:16px;background:#fff}
+.phw-paths span{font:800 12px Montserrat,Arial,sans-serif;color:#1F6B3A}
+.phw-paths h3{margin:8px 0;font:800 22px Montserrat,Arial,sans-serif}
+.phw-paths p{margin:0;color:#4d5d55;line-height:1.55}
 .phw-route-tags{
   display:flex;
   flex-wrap:wrap;

@@ -266,11 +266,13 @@
     };
     var setTab = function (mode) {
       var catalogueMode = mode !== 'spec';
-      tabCatalogue.setAttribute('aria-selected', String(catalogueMode));
-      tabSpec.setAttribute('aria-selected', String(!catalogueMode));
-      cataloguePanel.hidden = !catalogueMode;
-      specPanel.hidden = catalogueMode;
+      if (tabCatalogue) tabCatalogue.setAttribute('aria-selected', String(catalogueMode));
+      if (tabSpec) tabSpec.setAttribute('aria-selected', String(!catalogueMode));
+      if (cataloguePanel) cataloguePanel.hidden = false;
+      if (specPanel) specPanel.hidden = catalogueMode;
     };
+    var showSpec = document.getElementById('mar-show-spec');
+    if (showSpec) showSpec.addEventListener('click', function () { setTab('spec'); });
     var catalogueHaystack = function (item) {
       return [item.name, item.productType, item.profile, item.grade, item.treatment, item.category].join(' ').toLowerCase();
     };
@@ -442,6 +444,7 @@
     };
     if (tabCatalogue) tabCatalogue.addEventListener('click', function () { setTab('catalogue'); });
     if (tabSpec) tabSpec.addEventListener('click', function () { setTab('spec'); });
+    setTab('catalogue');
     var search = document.getElementById('mar-search');
     var catalogueRequest = 0;
     var loadCatalogue = function (query) {
@@ -633,11 +636,6 @@
     var weekStatus = document.getElementById('week-status');
     var weekTabs = document.getElementById('week-tabs');
     var weekButtons = Array.prototype.slice.call(document.querySelectorAll('.teaser [role="tab"]'));
-    var thumbs = {
-      h12: ['/images/thumb-h12.png', 'Pink Boron H1.2 treated timber'],
-      h3: ['/images/thumb-h3.png', 'Olive-green CCA treated timber'],
-      untreated: ['/images/thumb-untreated.png', 'Untreated radiata pine']
-    };
     function visibleWeekTabs() {
       return weekButtons.filter(function (tab) { return !tab.hidden; });
     }
@@ -653,17 +651,31 @@
     }
     function renderWeekLines(panel, lines, kind) {
       panel.innerHTML = '';
+      var usedPhotos = {};
+      var fallbackIndex = 0;
       lines.forEach(function (line) {
-        var tone = thumbs[line.tone] || thumbs.untreated;
         var item = document.createElement('div');
         item.className = 'item';
-        var img = document.createElement('img');
-        img.className = 'thumb';
-        img.src = line.photo || tone[0];
-        img.alt = line.photo ? (line.title || 'Timber piece') : tone[1];
-        img.addEventListener('error', function () {
-          if (img.src.indexOf(tone[0]) === -1) img.src = tone[0];
-        });
+        var photo = line.photo && !usedPhotos[line.photo] ? line.photo : '';
+        if (photo) usedPhotos[photo] = true;
+        var img;
+        if (photo) {
+          img = document.createElement('img');
+          img.className = 'thumb';
+          img.src = photo;
+          img.alt = line.title || 'Timber piece';
+          img.addEventListener('error', function () {
+            var tile = document.createElement('span');
+            tile.className = 'thumb thumb-fallback thumb-fallback-' + (fallbackIndex % 4);
+            tile.setAttribute('aria-hidden', 'true');
+            img.replaceWith(tile);
+          });
+        } else {
+          img = document.createElement('span');
+          img.className = 'thumb thumb-fallback thumb-fallback-' + (fallbackIndex % 4);
+          img.setAttribute('aria-hidden', 'true');
+        }
+        fallbackIndex += 1;
         img.width = 52;
         img.height = 52;
         var copy = document.createElement('div');
@@ -730,7 +742,10 @@
         }
         if (weekPill) weekPill.hidden = false;
         if (weekTabs) weekTabs.hidden = false;
-        if (weekStatus) weekStatus.textContent = 'Public lines from live stock. Trade pricing stays on your account.';
+        if (weekStatus) {
+          weekStatus.textContent = '';
+          weekStatus.hidden = true;
+        }
         var first = visibleWeekTabs()[0];
         if (first) selectTab(first, false);
       })
@@ -919,12 +934,19 @@
       .then(function (response) { return response.json(); })
       .then(function (data) {
         var photos = Array.isArray(data.categories) ? data.categories : [];
+        var used = {};
+        Array.prototype.forEach.call(document.querySelectorAll('[data-category]'), function (node) {
+          if (node.getAttribute('src')) used[node.getAttribute('src')] = true;
+        });
         photos.forEach(function (item) {
-          if (!item || !item.category || !item.photo) return;
+          if (!item || !item.category || !item.photo || used[item.photo]) return;
           var key = String(item.category).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s$/, '');
           Array.prototype.forEach.call(document.querySelectorAll('[data-category]'), function (node) {
             var label = String(node.getAttribute('data-category') || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s$/, '');
             if (label !== key) return;
+            var previous = node.getAttribute('src');
+            if (previous) delete used[previous];
+            used[item.photo] = true;
             var img = document.createElement('img');
             img.className = 'cat-img';
             img.src = item.photo;
@@ -939,14 +961,33 @@
       })
       .catch(function () { /* Keep the verified local photo or placeholder. */ });
 
-    Array.prototype.forEach.call(document.querySelectorAll('a[href="#request"]'), function (a) {
-      a.addEventListener('click', function () {
-        setTimeout(function () {
-          var field = document.getElementById('home-search');
-          if (field) field.focus({ preventScroll: true });
-        }, 450);
+    var requestModal = document.getElementById('request-modal');
+    var openRequest = function () {
+      if (!requestModal) return;
+      requestModal.hidden = false;
+      document.body.classList.add('request-lock');
+      var field = document.getElementById('mar-search');
+      if (field) field.focus({ preventScroll: true });
+    };
+    var closeRequest = function () {
+      if (!requestModal) return;
+      requestModal.hidden = true;
+      document.body.classList.remove('request-lock');
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-request-open]'), function (control) {
+      control.addEventListener('click', function (event) {
+        if (!requestModal) return;
+        event.preventDefault();
+        openRequest();
       });
     });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-request-close]'), function (control) {
+      control.addEventListener('click', closeRequest);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') closeRequest();
+    });
+    if (requestModal && (new URLSearchParams(window.location.search).get('request') === '1' || window.location.hash === '#request')) openRequest();
 
     var filters = Array.prototype.slice.call(document.querySelectorAll('[data-range-filter]'));
     var groups = Array.prototype.slice.call(document.querySelectorAll('[data-range-group]'));
@@ -964,13 +1005,12 @@
 
     var sticky = document.getElementById('sticky-cta');
     var hero = document.querySelector('.hero');
-    var searchField = document.getElementById('home-search');
-    var searchResults = document.getElementById('home-results');
+    var requestModalOpen = document.getElementById('request-modal');
     var heroAway = false;
     var syncSticky = function () {
-      var searchOpen = Boolean(searchField && (document.activeElement === searchField || (searchResults && !searchResults.hidden)));
-      document.body.classList.toggle('search-open', searchOpen);
-      if (sticky) sticky.classList.toggle('show', heroAway && !searchOpen);
+      var modalOpen = Boolean(requestModalOpen && !requestModalOpen.hidden);
+      document.body.classList.toggle('search-open', modalOpen);
+      if (sticky) sticky.classList.toggle('show', heroAway && !modalOpen);
     };
     if (sticky && hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
@@ -978,13 +1018,8 @@
         syncSticky();
       }).observe(hero);
     }
-    if (searchField) {
-      searchField.addEventListener('focus', syncSticky);
-      searchField.addEventListener('blur', function () { window.setTimeout(syncSticky, 120); });
-      searchField.addEventListener('input', syncSticky);
-    }
-    if (searchResults && 'MutationObserver' in window) {
-      new MutationObserver(syncSticky).observe(searchResults, { attributes: true, attributeFilter: ['hidden'], childList: true });
+    if (requestModalOpen && 'MutationObserver' in window) {
+      new MutationObserver(syncSticky).observe(requestModalOpen, { attributes: true, attributeFilter: ['hidden'] });
     }
   }
 })();

@@ -59,7 +59,7 @@
       <a href="#products">Products</a>
       <a href="#customers">Who we supply</a>
       <a href="/how-fpx-works">How FPX works</a>
-      <a href="#request">Make a Request</a>
+      <a href="/make-a-request" data-request-open>Make a Request</a>
       <a href="https://app.fpx.nz/sign-in">Sign in</a>
     </nav>
     <div class="mobile-actions">
@@ -80,7 +80,7 @@
       <p class="hero-lead">Order from live stock, request timber the way you buy, and manage your orders and mill-to-site deliveries in FPX, with NZ trade support behind every load.</p>
       <div class="hero-ctas">
         <a class="btn btn-lime" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-        <a class="btn btn-ghost" href="#request">Make a Request</a>
+        <a class="btn btn-ghost" href="/make-a-request" data-request-open>Make a Request</a>
       </div>
       <p class="hero-note">Free trade account. Approved by our NZ team within one business day.</p>
     </div>
@@ -110,10 +110,10 @@
 <section class="trust" aria-label="Why trade buyers use FPX">
   <div class="wrap">
     <ul>
-      <li><div><strong>Upfront volume pricing</strong><span>Live packet-tier pricing, from single packets through to truck and trailer loads.</span></div></li>
-      <li><div><strong>Mill-to-site delivery</strong><span>Direct NZ mill freight to your yard or site.</span></div></li>
-      <li><div><strong>Order or request in minutes</strong><span>Buy live stock, or send a custom request list.</span></div></li>
-      <li><div><strong>Backed by Sutcliffe since 1988</strong><span>Decades of NZ timber trading relationships behind every order.</span></div></li>
+      <li><div><strong>Price</strong><span>Volume-based pricing. Tiered prices and specials across live stock, instead of a fixed single-packet price list.</span></div></li>
+      <li class="is-core"><div><strong>Ease</strong><span>Order what you need, we handle the rest. Domestic truck delivery and export containers are arranged for you.</span></div></li>
+      <li class="is-core"><div><strong>Speed</strong><span>Order from live stock for the next available truck, or send a request and get a quote back fast.</span></div></li>
+      <li><div><strong>Trust</strong><span>Backed by Sutcliffe since 1988, with trade support after every order.</span></div></li>
     </ul>
   </div>
 </section>
@@ -134,77 +134,25 @@
         <a class="text-link" href="https://app.fpx.nz/sign-in">Sign in</a>
       </div>
     </div>
-    <ul class="ticks ticks-light">
+    <ul class="ticks ticks-light account-benefits">
       <li><strong>Live stock</strong><span>Stock, incoming lines and dated Specials.</span></li>
       <li><strong>Account pricing</strong><span>Your trade pricing, shown once your account is approved.</span></li>
       <li><strong>Direct ordering</strong><span>Order packets, truckloads, and truck and trailer loads.</span></li>
       <li><strong>Order tracking</strong><span>Purchase orders and deliveries in one login.</span></li>
+      <li><strong>Domestic and export</strong><span>Truck delivery in New Zealand, or containers to an agreed port.</span></li>
+      <li><strong>Trade support</strong><span>The NZ team stays with the order after it is placed.</span></li>
     </ul>
   </div>
 </section>
 
 <section class="sec sec-cream" id="request" aria-labelledby="request-title">
-  <div class="wrap request-panel">
-    <div class="sec-head single">
+  <div class="wrap request-launch">
+    <div>
       <p class="eyebrow">Make a Request · No account required</p>
-      <h2 id="request-title">Tell us what you need</h2>
-      <p>Pricing a job or reviewing a current quote? Search the catalogue or build a spec, then send the request list. No account is required.</p>
+      <h2 id="request-title">Send a request list.</h2>
+      <p>Search verified New Zealand standard specs, add the lines you need, and send the request list. Guests can submit without an account.</p>
     </div>
-    <form class="quick" id="home-request" action="/make-a-request" method="get" aria-labelledby="request-title">
-      <div class="spec-tabs" role="tablist" aria-label="How to add timber">
-        <button type="button" role="tab" id="home-tab-search" aria-selected="true">Search or describe</button>
-        <button type="button" role="tab" id="home-tab-spec" aria-selected="false">Build a spec</button>
-      </div>
-      <div class="search-box" id="home-search-panel">
-        <label for="home-search">Search or describe</label>
-        <input id="home-search" type="search" placeholder="For example SG8 90x45, posts, untreated" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-controls="home-results" aria-autocomplete="list">
-        <div class="search-results" id="home-results" role="listbox" aria-label="Matching products" hidden></div>
-        <p class="hint" id="home-search-empty" hidden>No exact catalogue match. Use Build a spec to add the dimensions.</p>
-      </div>
-      <div id="home-spec-panel" hidden>
-        <div class="quick-row">
-          <div>
-            <label for="h-profile">Size</label>
-            <input id="h-profile" type="text" placeholder="For example 90x45">
-          </div>
-          <div>
-            <label for="h-grade">Grade</label>
-            <input id="h-grade" type="text" placeholder="For example SG8">
-          </div>
-        </div>
-        <div class="quick-row">
-          <div>
-            <label for="h-treatment">Treatment</label>
-            <input id="h-treatment" type="text" placeholder="For example H1.2">
-          </div>
-          <div>
-            <label for="h-lengths">Length</label>
-            <input id="h-lengths" type="text" placeholder="For example 4.8 m">
-          </div>
-        </div>
-        <div class="quick-row">
-          <div>
-            <label for="h-quantity">Quantity <span class="optional">optional</span></label>
-            <input id="h-quantity" type="text" placeholder="Packets, m3, or a truck and trailer">
-          </div>
-          <div>
-            <label for="h-notes">Notes <span class="optional">optional</span></label>
-            <input id="h-notes" type="text" placeholder="Anything else we should know">
-          </div>
-        </div>
-        <div class="actions">
-          <button class="btn btn-secondary" type="button" id="home-add">+ Add product</button>
-        </div>
-      </div>
-      <p class="hint" id="home-request-error" role="alert" hidden></p>
-      <p class="hint" id="home-request-ok" hidden></p>
-      <p class="hint" id="home-empty">No products on this request list yet.</p>
-      <ul class="req-list" id="home-list" hidden></ul>
-      <div class="actions">
-        <a class="btn btn-green" id="home-go" href="/make-a-request">Make a Request</a>
-        <span class="fine">Send your specs through. No account is required.</span>
-      </div>
-    </form>
+    <button class="btn btn-green" type="button" data-request-open>Make a Request</button>
   </div>
 </section>
 
@@ -238,29 +186,29 @@
       <div class="range">
         <a class="cat" href="/building-construction"><img class="cat-img" src="/images/stock-structural.webp" alt="Pack of structural framing timber" width="640" height="420" loading="lazy" data-category="Structural (Stress Graded)"><div class="cat-body"><div class="cat-top"><h3>Structural (Stress Graded)</h3><span class="chip"><i class="mixed"></i>Mixed</span></div><p>SG6 to SG12 framing in H1.2, H3.2, H4 and H5.</p></div></a>
         <a class="cat" href="/building-construction"><img class="cat-img" src="/images/product-groups/building-construction/building-battens-stack.png" alt="Stack of timber battens" width="640" height="420" loading="lazy" data-category="Ceiling Batten"><div class="cat-body"><div class="cat-top"><h3>Ceiling Batten</h3><span class="chip"><i class="h12"></i>H1.2 Boron</span></div><p>Ceiling battens for interior linings.</p></div></a>
-        <a class="cat" href="/building-construction"><div class="cat-img cat-placeholder" role="img" aria-label="Mouldings" data-category="Mouldings"></div><div class="cat-body"><div class="cat-top"><h3>Mouldings</h3><span class="chip"><i class="mixed"></i>Mixed</span></div><p>Untreated, H3.1, H3.2 and primed profiles.</p></div></a>
-        <a class="cat" href="/building-construction"><div class="cat-img cat-placeholder" role="img" aria-label="Fascia" data-category="Fascia"></div><div class="cat-body"><div class="cat-top"><h3>Fascia</h3><span class="chip"><i class="mixed"></i>Mostly H3.1</span></div><p>Finger jointed fascia for eaves and finishing.</p></div></a>
+        <a class="cat" href="/building-construction"><img class="cat-img" src="/images/stock-processed-remanufactured.webp" alt="Stack of processed timber profiles" width="640" height="420" loading="lazy" data-category="Mouldings"><div class="cat-body"><div class="cat-top"><h3>Mouldings</h3><span class="chip"><i class="mixed"></i>Mixed</span></div><p>Untreated, H3.1, H3.2 and primed profiles.</p></div></a>
+        <a class="cat" href="/building-construction"><img class="cat-img" src="/images/stock-premium-appearance.webp" alt="Stack of dressed appearance timber" width="640" height="420" loading="lazy" data-category="Fascia"><div class="cat-body"><div class="cat-top"><h3>Fascia</h3><span class="chip"><i class="mixed"></i>Mostly H3.1</span></div><p>Finger jointed fascia for eaves and finishing.</p></div></a>
         <a class="cat" href="/building-construction"><img class="cat-img" src="/images/stock-fencing-outdoor.webp" alt="Stack of profiled weatherboards" width="640" height="420" loading="lazy" data-category="Weatherboard"><div class="cat-body"><div class="cat-top"><h3>Weatherboard</h3><span class="chip"><i class="mixed"></i>Mostly H3.1</span></div><p>Bevelback, rusticated and shiplap weatherboards.</p></div></a>
-        <a class="cat" href="/building-construction"><div class="cat-img cat-placeholder" role="img" aria-label="Kickboards" data-category="Kickboards"></div><div class="cat-body"><div class="cat-top"><h3>Kickboards</h3><span class="chip"><i class="untreated"></i>Untreated</span></div><p>Industrial and merchant kickboards.</p></div></a>
+        <a class="cat" href="/building-construction"><img class="cat-img" src="/images/one-timber-stack.png" alt="Stack of sawn timber boards" width="640" height="420" loading="lazy" data-category="Kickboards"><div class="cat-body"><div class="cat-top"><h3>Kickboards</h3><span class="chip"><i class="untreated"></i>Untreated</span></div><p>Industrial and merchant kickboards.</p></div></a>
       </div>
     </div>
 
     <div class="range-group" data-range-group="outdoor-landscaping">
       <div class="range-group-head"><h3><a href="/outdoor-landscaping">Outdoor &amp; Landscaping</a></h3></div>
       <div class="range">
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Retaining" data-category="Retaining"></div><div class="cat-body"><div class="cat-top"><h3>Retaining</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Retaining timber for landscape walls.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-stack.png" alt="Stack of treated timber" width="640" height="420" loading="lazy" data-category="Retaining"><div class="cat-body"><div class="cat-top"><h3>Retaining</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Retaining timber for landscape walls.</p></div></a>
         <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/stock-posts-industrial.webp" alt="Pack of square timber posts" width="640" height="420" loading="lazy" data-category="Posts"><div class="cat-body"><div class="cat-top"><h3>Posts</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Square and round posts for fencing and landscape.</p></div></a>
         <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/Outdoor1.png" alt="Grooved decking boards" width="640" height="420" loading="lazy" data-category="Decking"><div class="cat-body"><div class="cat-top"><h3>Decking</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Deck boards for outdoor living.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Rails" data-category="Rails"></div><div class="cat-body"><div class="cat-top"><h3>Rails</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence and landscape rails.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-ends.png" alt="Ends of treated timber lengths" width="640" height="420" loading="lazy" data-category="Rails"><div class="cat-body"><div class="cat-top"><h3>Rails</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence and landscape rails.</p></div></a>
         <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/george-cca-h3-timber.png" alt="Stack of pointed fence palings" width="640" height="420" loading="lazy" data-category="Palings"><div class="cat-body"><div class="cat-top"><h3>Palings</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence palings for boundaries.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Fencing" data-category="Fencing"></div><div class="cat-body"><div class="cat-top"><h3>Fencing</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence caps, rails and fencing lines.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/product-groups/outdoor-landscaping/outdoor-pegs-and-stakes.png" alt="Bundles of pointed timber pegs" width="640" height="420" loading="lazy" data-category="Pegs"><div class="cat-body"><div class="cat-top"><h3>Pegs</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Pointed pegs for set out and landscape.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="House Piles" data-category="House Piles"></div><div class="cat-body"><div class="cat-top"><h3>House Piles</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Square house piles for raised floors.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Roundwood" data-category="Roundwood"></div><div class="cat-body"><div class="cat-top"><h3>Roundwood</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Strainers, posts and roundwood lines.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-close.png" alt="Close stack of treated timber" width="640" height="420" loading="lazy" data-category="Fencing"><div class="cat-body"><div class="cat-top"><h3>Fencing</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence caps, rails and fencing lines.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/george-untreated-timber.png" alt="Stack of untreated timber lengths" width="640" height="420" loading="lazy" data-category="Pegs"><div class="cat-body"><div class="cat-top"><h3>Pegs</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Pointed pegs for set out and landscape.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-left.png" alt="Treated timber stack from the left" width="640" height="420" loading="lazy" data-category="House Piles"><div class="cat-body"><div class="cat-top"><h3>House Piles</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Square house piles for raised floors.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-right.png" alt="Treated timber stack from the right" width="640" height="420" loading="lazy" data-category="Roundwood"><div class="cat-body"><div class="cat-top"><h3>Roundwood</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Strainers, posts and roundwood lines.</p></div></a>
         <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/Construction4.png" alt="Stack of square timber sections" width="640" height="420" loading="lazy" data-category="Sleepers, Squares and Beams"><div class="cat-body"><div class="cat-top"><h3>Sleepers, Squares and Beams</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Sleepers, squares and beams for outdoor works.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Balustrades" data-category="Balustrades"></div><div class="cat-body"><div class="cat-top"><h3>Balustrades</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Balustrade timber for decks and stairs.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><div class="cat-img cat-placeholder" role="img" aria-label="Screening" data-category="Screening"></div><div class="cat-body"><div class="cat-top"><h3>Screening</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Screening boards for outdoor privacy.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/product-groups/building-construction/building-battens-stack.png" alt="Stack of timber battens" width="640" height="420" loading="lazy" data-category="Trellis Batten"><div class="cat-body"><div class="cat-top"><h3>Trellis Batten</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Trellis battens for screens and gardens.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/george-boron-h12-pink-timber.png" alt="Stack of H1.2 treated timber" width="640" height="420" loading="lazy" data-category="Balustrades"><div class="cat-body"><div class="cat-top"><h3>Balustrades</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Balustrade timber for decks and stairs.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-mid-ends.png" alt="Ends of a treated timber stack" width="640" height="420" loading="lazy" data-category="Screening"><div class="cat-body"><div class="cat-top"><h3>Screening</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Screening boards for outdoor privacy.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping"><img class="cat-img" src="/images/cca-h3-lower-left.png" alt="Lower courses of a treated timber stack" width="640" height="420" loading="lazy" data-category="Trellis Batten"><div class="cat-body"><div class="cat-top"><h3>Trellis Batten</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Trellis battens for screens and gardens.</p></div></a>
       </div>
     </div>
 
@@ -272,7 +220,7 @@
           <p class="eyebrow">Not listed?</p>
           <h3>Need a specific spec?</h3>
           <p>Send your specs through and our NZ team will come back to you.</p>
-          <a class="btn btn-lime" href="#request">Make a Request</a>
+          <a class="btn btn-lime" href="/make-a-request" data-request-open>Make a Request</a>
         </div>
       </div>
     </div>
@@ -290,11 +238,19 @@
     <div class="sec-head">
       <div>
         <p class="eyebrow">Who we supply</p>
-        <h2 id="cust-title">Built for NZ trade buyers.</h2>
+        <h2 id="cust-title">Built for trade buyers in New Zealand and offshore.</h2>
       </div>
-      <p>Merchants, commercial contractors and wood processors. Delivery is domestic or export.</p>
+      <p>Wood processors, merchants and commercial contractors. Delivery is domestic or export.</p>
     </div>
     <div class="segs">
+      <article class="seg">
+        <img src="/images/product-groups/manufacturing/manufacturing-rollers.png" alt="Sawn timber on a processing line" width="1024" height="768" loading="lazy">
+        <div class="seg-body">
+          <h3>Wood Processors</h3>
+          <p>Regular volumes of manufacturing grades to keep production running. Open a trade account, then put through your request list.</p>
+          <a class="btn btn-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+        </div>
+      </article>
       <article class="seg">
         <img src="/images/merchant-retail-timber-yard.webp" alt="Packets of timber stacked in a merchant yard" width="640" height="380" loading="lazy">
         <div class="seg-body">
@@ -308,14 +264,6 @@
         <div class="seg-body">
           <h3>Commercial Contractors</h3>
           <p>Construction companies, civil and fencing contractors, ports, and other commercial end users. Timber by the load, delivered to site.</p>
-          <a class="btn btn-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-        </div>
-      </article>
-      <article class="seg">
-        <img src="/images/product-groups/manufacturing/manufacturing-rollers.png" alt="Sawn timber on a processing line" width="1024" height="768" loading="lazy">
-        <div class="seg-body">
-          <h3>Wood Processors</h3>
-          <p>Regular volumes of manufacturing grades to keep production running. Open a trade account, then put through your request list.</p>
           <a class="btn btn-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
         </div>
       </article>
@@ -341,7 +289,7 @@
           <ul class="facts"><li>NZ delivery</li><li>Curtainsider</li><li>Flatdeck</li><li>Full packets</li></ul>
           <div class="lane-actions">
             <a class="btn btn-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-            <a class="btn btn-outline" href="#request">Make a request</a>
+            <a class="btn btn-outline" href="/make-a-request" data-request-open>Make a request</a>
           </div>
         </div>
       </article>
@@ -356,7 +304,7 @@
           <ul class="facts"><li>40ft containers</li><li>NZ ports</li><li>Export packing</li><li>CIF, CFR or agreed incoterms</li></ul>
           <div class="lane-actions">
             <a class="btn btn-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-            <a class="btn btn-outline" href="#request">Make a request</a>
+            <a class="btn btn-outline" href="/make-a-request" data-request-open>Make a request</a>
           </div>
         </div>
       </article>
@@ -406,7 +354,7 @@
     </div>
     <div class="btns">
       <a class="btn btn-lime" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-      <a class="btn btn-ghost" href="#request">Make a Request</a>
+      <a class="btn btn-ghost" href="/make-a-request" data-request-open>Make a Request</a>
     </div>
   </div>
 </section>
@@ -419,7 +367,7 @@
         <p>FPX is how you buy and manage New Zealand timber. Supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
         <p><a href="mailto:support@fpx.nz">support@fpx.nz</a><br>fpx.nz</p>
       </div>
-      <div class="footer-col"><h2>Buy</h2><a href="/products">Products</a><a href="/make-a-request">Make a Request</a><a href="/how-fpx-works">How FPX works</a><a href="/our-customers">Who we supply</a></div>
+      <div class="footer-col"><h2>Buy</h2><a href="/products">Products</a><a href="/make-a-request" data-request-open>Make a Request</a><a href="/how-fpx-works">How FPX works</a><a href="/our-customers">Who we supply</a></div>
       <div class="footer-col"><h2>Resources</h2><a href="/industry-insights">Insights</a><a href="/saw-point">Saw Point</a><a href="/frequently-asked-questions">FAQ</a></div>
       <div class="footer-col"><h2>Account</h2><a href="https://app.fpx.nz/sign-in">Sign in</a><a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><a href="/about-us">About us</a><a href="/contact-us">Contact</a></div>
     </div>
@@ -442,7 +390,152 @@
 </footer>
 <div class="sticky-cta" id="sticky-cta">
   <a class="btn btn-lime" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-  <a class="btn btn-ghost" href="#request">Make a Request</a>
+  <button class="btn btn-ghost" type="button" data-request-open>Make a Request</button>
+</div>
+<div class="request-modal" id="request-modal" hidden>
+  <div class="request-modal-backdrop" data-request-close></div>
+  <div class="request-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mar-title">
+    <button class="request-modal-close" type="button" data-request-close aria-label="Close request list">Close</button>
+    <form class="bmq-form" id="mar-form" novalidate>
+      <h2 id="mar-title">Your request list</h2>
+      <p class="lead">Search the catalogue, add more than one product, then send the request. Guests can submit without an account.</p>
+      <input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="request-account-links">
+        <a href="https://app.fpx.nz/sign-in">Sign in</a>
+        <a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+      </div>
+      <div class="req-step" id="mar-step-products">
+        <div id="mar-catalogue-panel">
+          <div class="field search-box">
+            <label for="mar-search">Search</label>
+            <input id="mar-search" name="search" placeholder="Search verified New Zealand standard specs" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-controls="mar-cat-picks">
+            <div class="cat-picks" id="mar-cat-picks" role="listbox" aria-label="FPX catalogue products" hidden></div>
+          </div>
+          <p class="req-empty" id="mar-catalogue-empty" hidden>No catalogue match for that search.</p>
+          <p class="request-fallback"><button type="button" id="mar-show-spec">Can't find it? Build a spec</button></p>
+        </div>
+        <div id="mar-spec-panel" hidden>
+          <p class="lead">Enter the size, grade, treatment, length and quantity.</p>
+          <div class="field">
+            <label for="mar-profile">Size</label>
+            <input id="mar-profile" name="profile" placeholder="For example 90x45">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-grade">Grade</label>
+              <input id="mar-grade" name="grade" placeholder="For example SG8">
+            </div>
+            <div class="field">
+              <label for="mar-treatment">Treatment</label>
+              <select id="mar-treatment" name="treatment">
+                <option>Not sure yet</option>
+                <option>Untreated</option>
+                <option>H1.2 Boron</option>
+                <option>H3.2 CCA</option>
+                <option>H3.2 MCA</option>
+                <option>H4</option>
+                <option>H5</option>
+                <option>H6</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-lengths">Length</label>
+              <input id="mar-lengths" name="lengths" placeholder="For example 4.8 m">
+            </div>
+            <div class="field">
+              <label for="mar-quantity">Quantity</label>
+              <input id="mar-quantity" name="quantity" placeholder="Packets, m3, or a truck and trailer">
+            </div>
+          </div>
+          <div class="field">
+            <label for="mar-notes-line">Notes</label>
+            <input id="mar-notes-line" name="notesLine" placeholder="Optional notes for this line">
+          </div>
+          <p class="form-error" id="mar-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="button" id="mar-add">+ Add product</button>
+          </div>
+        </div>
+        <p class="req-empty" id="mar-empty">No products on this request list yet.</p>
+        <ul class="req-list" id="mar-list" hidden></ul>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="button" id="mar-next">Continue to delivery</button>
+        </div>
+      </div>
+      <div class="req-step" id="mar-step-delivery" hidden>
+        <h3>Delivery and contact details</h3>
+        <p><b>Supply route</b></p>
+        <div class="supply-route" role="radiogroup" aria-label="Supply route">
+          <label><input type="radio" name="supplyRoute" value="New Zealand delivery" checked> <span><b>New Zealand delivery</b><br><small>Deliver to your site or arrange collection.</small></span></label>
+          <label><input type="radio" name="supplyRoute" value="Export"> <span><b>Export</b><br><small>Container or international shipment.</small></span></label>
+        </div>
+        <div class="nz-fields" id="mar-nz-fields">
+          <div class="field">
+            <label for="mar-location">Delivery location</label>
+            <input id="mar-location" name="location" placeholder="Town, region or delivery address">
+          </div>
+          <p><b>Truck access</b></p>
+          <div class="choice-grid truck-fields" id="mar-truck-fields" role="radiogroup" aria-label="Truck access">
+            <label><input type="radio" name="truckAccess" value="Truck and trailer" checked> <span><b>Truck and trailer</b></span></label>
+            <label><input type="radio" name="truckAccess" value="Standard delivery"> <span><b>Standard delivery</b></span></label>
+          </div>
+        </div>
+        <div class="export-fields" id="mar-export-fields" hidden>
+          <div class="field">
+            <label for="mar-port">Destination port</label>
+            <input id="mar-port" name="portSearch" value="Shanghai, China" autocomplete="off" placeholder="Search a port or country" aria-controls="mar-port-results">
+            <input type="hidden" id="mar-port-value" name="destinationPort" value="Shanghai, China">
+            <ul class="port-results" id="mar-port-results" hidden></ul>
+          </div>
+        </div>
+        <div class="field">
+          <label for="mar-date">Requested delivery date (from)</label>
+          <input id="mar-date" name="requestedDate" type="date">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="mar-name">Your name</label>
+            <input id="mar-name" name="name" autocomplete="name">
+          </div>
+          <div class="field">
+            <label for="mar-business">Business</label>
+            <input id="mar-business" name="business" autocomplete="organization">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="mar-email">Email</label>
+            <input id="mar-email" name="email" type="email" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="mar-phone">Phone (optional)</label>
+            <input id="mar-phone" name="phone" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="mar-notes">Additional notes</label>
+          <textarea id="mar-notes" name="notes" rows="3"></textarea>
+        </div>
+        <p class="form-error" id="mar-delivery-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button class="btn btn-ghost" type="button" id="mar-back">Back to products</button>
+          <button class="btn btn-primary" type="submit">Submit request</button>
+        </div>
+      </div>
+      <div class="req-step" id="mar-step-account" hidden>
+        <h3>Request sent</h3>
+        <p>Your request list has been submitted. You can open a trade account if you want Stock, orders and deliveries in one place.</p>
+        <ul class="req-list" id="mar-summary"></ul>
+        <p class="form-status" id="mar-status" aria-live="polite"></p>
+        <div class="form-actions">
+          <a class="btn btn-primary" id="mar-signup" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+          <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Sign in</a>
+        </div>
+      </div>
+    </form>
+  </div>
 </div>
 <script src="/site.js" defer></script>
 </body>
