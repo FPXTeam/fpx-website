@@ -67,7 +67,7 @@ const pageMeta: Record<MasterPage, PageMeta> = {
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
   "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
-  "how-fpx-works": { title: "How FPX Timber Sourcing Works", description: "Browse current timber listings or send FPX a request without an account. Approved customers can use the FPX portal for quotes and orders." },
+  "how-fpx-works": { title: "How FPX Works", description: "See how FPX takes timber from NZ mill supply through live stock or a request list, portal ordering, mill-to-site delivery, and reorder." },
   "our-customers": { title: "Who Uses FPX | Commercial Timber Buyers", description: "See how FPX helps wood processors plan supply, timber merchants fill gaps and commercial buyers source timber for projects." },
   "saw-point": { title: "Saw Point | New Zealand Timber Updates", description: "Read Saw Point by George Harman for selected timber industry developments and subscribe for updates from FPX." },
   "industry-insights": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange." },
@@ -76,7 +76,7 @@ const pageMeta: Record<MasterPage, PageMeta> = {
   faq: { title: "FPX FAQ | Explore, Access & Account Questions", description: "Get direct answers about exploring FPX without an account, current offers, product requests, full customer access, orders and support.", canonical: "/frequently-asked-questions" },
   "about-us": { title: "About FPX | New Zealand Timber Hub", description: "Meet George Harman and Gabriela Molloy and learn how FPX combines a digital timber hub with Sutcliffe Trading's timber sourcing experience." },
   "contact-us": { title: "Contact FPX | Timber Sourcing Enquiries", description: "Contact FPX about commercial timber requirements, including New Zealand delivery and international shipping enquiries, or ask for support." },
-  "terms-and-conditions": { title: "Terms and Conditions | FPX", description: "Terms and Conditions for Forest Products Exchange Limited and use of the FPX website and platform." },
+  "terms-and-conditions": { title: "Terms and Conditions | FPX", description: "Terms and Conditions for Forest Products Exchange Limited and use of the FPX website." },
   "privacy-policy": { title: "Privacy Policy | FPX", description: "How Forest Products Exchange Limited collects, uses, stores, protects and discloses personal information under New Zealand privacy law." },
   "cookie-policy": { title: "Cookie Policy | FPX", description: "How the FPX website uses cookies, browser storage and optional Google Analytics 4, including necessary, preference and analytics technologies." },
   "cookie-settings": { title: "Cookie Settings", description: "Review and update optional browser storage and analytics preferences for the FPX website." },
@@ -121,10 +121,11 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["Order live stock","Order from live stock and have it delivered direct from the mill to site."],
-  ["Make a request or build a spec","Request custom or out-of-stock timber, receive offers and quotes, and accept one to create an order."],
-  ["Delivery and payment","Direct mill-to-site delivery for Domestic NZ or Export, paid by cash or on approved Sutcliffe Trading credit terms."],
-  ["Documentation, support and repeat ordering","Manage orders, invoices and documentation in one place, and reorder in a few clicks next time."],
+  ["NZ Mill Supply","Direct mill relationships since 1988."],
+  ["Live Stock or Request List","Browse live NZ stock and specials, or submit a spec request."],
+  ["Order in the FPX Portal","Upfront volume pricing, with fast checkout or quote approval."],
+  ["Mill-to-Site Delivery","Coordinated freight direct to yard or site."],
+  ["Fast Reorder","Order history, deliveries, and saved specs in one portal."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {

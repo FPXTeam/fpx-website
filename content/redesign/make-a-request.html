@@ -97,11 +97,11 @@
           <button type="button" role="tab" id="mar-tab-spec" aria-selected="false" aria-controls="mar-spec-panel">Build a spec</button>
         </div>
         <div id="mar-catalogue-panel">
-          <div class="field">
+          <div class="field search-box">
             <label for="mar-search">Search or describe</label>
-            <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated">
+            <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated" autocomplete="off" aria-controls="mar-cat-picks">
+            <div class="cat-picks" id="mar-cat-picks" role="listbox" aria-label="FPX catalogue products" hidden></div>
           </div>
-          <div class="cat-picks" id="mar-cat-picks" aria-label="FPX catalogue products"></div>
           <p class="req-empty" id="mar-catalogue-empty" hidden>No exact catalogue match. Use Build a spec below to add custom dimensions.</p>
         </div>
         <div id="mar-spec-panel" hidden>
@@ -135,13 +135,17 @@
               <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
             </div>
             <div class="field">
-              <label for="mar-quantity">Quantity <span aria-hidden="true">*</span></label>
+              <label for="mar-quantity">Quantity</label>
               <input id="mar-quantity" name="quantity" placeholder="Packets, m3, or a truck and trailer">
             </div>
           </div>
+          <div class="field">
+            <label for="mar-notes-line">Notes</label>
+            <input id="mar-notes-line" name="notesLine" placeholder="Optional notes for this line">
+          </div>
           <p class="form-error" id="mar-error" role="alert" hidden></p>
           <div class="form-actions">
-            <button class="btn btn-dark" type="button" id="mar-add">+ Add product</button>
+            <button class="btn btn-secondary" type="button" id="mar-add">+ Add product</button>
           </div>
         </div>
         <p class="req-empty" id="mar-empty">No products on this request yet.</p>

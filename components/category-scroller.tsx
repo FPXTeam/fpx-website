@@ -1,30 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-
-const categories = [
-  { title: "Manufacturing Grades", href: "/manufacturing", group: "manufacturing", image: "/images/stock-sawn-timber.webp" },
-  { title: "Structural (Stress Graded)", href: "/building-construction", group: "building-construction", image: "/images/category-structural-timber.webp" },
-  { title: "Ceiling Batten", href: "/building-construction", group: "building-construction", image: "/images/product-groups/building-construction/building-battens-stack.png" },
-  { title: "Mouldings", href: "/building-construction", group: "building-construction", image: "/images/Manufacturing2.png" },
-  { title: "Fascia", href: "/building-construction", group: "building-construction", image: "/images/ConstructionUse1.png" },
-  { title: "Weatherboard", href: "/building-construction", group: "building-construction", image: "/images/app-manufacturing1.png" },
-  { title: "Kickboards", href: "/building-construction", group: "building-construction", image: "/images/product-groups/manufacturing/manufacturing-warehouse-bundles.png" },
-  { title: "Retaining", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-steps.png" },
-  { title: "Posts", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-driveway-fence.png" },
-  { title: "Decking", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-boardwalk.png" },
-  { title: "Rails", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-cedar-fence.png" },
-  { title: "Palings", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-townhouse-fence.png" },
-  { title: "Fencing", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-slat-fence.png" },
-  { title: "Pegs", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-pegs-and-stakes.png" },
-  { title: "House Piles", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/building-construction/building-house-piles.png" },
-  { title: "Roundwood", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png" },
-  { title: "Sleepers, Squares and Beams", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/manufacturing/manufacturing-rollers.png" },
-  { title: "Balustrades", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/building-construction/building-deck-construction.png" },
-  { title: "Screening", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/outdoor-landscaping/outdoor-lavender-fence.png" },
-  { title: "Trellis Batten", href: "/outdoor-landscaping", group: "outdoor-landscaping", image: "/images/product-groups/building-construction/building-battens-stack.png" },
-  { title: "Dunnage", href: "/dunnage", group: "dunnage", image: "/images/Dunnage1.png" },
-] as const;
+import { useEffect, useMemo, useState } from "react";
+import { productCategoryImages } from "@/data/product-category-images";
 
 const filters = [
   { id: "all", label: "All categories" },
@@ -35,18 +12,42 @@ const filters = [
 ] as const;
 
 const groups: Record<string, string[]> = {
-  all: categories.map((item) => item.title),
-  "building-construction": categories.filter((item) => item.group === "building-construction").map((item) => item.title),
-  "outdoor-landscaping": categories.filter((item) => item.group === "outdoor-landscaping").map((item) => item.title),
+  all: productCategoryImages.map((item) => item.title),
+  "building-construction": productCategoryImages.filter((item) => item.group === "building-construction").map((item) => item.title),
+  "outdoor-landscaping": productCategoryImages.filter((item) => item.group === "outdoor-landscaping").map((item) => item.title),
 };
+
+function normalise(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
 
 export function CategoryScroller({ group = "all" }: { group?: "all" | "building-construction" | "outdoor-landscaping" }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
+  const [photos, setPhotos] = useState<Record<string, string>>({});
   const shown = useMemo(() => {
-    const base = categories.filter((item) => groups[group].includes(item.title));
+    const base = productCategoryImages.filter((item) => groups[group].includes(item.title));
     if (group !== "all" || filter === "all") return base;
     return base.filter((item) => item.group === filter);
   }, [filter, group]);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/fpx-category-photos")
+      .then((response) => response.json())
+      .then((data: { categories?: { category?: string; photo?: string; photoSource?: string }[] }) => {
+        if (!active || !Array.isArray(data.categories)) return;
+        const next: Record<string, string> = {};
+        for (const item of data.categories) {
+          if (!item.category || !item.photo) continue;
+          next[normalise(item.category)] = item.photo;
+        }
+        setPhotos(next);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <div className="fpx-cat-wrap">
@@ -67,12 +68,20 @@ export function CategoryScroller({ group = "all" }: { group?: "all" | "building-
         </div>
       ) : null}
       <div className="fpx-cat-scroll" tabIndex={0} aria-label="Product categories">
-        {shown.map((item) => (
-          <a className="fpx-cat-card" href={item.href} key={item.title}>
-            <img src={item.image} alt="" width={700} height={450} loading="lazy" decoding="async" />
-            <b>{item.title}</b>
-          </a>
-        ))}
+        {shown.map((item) => {
+          const live = photos[normalise(item.title)];
+          const image = live || item.image;
+          return (
+            <a className="fpx-cat-card" href={item.href} key={item.title}>
+              {image ? (
+                <img src={image} alt={item.alt} width={700} height={450} loading="lazy" decoding="async" />
+              ) : (
+                <span className="fpx-cat-placeholder" role="img" aria-label={item.alt}>{item.title}</span>
+              )}
+              <b>{item.title}</b>
+            </a>
+          );
+        })}
       </div>
     </div>
   );

@@ -284,12 +284,26 @@
         return tokens.every(function (token) { return hay.indexOf(token) !== -1; });
       });
       catPicks.innerHTML = '';
+      catPicks.hidden = !q || matches.length === 0;
       matches.forEach(function (item) {
         var btn = document.createElement('button');
         btn.type = 'button';
-        btn.innerHTML = '<span></span><small></small>';
-        btn.querySelector('span').textContent = item.name;
-        btn.querySelector('small').textContent = [item.profile, item.grade, item.treatment].filter(Boolean).join(' · ');
+        btn.setAttribute('role', 'option');
+        var thumb = document.createElement(item.photo ? 'img' : 'span');
+        thumb.className = 'search-thumb';
+        if (item.photo) {
+          thumb.src = item.photo;
+          thumb.alt = '';
+        }
+        var copy = document.createElement('span');
+        var label = document.createElement('span');
+        label.textContent = item.name;
+        var small = document.createElement('small');
+        small.textContent = [item.profile, item.grade, item.treatment].filter(Boolean).join(' · ');
+        copy.appendChild(label);
+        copy.appendChild(small);
+        btn.appendChild(thumb);
+        btn.appendChild(copy);
         btn.setAttribute('aria-pressed', String(marVal('productType') === item.productType && marVal('profile') === item.profile && marVal('grade') === item.grade && marVal('treatment') === item.treatment));
         btn.addEventListener('click', function () {
           items.push({
@@ -358,7 +372,7 @@
         var copy = document.createElement('div');
         copy.innerHTML = '<b></b><small></small>';
         copy.querySelector('b').textContent = (item.productType || 'Timber') + ' · ' + item.profile + ' · ' + item.quantity;
-        copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths].filter(Boolean).join(' · ') || 'No extra detail';
+        copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths, item.notes].filter(Boolean).join(' · ') || 'No extra detail';
         li.appendChild(copy);
         if (target === marList) {
           var remove = document.createElement('button');
@@ -448,7 +462,8 @@
               profile: item.size || item.title,
               grade: item.grade || '',
               treatment: item.treatment || 'Not sure yet',
-              category: item.title
+              category: item.title,
+              photo: item.photo || ''
             };
           }) : [];
           renderCatalogue(q);
@@ -527,12 +542,9 @@
     syncRoute();
     persist();
     document.getElementById('mar-add').addEventListener('click', function () {
-      var missing = [];
-      if (!marVal('profile')) missing.push('dimensions or profile');
-      if (!marVal('quantity')) missing.push('quantity');
-      if (missing.length) {
+      if (!marVal('profile')) {
         marErr.hidden = false;
-        marErr.textContent = 'Please add ' + missing.join(', ') + '.';
+        marErr.textContent = 'Add a size before adding this spec to the request list.';
         return;
       }
       marErr.hidden = true;
@@ -542,7 +554,8 @@
         grade: marVal('grade'),
         treatment: marVal('treatment'),
         lengths: marVal('lengths'),
-        quantity: marVal('quantity')
+        quantity: marVal('quantity') || 'To confirm',
+        notes: marVal('notesLine')
       });
       if (mar.elements.productType) mar.elements.productType.value = '';
       mar.elements.profile.value = '';
@@ -761,7 +774,7 @@
           var title = document.createElement('b');
           title.textContent = item.productType || item.profile;
           var small = document.createElement('small');
-          small.textContent = [item.profile, item.grade, item.treatment, item.lengths, item.quantity].filter(Boolean).join(' · ');
+          small.textContent = [item.profile, item.grade, item.treatment, item.lengths, item.quantity, item.notes].filter(Boolean).join(' · ');
           copy.appendChild(title);
           copy.appendChild(small);
           var remove = document.createElement('button');
@@ -803,7 +816,10 @@
           var q = homeSearch.value.trim();
           if (homeSearchEmpty) homeSearchEmpty.hidden = true;
           if (q.length < 2) {
-            if (homeResults) homeResults.innerHTML = '';
+            if (homeResults) {
+              homeResults.innerHTML = '';
+              homeResults.hidden = true;
+            }
             return;
           }
           var requestId = ++homeSearchRequest;
@@ -813,15 +829,26 @@
               if (requestId !== homeSearchRequest || !homeResults) return;
               var products = Array.isArray(data.products) ? data.products : [];
               homeResults.innerHTML = '';
+              homeResults.hidden = products.length === 0;
               products.forEach(function (product) {
                 var button = document.createElement('button');
                 button.type = 'button';
+                button.setAttribute('role', 'option');
+                var thumb = document.createElement(product.photo ? 'img' : 'span');
+                thumb.className = 'search-thumb';
+                if (product.photo) {
+                  thumb.src = product.photo;
+                  thumb.alt = '';
+                }
+                var copy = document.createElement('span');
                 var label = document.createElement('span');
                 label.textContent = product.title;
                 var small = document.createElement('small');
                 small.textContent = [product.size, product.grade, product.treatment].filter(Boolean).join(' · ');
-                button.appendChild(label);
-                button.appendChild(small);
+                copy.appendChild(label);
+                copy.appendChild(small);
+                button.appendChild(thumb);
+                button.appendChild(copy);
                 button.addEventListener('click', function () {
                   homeAdd({
                     productType: product.title,
@@ -829,10 +856,11 @@
                     grade: product.grade || '',
                     treatment: product.treatment || '',
                     lengths: '',
-                    quantity: homeField('h-quantity') || 'To confirm'
+                    quantity: 'To confirm'
                   });
                   homeSearch.value = '';
                   homeResults.innerHTML = '';
+                  homeResults.hidden = true;
                 });
                 homeResults.appendChild(button);
               });
@@ -846,12 +874,13 @@
       var homeAddButton = document.getElementById('home-add');
       if (homeAddButton) homeAddButton.addEventListener('click', function () {
         var profile = homeField('h-profile');
-        var quantity = homeField('h-quantity');
-        if (!profile || !quantity) {
+        var homeOk = document.getElementById('home-request-ok');
+        if (!profile) {
           if (homeError) {
             homeError.hidden = false;
-            homeError.textContent = 'Add a size and a quantity, or choose a product from search.';
+            homeError.textContent = 'Add a size, then add the spec to the request list.';
           }
+          if (homeOk) homeOk.hidden = true;
           setHomeTab(true);
           return;
         }
@@ -861,9 +890,14 @@
           grade: homeField('h-grade'),
           treatment: homeField('h-treatment'),
           lengths: homeField('h-lengths'),
-          quantity: quantity
+          quantity: homeField('h-quantity') || 'To confirm',
+          notes: homeField('h-notes')
         });
-        ['h-profile', 'h-grade', 'h-treatment', 'h-lengths', 'h-quantity'].forEach(function (id) { homeSet(id, ''); });
+        ['h-profile', 'h-grade', 'h-treatment', 'h-lengths', 'h-quantity', 'h-notes'].forEach(function (id) { homeSet(id, ''); });
+        if (homeOk) {
+          homeOk.hidden = false;
+          homeOk.textContent = 'Added to the request list.';
+        }
       });
       var homeGo = document.getElementById('home-go');
       if (homeGo) homeGo.addEventListener('click', homePersist);
@@ -875,6 +909,30 @@
         }
       } catch (readErr) { void readErr; }
     }
+
+    fetch('/api/fpx-category-photos')
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        var photos = Array.isArray(data.categories) ? data.categories : [];
+        photos.forEach(function (item) {
+          if (!item || !item.category || !item.photo) return;
+          var key = String(item.category).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          Array.prototype.forEach.call(document.querySelectorAll('[data-category]'), function (node) {
+            var label = String(node.getAttribute('data-category') || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            if (label !== key) return;
+            var img = document.createElement('img');
+            img.className = 'cat-img';
+            img.src = item.photo;
+            img.alt = node.getAttribute('data-category') || '';
+            img.width = 640;
+            img.height = 420;
+            img.loading = 'lazy';
+            img.setAttribute('data-category', node.getAttribute('data-category') || '');
+            node.replaceWith(img);
+          });
+        });
+      })
+      .catch(function () { /* Keep the verified local photo or placeholder. */ });
 
     Array.prototype.forEach.call(document.querySelectorAll('a[href="#request"]'), function (a) {
       a.addEventListener('click', function () {

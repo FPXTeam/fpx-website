@@ -95,7 +95,25 @@ export function SourceTimberPage(){return <>
   </section>
 </>}
 
-export function HowPage(){const steps=[["01","Order live stock","Order from live stock and have it delivered direct from the mill to site."],["02","Make a request or build a spec","Request custom or out-of-stock timber, receive offers and quotes, and accept one to create an order."],["03","Delivery and payment","Direct mill-to-site delivery for Domestic NZ or Export, paid by cash or on approved Sutcliffe Trading credit terms."],["04","Documentation, support and repeat ordering","Manage orders, invoices and documentation in one place, and reorder in a few clicks next time."]];return <>
-<section className="phw-hero phw-hero-no-app"><div><Eyebrow>HOW FPX WORKS</Eyebrow><h1>From live stock<br/><span className="headline-accent">to delivery.</span></h1><p>Order what is available, or request what is not. FPX keeps the quote, the order, the delivery and the paperwork together.</p><div className="phw-route-tags" aria-label="Ways to start with FPX"><span>Live stock</span><span>Make a request</span></div><AppButtons/></div></section>
-<section className="phw-flow"><header><Eyebrow>THE WORKFLOW</Eyebrow><h2>Four steps.</h2><p>Domestic and export follow the same path. Delivery is by truck in New Zealand, or by vessel and container offshore.</p></header><div>{steps.map(([num,title,copy])=><article key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
+export function HowPage(){const steps=[["01","NZ Mill Supply","Direct mill relationships since 1988, with timber supplied through Sutcliffe Trading."],["02","Live Stock or Request List","Browse live NZ stock and Specials, or submit a spec request when the line is not listed."],["03","Order in the FPX Portal","See upfront volume pricing, then check out or approve the quote."],["04","Mill-to-Site Delivery","Coordinated freight direct to your yard or site, in New Zealand or by export."],["05","Fast Reorder","Order history, deliveries, and saved specs stay in one portal."]];return <>
+<section className="phw-hero phw-hero-flow">
+  <div className="phw-hero-copy">
+    <Eyebrow>HOW FPX WORKS</Eyebrow>
+    <h1>From live stock<br/><span className="headline-accent">to delivery.</span></h1>
+    <p>Order what is available, or request what is not. The FPX portal keeps the quote, the order, the delivery and the paperwork together.</p>
+    <div className="phw-route-tags" aria-label="Ways to start with FPX"><span>Live stock</span><span>Make a request</span></div>
+    <AppButtons/>
+  </div>
+  <ol className="phw-hero-flowcard" aria-label="FPX supply chain">
+    {steps.map(([num,title])=><li key={num}><span>{num}</span><b>{title}</b></li>)}
+  </ol>
+</section>
+<section className="phw-flow phw-flow-chain">
+  <header>
+    <Eyebrow>THE SUPPLY CHAIN</Eyebrow>
+    <h2>Five steps, from mill to reorder.</h2>
+    <p>Domestic and export follow the same path. Delivery is by truck in New Zealand, or by vessel and container offshore.</p>
+  </header>
+  <div>{steps.map(([num,title,copy])=><article key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}</div>
+</section>
 </>}

@@ -41,7 +41,7 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("New Zealand timber,") || !home.includes("direct from the mill.")) fail("Homepage headline missing");
+if (!home.includes("New Zealand timber,") || !home.includes("delivered direct from the mill.")) fail("Homepage headline missing");
 if (/sorted in one place/i.test(home)) fail("Homepage still uses sorted in one place");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
 if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
@@ -116,9 +116,10 @@ for (const banned of bannedHome) {
   if (home.toLowerCase().includes(banned.toLowerCase())) fail(`Homepage contains banned copy: ${banned}`);
 }
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
-if (home.includes("Construction3.png") || home.includes("cca-h3-")) fail("Homepage outdoor cards still use mismatched timber photos");
+if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes(">Price<") || !home.includes(">Speed<") || !home.includes(">Ease<") || !home.includes(">Trust<") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes("Upfront volume pricing") || !home.includes("Mill-to-site delivery") || !home.includes("Order or request in minutes") || !home.includes("Backed by Sutcliffe since 1988") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="home-request"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
 if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX works to /fpx-sourcing");
