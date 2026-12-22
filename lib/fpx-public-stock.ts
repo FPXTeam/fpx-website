@@ -179,7 +179,7 @@ export function productPhoto(fields: Record<string, unknown>): Pick<PublicProduc
 }
 
 function normaliseTitle(value: string): string {
-  return stripLength(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  return stripLength(value).toLowerCase().replace(/[^a-z0-9+]+/g, " ").trim();
 }
 
 function stockAvailability(fields: Record<string, unknown>): string {
@@ -437,20 +437,7 @@ function photoForLine(fields: Record<string, unknown>, title: string, index: Pro
   const linked = field(fields, "Lengthless Product", "Lengthless Product ID", "FPX Product", "FPX Product ID", "Product");
   const linkedId = Array.isArray(linked) ? clean(linked[0]) : clean(linked);
   if (linkedId.startsWith("rec") && index.byId.has(linkedId)) return index.byId.get(linkedId) || "";
-  const key = normaliseTitle(title);
-  const exact = index.byTitle.get(key);
-  if (exact) return exact;
-  if (key.length < 12) return "";
-  let best = "";
-  let bestLength = 0;
-  for (const [candidate, photo] of index.byTitle) {
-    if (candidate.length < 12) continue;
-    if ((candidate.includes(key) || key.includes(candidate)) && candidate.length > bestLength) {
-      best = photo;
-      bestLength = candidate.length;
-    }
-  }
-  return best;
+  return index.byTitle.get(normaliseTitle(title)) || "";
 }
 
 function collapseLengths(lines: Candidate[]): Candidate[] {
