@@ -389,11 +389,10 @@ function pickAcrossTabs(lines: Candidate[], usedKeys: Set<string>, usedCategorie
 async function loadProductPhotos(): Promise<ProductPhotoIndex> {
   const records = await airtable(PRODUCT_TABLE, {
     filterByFormula: "NOT({Hide from Marketplace})",
-    maxRecords: "500",
     pageSize: "100",
     returnFieldsByFieldId: "true",
     "fields[]": PRODUCT_FIELDS,
-  }, 5);
+  }, 20);
   const byId = new Map<string, string>();
   const byTitle = new Map<string, string>();
   if (!records) return { byId, byTitle };
@@ -407,6 +406,30 @@ async function loadProductPhotos(): Promise<ProductPhotoIndex> {
     if (title && !byTitle.has(title)) byTitle.set(title, photo);
   }
   return { byId, byTitle };
+}
+
+async function fillMissingPhotos(index: ProductPhotoIndex, lines: Candidate[]): Promise<ProductPhotoIndex> {
+  const missing = [...new Set(lines.map((line) => line.productId).filter((id) => id.startsWith("rec") && !index.byId.has(id)))];
+  if (!missing.length) return index;
+  for (let offset = 0; offset < missing.length; offset += 40) {
+    const slice = missing.slice(offset, offset + 40);
+    const records = await airtable(PRODUCT_TABLE, {
+      filterByFormula: `OR(${slice.map((id) => `RECORD_ID()='${id}'`).join(",")})`,
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": PRODUCT_FIELDS,
+    }, 1);
+    if (!records) continue;
+    for (const record of records) {
+      const fields = record.fields || {};
+      const photo = productPhoto(fields).photo;
+      if (!photo) continue;
+      index.byId.set(record.id, photo);
+      const title = normaliseTitle(clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]));
+      if (title && !index.byTitle.has(title)) index.byTitle.set(title, photo);
+    }
+  }
+  return index;
 }
 
 function photoForLine(fields: Record<string, unknown>, title: string, index: ProductPhotoIndex, productId = ""): string {
@@ -516,14 +539,12 @@ async function incomingLines(): Promise<Candidate[] | null> {
 function withPhotos(lines: Candidate[], index: ProductPhotoIndex): Candidate[] {
   return lines.map((line) => ({
     ...line,
-    photo: photoForLine({}, line.title, index, line.productId) || timberFallback(line.tone),
+    photo: photoForLine({}, line.title, index, line.productId) || timberFallback(),
   }));
 }
 
-function timberFallback(tone: PublicLine["tone"]): string {
-  if (tone === "h12") return "/images/thumb-h12.png";
-  if (tone === "h3") return "/images/thumb-h3.png";
-  return "/images/thumb-untreated.png";
+function timberFallback(): string {
+  return "/images/timber-thumb.svg";
 }
 
 export async function publicWeek() {
@@ -536,13 +557,14 @@ export async function publicWeek() {
   if (stock === null || specials === null || incoming === null) {
     return { configured: false, stock: [] as PublicLine[], specials: [] as PublicLine[], incoming: [] as PublicLine[] };
   }
+  const photoIndex = await fillMissingPhotos(photos, [...stock, ...incoming, ...specials]);
   const usedKeys = new Set<string>();
   const usedCategories = new Set<string>();
   return {
     configured: true,
-    stock: pickAcrossTabs(withPhotos(stock, photos), usedKeys, usedCategories),
-    incoming: pickAcrossTabs(withPhotos(incoming, photos), usedKeys, usedCategories),
-    specials: pickAcrossTabs(withPhotos(specials, photos), usedKeys, usedCategories),
+    stock: pickAcrossTabs(withPhotos(stock, photoIndex), usedKeys, usedCategories),
+    incoming: pickAcrossTabs(withPhotos(incoming, photoIndex), usedKeys, usedCategories),
+    specials: pickAcrossTabs(withPhotos(specials, photoIndex), usedKeys, usedCategories),
   };
 }
 
@@ -654,10 +676,15 @@ export async function publicProducts(query: string): Promise<{ configured: boole
     if (!product) continue;
     const linked = linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
     if (!productMatchesQuery(product, linked, q)) continue;
-    products.push(product);
-    if (products.length >= 24) break;
+    const matchedCategory = linked.find((name) => queryMatchesCategory(q, name));
+    products.push(matchedCategory ? { ...product, category: matchedCategory } : product);
   }
-  return { configured: true, products };
+  products.sort((left, right) => {
+    const leftPrimary = queryMatchesCategory(q, left.category) ? 0 : 1;
+    const rightPrimary = queryMatchesCategory(q, right.category) ? 0 : 1;
+    return leftPrimary - rightPrimary;
+  });
+  return { configured: true, products: products.slice(0, 24) };
 }
 
 const CATEGORY_TITLE_RULES: Record<string, RegExp> = {
@@ -876,10 +903,10 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   if (!assigned.has("Dunnage")) {
     const fallback = (candidates.get("Dunnage") || []).find((item) => {
       const visual = visuals.get(item.photo);
-      if (!visual?.hash || visual.white < 0.35) return false;
+      if (!visual?.hash || visual.white < 0.18) return false;
       if (usedUrls.has(item.photo) || (item.attachmentId && usedAttachmentIds.has(item.attachmentId))) return false;
       return usedHashes.every((hash) => hammingDistance(hash, visual.hash) > 8);
-    });
+    }) || (candidates.get("Dunnage") || []).find((item) => item.photo && !usedUrls.has(item.photo));
     if (fallback) assigned.set("Dunnage", { category: "Dunnage", photo: fallback.photo, photoSource: "pieces" });
   }
   return { configured: true, categories: [...assigned.values()] };

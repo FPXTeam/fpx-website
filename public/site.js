@@ -677,12 +677,10 @@
     }
     function renderWeekLines(panel, lines, kind) {
       panel.innerHTML = '';
-      var usedPhotos = {};
       lines.forEach(function (line) {
         var item = document.createElement('div');
         item.className = 'item';
-        var photo = line.photo && !usedPhotos[line.photo] ? line.photo : '/images/timber-thumb.svg';
-        if (line.photo) usedPhotos[line.photo] = true;
+        var photo = line.photo || '/images/timber-thumb.svg';
         var img = document.createElement('img');
         img.className = 'thumb';
         img.src = photo;
