@@ -101,28 +101,39 @@ function httpsUrl(value: unknown): string {
   return url.startsWith("https://") ? url : "";
 }
 
-function attachmentChoice(value: unknown): { url: string; id: string } {
+function attachmentChoice(value: unknown): { url: string; id: string; width: number; height: number } {
   for (const file of flattenAttachments(value)) {
     if (!file || typeof file !== "object") continue;
     const record = file as {
       id?: unknown;
       url?: unknown;
+      width?: unknown;
+      height?: unknown;
       thumbnails?: {
         full?: { url?: unknown; width?: unknown; height?: unknown };
         large?: { url?: unknown; width?: unknown; height?: unknown };
       };
     };
-    const full = httpsUrl(record.thumbnails?.full?.url);
-    const raw = httpsUrl(record.url);
+    const full = record.thumbnails?.full;
     const large = record.thumbnails?.large;
+    const fullUrl = httpsUrl(full?.url);
+    const raw = httpsUrl(record.url);
     const largeUrl = httpsUrl(large?.url);
     const largeWidth = Number(large?.width || 0);
     const largeHeight = Number(large?.height || 0);
     const largeIsSharp = Boolean(largeUrl) && largeWidth >= 512 && largeHeight >= 500;
-    const url = full || raw || (largeIsSharp ? largeUrl : "");
-    if (url) return { url, id: String(record.id || url) };
+    const url = raw || fullUrl || (largeIsSharp ? largeUrl : "");
+    if (!url) continue;
+    const width = Number(record.width || full?.width || (url === largeUrl ? largeWidth : 0) || 0);
+    const height = Number(record.height || full?.height || (url === largeUrl ? largeHeight : 0) || 0);
+    return { url, id: String(record.id || url), width, height };
   }
-  return { url: "", id: "" };
+  return { url: "", id: "", width: 0, height: 0 };
+}
+
+function sharpEnough(choice: { width: number; height: number }): boolean {
+  if (!choice.width && !choice.height) return true;
+  return Math.max(choice.width, choice.height) >= 500;
 }
 
 function field(fields: Record<string, unknown>, ...names: string[]): unknown {
@@ -132,13 +143,18 @@ function field(fields: Record<string, unknown>, ...names: string[]): unknown {
   return undefined;
 }
 
-function photoChoice(fields: Record<string, unknown>): PhotoChoice {
-  const pieces = attachmentChoice(fields[PIECES_PHOTO]);
-  if (pieces.url) return { photo: pieces.url, photoSource: "pieces", attachmentId: pieces.id };
-  const lengthless = attachmentChoice(fields[LENGTHLESS_PHOTOS]);
-  if (lengthless.url) return { photo: lengthless.url, photoSource: "lengthless", attachmentId: lengthless.id };
-  const packet = attachmentChoice(fields[PACKET_PHOTO]);
-  if (packet.url) return { photo: packet.url, photoSource: "packet", attachmentId: packet.id };
+function photoChoice(fields: Record<string, unknown>, sharpOnly = false): PhotoChoice {
+  const options: [unknown, PublicProduct["photoSource"]][] = [
+    [fields[PIECES_PHOTO], "pieces"],
+    [fields[LENGTHLESS_PHOTOS], "lengthless"],
+    [fields[PACKET_PHOTO], "packet"],
+  ];
+  for (const [value, photoSource] of options) {
+    const choice = attachmentChoice(value);
+    if (!choice.url) continue;
+    if (sharpOnly && !sharpEnough(choice)) continue;
+    return { photo: choice.url, photoSource, attachmentId: choice.id };
+  }
   return { photo: "", photoSource: "", attachmentId: "" };
 }
 
@@ -542,41 +558,6 @@ export async function publicProducts(query: string): Promise<{ configured: boole
   return { configured: true, products };
 }
 
-export async function inspectPhotoAttachments(): Promise<unknown> {
-  const records = await airtable(PRODUCT_TABLE, {
-    filterByFormula: "NOT({Hide from Marketplace})",
-    maxRecords: "40",
-    pageSize: "40",
-    returnFieldsByFieldId: "true",
-    "fields[]": [PIECES_PHOTO, LENGTHLESS_PHOTOS, PACKET_PHOTO],
-  });
-  if (!records) return { configured: false };
-  const samples = [];
-  for (const record of records) {
-    const fields = record.fields || {};
-    for (const [label, value] of [["pieces", fields[PIECES_PHOTO]], ["lengthless", fields[LENGTHLESS_PHOTOS]], ["packet", fields[PACKET_PHOTO]]] as const) {
-      const file = flattenAttachments(value).find((item) => item && typeof item === "object") as {
-        id?: unknown;
-        url?: unknown;
-        width?: unknown;
-        height?: unknown;
-        thumbnails?: Record<string, { url?: unknown; width?: unknown; height?: unknown }>;
-      } | undefined;
-      if (!file) continue;
-      samples.push({
-        label,
-        keys: Object.keys(file),
-        width: file.width ?? null,
-        height: file.height ?? null,
-        hasUrl: Boolean(httpsUrl(file.url)),
-        thumbs: Object.fromEntries(Object.entries(file.thumbnails || {}).map(([name, thumb]) => [name, { width: thumb?.width ?? null, height: thumb?.height ?? null, hasUrl: Boolean(httpsUrl(thumb?.url)) }])),
-      });
-      if (samples.length >= 8) return { configured: true, samples };
-    }
-  }
-  return { configured: true, samples };
-}
-
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
   const [categoryRecords, productRecords] = await Promise.all([
     airtable(CATEGORY_TABLE, {
@@ -607,7 +588,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   for (const record of productRecords) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const photo = photoChoice(fields);
+    const photo = photoChoice(fields, true);
     if (!photo.photo) continue;
     for (const categoryId of linkedIds(fields[PRODUCT_CATEGORIES])) {
       const category = names.get(categoryId);
