@@ -353,6 +353,7 @@ export async function publicProducts(query: string): Promise<{ configured: boole
     "fields[]": ["Product Description", "Nominal Size", "Grade", "Treatment", "Category", "Product Category", PIECES_PHOTO, LENGTHLESS_PHOTOS, PACKET_PHOTO],
   });
   if (records === null) return { configured: false, products: [] };
+  if (records[0]?.fields) console.error("FPX product fields", Object.keys(records[0].fields).join(" | "));
   const products = records
     .map((record) => publicProduct(record))
     .filter((product): product is PublicProduct & { category: string } => Boolean(product))
