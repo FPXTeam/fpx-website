@@ -15,9 +15,13 @@ const PRODUCT_PROFILE = "fldLtYbFXzH0IbhIr";
 const PRODUCT_HIDE = "fldFUcQjcR9hgxLT2";
 const PIECES_PHOTO = "fldKVIXipR2bBJgBv";
 const LENGTHLESS_PHOTOS = "fldnWdUXaA6YwSU1e";
+const LENGTHLESS_LINK = "fldeviysKgAnKqWRF";
 const PACKET_PHOTO = "fldbQShFn939HdUr6";
 const CATEGORY_NAME = "fldpu6yOQ4X3f7mmd";
 const CATEGORY_HIDE = "fldnjgsO1UqkmmWZI";
+const LENGTHLESS_TABLE = "tblZXa1daGeeZeDkp";
+const LENGTHLESS_POST_EDIT = "flds60Q1m704okhVy";
+const LENGTHLESS_PHOTOS_FIELD = "fldNmSsakbCnXDN2m";
 
 const PRODUCT_FIELDS = [
   PRODUCT_DESCRIPTION,
@@ -29,6 +33,7 @@ const PRODUCT_FIELDS = [
   PRODUCT_HIDE,
   PIECES_PHOTO,
   LENGTHLESS_PHOTOS,
+  LENGTHLESS_LINK,
   PACKET_PHOTO,
 ];
 
@@ -157,10 +162,11 @@ function field(fields: Record<string, unknown>, ...names: string[]): unknown {
   return undefined;
 }
 
-function photoChoice(fields: Record<string, unknown>, sharpOnly = false): PhotoChoice {
+function photoChoice(fields: Record<string, unknown>, sharpOnly = false, postEdit?: unknown): PhotoChoice {
   const options: [unknown, PublicProduct["photoSource"]][] = [
     [fields[PIECES_PHOTO], "pieces"],
     [fields[LENGTHLESS_PHOTOS], "lengthless"],
+    [postEdit, "lengthless"],
     [fields[PACKET_PHOTO], "packet"],
   ];
   for (const [value, photoSource] of options) {
@@ -171,6 +177,16 @@ function photoChoice(fields: Record<string, unknown>, sharpOnly = false): PhotoC
     }
   }
   return { photo: "", photoSource: "", attachmentId: "" };
+}
+
+function customerFacing(value: string): string {
+  const text = value.trim();
+  if (!text || /^not sur/i.test(text)) return "";
+  return text;
+}
+
+function timberFallback(): string {
+  return "/images/timber-thumb.svg";
 }
 
 export function productPhoto(fields: Record<string, unknown>): Pick<PublicProduct, "photo" | "photoSource"> {
@@ -530,10 +546,6 @@ function withPhotos(lines: Candidate[], index: ProductPhotoIndex): Candidate[] {
   }));
 }
 
-function timberFallback(): string {
-  return "/images/timber-thumb.svg";
-}
-
 export async function publicWeek() {
   const [stock, specials, incoming, photos] = await Promise.all([
     liveLines("AND({Status}='Live',{Packets Available to Add}>0,{Specials Filter Flag}=0)", "Packets Available to Add", "desc"),
@@ -595,7 +607,26 @@ function categoryAliases(name: string): string[] {
 function queryMatchesCategory(query: string, category: string): boolean {
   const q = normaliseSearch(query);
   const qStem = stemToken(q);
-  return categoryAliases(category).some((alias) => alias === q || stemToken(alias) === qStem || alias.includes(q) || q.includes(alias));
+  return categoryAliases(category).some((alias) => alias === q || stemToken(alias) === qStem);
+}
+
+function matchedWebsiteCategory(query: string): string {
+  const q = normaliseSearch(query);
+  if (!q) return "";
+  for (const name of Object.keys(CATEGORY_SEARCH_ALIASES)) {
+    if (queryMatchesCategory(query, name)) return name;
+  }
+  return "";
+}
+
+function titleNamesCategory(title: string, category: string): boolean {
+  const hay = normaliseSearch(title);
+  const name = normaliseSearch(category);
+  if (!hay || !name) return false;
+  if (hay.includes(name)) return true;
+  const parts = name.split(" ").filter((part) => part.length > 2);
+  if (parts.length > 1) return parts.every((part) => hay.includes(part) || hay.includes(stemToken(part)));
+  return hay.split(" ").some((token) => token === name || stemToken(token) === stemToken(name));
 }
 
 async function loadCategoryNames(): Promise<Map<string, string>> {
@@ -624,24 +655,60 @@ function publicProduct(record: AirtableRecord, categoryNames = new Map<string, s
   if (!title) return null;
   const photo = productPhoto(fields);
   const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
+  const websiteCategory = linked.find((name) => CATEGORY_SEARCH_ALIASES[name]) || linked[0] || "";
   return {
     title,
-    size: clean(fields[PRODUCT_PROFILE]),
-    grade: clean(fields[PRODUCT_GRADE]),
-    treatment: clean(fields[PRODUCT_TREATMENT]),
-    category: linked[0] || categoryOf(fields, title, clean(fields[PRODUCT_GRADE])),
-    photo: photo.photo,
+    size: customerFacing(clean(fields[PRODUCT_PROFILE])),
+    grade: customerFacing(clean(fields[PRODUCT_GRADE])),
+    treatment: customerFacing(clean(fields[PRODUCT_TREATMENT])),
+    category: websiteCategory || title,
+    photo: photo.photo || timberFallback(),
     photoSource: photo.photoSource,
   };
 }
 
 function productMatchesQuery(product: PublicProduct, linked: string[], query: string): boolean {
-  const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, product.category, ...linked, ...linked.flatMap(categoryAliases)].join(" "));
   const tokens = normaliseSearch(query).split(/\s+/).filter(Boolean);
   if (!tokens.length) return false;
-  if (linked.some((category) => queryMatchesCategory(query, category))) return true;
-  if (queryMatchesCategory(query, product.category)) return true;
+  const category = matchedWebsiteCategory(query);
+  if (category) {
+    if (linked.some((name) => normaliseSearch(name) === normaliseSearch(category))) return true;
+    const linkedWebsite = linked.some((name) => Boolean(CATEGORY_SEARCH_ALIASES[name]));
+    return !linkedWebsite && titleNamesCategory(product.title, category);
+  }
+  const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, ...linked].join(" "));
   return tokens.every((token) => hay.includes(token) || hay.includes(stemToken(token)));
+}
+
+async function postEditPhotos(records: AirtableRecord[]): Promise<Map<string, unknown>> {
+  const photos = new Map<string, unknown>();
+  const missing = records.filter((record) => {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[PRODUCT_HIDE])) return false;
+    return !productPhoto(fields).photo && linkedIds(fields[LENGTHLESS_LINK]).length > 0;
+  });
+  const linkIds = [...new Set(missing.flatMap((record) => linkedIds(record.fields?.[LENGTHLESS_LINK])))];
+  if (!linkIds.length) return photos;
+  const byLink = new Map<string, unknown>();
+  for (let offset = 0; offset < linkIds.length; offset += 40) {
+    const slice = linkIds.slice(offset, offset + 40);
+    const rows = await airtable(LENGTHLESS_TABLE, {
+      filterByFormula: `OR(${slice.map((id) => `RECORD_ID()='${id}'`).join(",")})`,
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [LENGTHLESS_POST_EDIT, LENGTHLESS_PHOTOS_FIELD],
+    }, 1);
+    if (!rows) continue;
+    for (const row of rows) {
+      const fields = row.fields || {};
+      byLink.set(row.id, fields[LENGTHLESS_POST_EDIT] || fields[LENGTHLESS_PHOTOS_FIELD]);
+    }
+  }
+  for (const record of missing) {
+    const postEdit = linkedIds(record.fields?.[LENGTHLESS_LINK]).map((id) => byLink.get(id)).find(Boolean);
+    if (postEdit) photos.set(record.id, postEdit);
+  }
+  return photos;
 }
 
 export async function publicProducts(query: string): Promise<{ configured: boolean; products: PublicProduct[] }> {
@@ -657,13 +724,16 @@ export async function publicProducts(query: string): Promise<{ configured: boole
     loadCategoryNames(),
   ]);
   if (records === null) return { configured: false, products: [] };
+  const postEdit = await postEditPhotos(records);
   const products: PublicProduct[] = [];
   for (const record of records) {
-    const product = publicProduct(record, categoryNames);
+    const fields = { ...(record.fields || {}) };
+    if (!productPhoto(fields).photo && postEdit.has(record.id)) fields[LENGTHLESS_PHOTOS] = postEdit.get(record.id);
+    const product = publicProduct({ ...record, fields }, categoryNames);
     if (!product) continue;
-    const linked = linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
+    const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
     if (!productMatchesQuery(product, linked, q)) continue;
-    const matchedCategory = linked.find((name) => queryMatchesCategory(q, name));
+    const matchedCategory = matchedWebsiteCategory(q) || linked.find((name) => queryMatchesCategory(q, name));
     products.push(matchedCategory ? { ...product, category: matchedCategory } : product);
   }
   products.sort((left, right) => {
@@ -886,15 +956,6 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
     if (visual?.hash) usedHashes.push(visual.hash);
     assigned.set(category, { category, photo: choice.photo, photoSource: "pieces" });
-  }
-  if (!assigned.has("Dunnage")) {
-    const fallback = (candidates.get("Dunnage") || []).find((item) => {
-      const visual = visuals.get(item.photo);
-      if (!visual?.hash || visual.white < 0.18) return false;
-      if (usedUrls.has(item.photo) || (item.attachmentId && usedAttachmentIds.has(item.attachmentId))) return false;
-      return usedHashes.every((hash) => hammingDistance(hash, visual.hash) > 8);
-    }) || (candidates.get("Dunnage") || []).find((item) => item.photo && !usedUrls.has(item.photo));
-    if (fallback) assigned.set("Dunnage", { category: "Dunnage", photo: fallback.photo, photoSource: "pieces" });
   }
   return { configured: true, categories: [...assigned.values()] };
 }

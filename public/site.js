@@ -304,6 +304,21 @@
       renderList(marList);
       persist();
     });
+    var customerDetail = function (value) {
+      var text = String(value || '').trim();
+      if (!text || /^not sur/i.test(text)) return '';
+      return text;
+    };
+    var searchThumb = function (photo) {
+      var thumb = document.createElement('img');
+      thumb.className = 'search-thumb';
+      thumb.src = photo || '/images/timber-thumb.svg';
+      thumb.alt = '';
+      thumb.addEventListener('error', function () {
+        thumb.src = '/images/timber-thumb.svg';
+      });
+      return thumb;
+    };
     var renderCatalogue = function (query) {
       if (!catPicks) return;
       var q = String(query || '').trim().toLowerCase();
@@ -314,17 +329,12 @@
         var btn = document.createElement('button');
         btn.type = 'button';
         btn.setAttribute('role', 'option');
-        var thumb = document.createElement(item.photo ? 'img' : 'span');
-        thumb.className = 'search-thumb';
-        if (item.photo) {
-          thumb.src = item.photo;
-          thumb.alt = '';
-        }
+        var thumb = searchThumb(item.photo);
         var copy = document.createElement('span');
         var label = document.createElement('span');
         label.textContent = item.name;
         var small = document.createElement('small');
-        small.textContent = [item.profile, item.grade, item.treatment].filter(Boolean).join(' · ');
+        small.textContent = [customerDetail(item.profile), customerDetail(item.grade), customerDetail(item.treatment)].filter(Boolean).join(' · ');
         copy.appendChild(label);
         copy.appendChild(small);
         btn.appendChild(thumb);
@@ -491,9 +501,9 @@
               productType: item.title,
               profile: item.size || item.title,
               grade: item.grade || '',
-              treatment: item.treatment || 'Not sure yet',
+              treatment: customerDetail(item.treatment),
               category: item.category || item.title,
-              photo: item.photo || ''
+              photo: item.photo || '/images/timber-thumb.svg'
             };
           }) : [];
           renderCatalogue(q);
@@ -867,17 +877,22 @@
                 var button = document.createElement('button');
                 button.type = 'button';
                 button.setAttribute('role', 'option');
-                var thumb = document.createElement(product.photo ? 'img' : 'span');
+                var thumb = document.createElement('img');
                 thumb.className = 'search-thumb';
-                if (product.photo) {
-                  thumb.src = product.photo;
-                  thumb.alt = '';
-                }
+                thumb.src = product.photo || '/images/timber-thumb.svg';
+                thumb.alt = '';
+                thumb.addEventListener('error', function () {
+                  thumb.src = '/images/timber-thumb.svg';
+                });
                 var copy = document.createElement('span');
                 var label = document.createElement('span');
                 label.textContent = product.title;
                 var small = document.createElement('small');
-                small.textContent = [product.size, product.grade, product.treatment].filter(Boolean).join(' · ');
+                var detail = [product.size, product.grade, product.treatment].filter(function (value) {
+                  var text = String(value || '').trim();
+                  return text && !/^not sur/i.test(text);
+                });
+                small.textContent = detail.join(' · ');
                 copy.appendChild(label);
                 copy.appendChild(small);
                 button.appendChild(thumb);
