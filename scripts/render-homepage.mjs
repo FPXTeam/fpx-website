@@ -129,7 +129,9 @@ if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !
 if (home.includes("On FPX this week") || home.includes('id="week-status"')) fail("Homepage still shows the On FPX this week card");
 if (!home.includes("All product groups") || !home.includes("Manufacturing Grades") || home.includes("H1.2 Boron, pink")) fail("Homepage product groups or treatment legend is out of date");
 if (!home.includes("See how FPX works") || home.includes("account-benefits")) fail("Homepage still repeats the How FPX works list");
-if (!home.includes("Built for trade buyers in New Zealand and offshore.")) fail("Homepage audience heading missing");
+if (!home.includes("Built for timber businesses in New Zealand and offshore.")) fail("Homepage audience heading missing");
+if (/trade buyers/i.test(home)) fail("Homepage still refers to trade buyers");
+if (/track every delivery|follow deliveries|Order and track in FPX/i.test(home)) fail("Homepage still claims delivery tracking");
 if (home.includes("Public lines from live stock. Trade pricing stays on your account.")) fail("Homepage still shows the removed week-card line");
 if (home.includes("cat-placeholder") || home.includes("outdoor-pegs-and-stakes.png")) fail("Homepage still uses a placeholder tile or an application photo");
 if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX works to /fpx-sourcing");
@@ -143,6 +145,8 @@ if (/two ways to start/i.test(sourcingPage)) fail("FPX sourcing still uses Two w
 if (/trade and export/i.test(sourcingPage) || /ongoing and export supply/i.test(sourcingPage)) fail("FPX sourcing still splits trade and export");
 if (!sourcingPage.includes("Domestic and export")) fail("FPX sourcing domestic and export heading missing");
 if (!sourcingPage.includes("Open a trade account for your business.")) fail("FPX sourcing trade account heading missing");
+if (/follow orders|Follow the order/i.test(sourcingPage)) fail("FPX sourcing still uses follow-orders tracking copy");
+if (/trade buyers/i.test(sourcingPage)) fail("FPX sourcing still refers to trade buyers");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!home.includes("Search NZ standard specs") || !home.includes("Can't find it? Build a spec") || !home.includes("Truck and trailer")) fail("Request modal search or delivery fields missing");

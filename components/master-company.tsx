@@ -293,7 +293,7 @@ export function ContactPage(){
     <div className="pct2-start-copy">
       <Eyebrow>START WITH FPX</Eyebrow>
       <h2>Ready to buy timber?</h2>
-      <p>Sign up for a trade account to see Stock, send requests, and follow orders. You can also build a request list on this website first.</p>
+      <p>Sign up for a trade account to see Stock, send requests, and check order status and documents. You can also build a request list on this website first.</p>
       <div className="pct2-team-note">
         <span><MapPin/>NEW ZEALAND AND EXPORT</span>
         <p>Domestic loads go by truck. Export loads go by container, depending on the product and requirement.</p>
