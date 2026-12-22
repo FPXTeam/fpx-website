@@ -647,6 +647,7 @@ async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
       let border = 0;
       let borderLight = 0;
       let red = 0;
+      let white = 0;
       const mask = new Uint8Array(width * height);
       for (let y = 0; y < height; y += 1) {
         for (let x = 0; x < width; x += 1) {
@@ -657,6 +658,7 @@ async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
             if (light(index)) borderLight += 1;
           }
           if (pixels[index] > 140 && pixels[index] > pixels[index + 1] + 40 && pixels[index] > pixels[index + 2] + 40) red += 1;
+          if (pixels[index] > 245 && pixels[index + 1] > 245 && pixels[index + 2] > 245) white += 1;
           if (!light(index)) mask[y * width + x] = 1;
         }
       }
@@ -690,7 +692,7 @@ async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
       for (let y = 0; y < 8; y += 1) {
         for (let x = 0; x < 8; x += 1) hash += grey[y * 9 + x] < grey[y * 9 + x + 1] ? "1" : "0";
       }
-      const ok = border > 0 && borderLight / border >= 0.82 && components > 0 && components <= 2 && red / (width * height) < 0.08;
+      const ok = border > 0 && borderLight / border >= 0.82 && white / (width * height) >= 0.5 && components > 0 && components <= 2 && red / (width * height) < 0.08;
       return { ok, hash };
     } catch {
       return { ok: false, hash: "" };
