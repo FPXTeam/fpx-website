@@ -248,6 +248,7 @@ body.page-v3 .range-foot p i{width:10px;height:10px;border-radius:50%;display:bl
 body.page-v3 .segs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 body.page-v3 .seg{background:#fff;border-radius:14px;border:1px solid var(--v3-line);display:flex;flex-direction:column;overflow:hidden}
 body.page-v3 .seg img{aspect-ratio:16/10;width:100%;height:auto;object-fit:cover}
+body.page-v3 .seg img.seg-merchants-photo{object-position:center 46%}
 body.page-v3 .seg-body{padding:20px;display:flex;flex-direction:column;flex:1}
 body.page-v3 .seg-tag{display:inline-block;font-family:Montserrat,Arial,sans-serif;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--v3-brand);margin-bottom:6px}
 body.page-v3 .seg-tag.off{color:#2E6A82}

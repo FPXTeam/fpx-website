@@ -90,6 +90,7 @@ body:has(.m-inner-site) footer{background:#040e0e}
 .ap-audience:nth-child(even) .ap-audience-image{order:2}
 .ap-audience-image{position:relative;min-height:340px}
 .ap-audience-image img{object-fit:cover}
+.ap-audience-image img.ap-merchants-photo{object-position:center 46%}
 .ap-audience-copy{padding:50px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .ap-audience-copy h2{font-size:clamp(32px,3vw,44px);line-height:1.08;margin:0 0 12px}
 .ap-audience-copy>p:not(.ap-eyebrow){color:#586b61;line-height:1.65;margin:0 0 23px}
