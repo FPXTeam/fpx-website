@@ -542,6 +542,41 @@ export async function publicProducts(query: string): Promise<{ configured: boole
   return { configured: true, products };
 }
 
+export async function inspectPhotoAttachments(): Promise<unknown> {
+  const records = await airtable(PRODUCT_TABLE, {
+    filterByFormula: "NOT({Hide from Marketplace})",
+    maxRecords: "40",
+    pageSize: "40",
+    returnFieldsByFieldId: "true",
+    "fields[]": [PIECES_PHOTO, LENGTHLESS_PHOTOS, PACKET_PHOTO],
+  });
+  if (!records) return { configured: false };
+  const samples = [];
+  for (const record of records) {
+    const fields = record.fields || {};
+    for (const [label, value] of [["pieces", fields[PIECES_PHOTO]], ["lengthless", fields[LENGTHLESS_PHOTOS]], ["packet", fields[PACKET_PHOTO]]] as const) {
+      const file = flattenAttachments(value).find((item) => item && typeof item === "object") as {
+        id?: unknown;
+        url?: unknown;
+        width?: unknown;
+        height?: unknown;
+        thumbnails?: Record<string, { url?: unknown; width?: unknown; height?: unknown }>;
+      } | undefined;
+      if (!file) continue;
+      samples.push({
+        label,
+        keys: Object.keys(file),
+        width: file.width ?? null,
+        height: file.height ?? null,
+        hasUrl: Boolean(httpsUrl(file.url)),
+        thumbs: Object.fromEntries(Object.entries(file.thumbnails || {}).map(([name, thumb]) => [name, { width: thumb?.width ?? null, height: thumb?.height ?? null, hasUrl: Boolean(httpsUrl(thumb?.url)) }])),
+      });
+      if (samples.length >= 8) return { configured: true, samples };
+    }
+  }
+  return { configured: true, samples };
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
   const [categoryRecords, productRecords] = await Promise.all([
     airtable(CATEGORY_TABLE, {
