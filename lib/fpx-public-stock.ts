@@ -739,9 +739,9 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     if (!piece.url || !sharpEnough(piece)) continue;
     const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
     const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => names.get(id)).filter((name): name is string => Boolean(name));
-    const targets = linked.length ? linked : [...names.values()];
-    for (const category of targets) {
-      if (!titleFitsCategory(category, title, linked.includes(category))) continue;
+    for (const category of CATEGORY_SPECIFICITY) {
+      const linkedHere = linked.some((name) => name.toLowerCase() === category.toLowerCase());
+      if (!titleFitsCategory(category, title, linkedHere)) continue;
       addCandidate(category, { photo: piece.url, photoSource: "pieces", attachmentId: piece.id });
     }
   }
@@ -754,7 +754,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   const usedAttachmentIds = new Set<string>();
   const usedHashes: string[] = [];
   const assigned = new Map<string, CategoryPhoto>();
-  const categories = [...names.values()].filter((category) => candidates.has(category));
+  const categories = CATEGORY_SPECIFICITY.filter((category) => candidates.has(category));
   categories.sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
   for (const category of categories) {
     const choice = (candidates.get(category) || []).find((item) => {
