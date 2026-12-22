@@ -916,9 +916,9 @@
         var photos = Array.isArray(data.categories) ? data.categories : [];
         photos.forEach(function (item) {
           if (!item || !item.category || !item.photo) return;
-          var key = String(item.category).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          var key = String(item.category).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s$/, '');
           Array.prototype.forEach.call(document.querySelectorAll('[data-category]'), function (node) {
-            var label = String(node.getAttribute('data-category') || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+            var label = String(node.getAttribute('data-category') || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().replace(/s$/, '');
             if (label !== key) return;
             var img = document.createElement('img');
             img.className = 'cat-img';

@@ -2,10 +2,33 @@ const BASE = "app5jIfgoCFGgXZHO";
 const STOCK_TABLE = "tblx0DNLwNQ2ZEUCe";
 const INCOMING_TABLE = "tblGTNf37j2MNa3rT";
 const PRODUCT_TABLE = "tblVbaNsGgL8b5sNg";
+const CATEGORY_TABLE = "tblcrc2yYJLfBic7v";
 
+const PRODUCT_DESCRIPTION = "flddPrPPlBgChjmMq";
+const PRODUCT_SHORT_DESCRIPTION = "fldusymfifMfXo0kG";
+const PRODUCT_CATEGORIES = "fld2vdKKOm5MFGVMN";
+const PRODUCT_GRADE = "fldpOoymRZhDGfnxi";
+const PRODUCT_TREATMENT = "fldiNXNi5JN988Ovs";
+const PRODUCT_PROFILE = "fldLtYbFXzH0IbhIr";
+const PRODUCT_HIDE = "fldFUcQjcR9hgxLT2";
 const PIECES_PHOTO = "fldKVIXipR2bBJgBv";
 const LENGTHLESS_PHOTOS = "fldnWdUXaA6YwSU1e";
 const PACKET_PHOTO = "fldbQShFn939HdUr6";
+const CATEGORY_NAME = "fldpu6yOQ4X3f7mmd";
+const CATEGORY_HIDE = "fldnjgsO1UqkmmWZI";
+
+const PRODUCT_FIELDS = [
+  PRODUCT_DESCRIPTION,
+  PRODUCT_SHORT_DESCRIPTION,
+  PRODUCT_CATEGORIES,
+  PRODUCT_GRADE,
+  PRODUCT_TREATMENT,
+  PRODUCT_PROFILE,
+  PRODUCT_HIDE,
+  PIECES_PHOTO,
+  LENGTHLESS_PHOTOS,
+  PACKET_PHOTO,
+];
 
 const BLOCKED = /supplier|vendor|mill|margin|markup|buy price|cost price|sell price|\$\s?\d/i;
 
@@ -24,7 +47,7 @@ export type PublicProduct = {
   grade: string;
   treatment: string;
   photo: string;
-  photoSource: "Pieces Photo" | "Lengthless Product Photos" | "Packet Photo" | "";
+  photoSource: "pieces" | "lengthless" | "packet" | "";
 };
 
 export type CategoryPhoto = {
@@ -55,13 +78,19 @@ function tone(treatment: string): PublicLine["tone"] {
   return "untreated";
 }
 
+function flattenAttachments(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return value == null ? [] : [value];
+  return value.flatMap((item) => flattenAttachments(item));
+}
+
 function attachmentUrl(value: unknown): string {
-  if (!Array.isArray(value) || !value.length) return "";
-  const file = value[0];
-  if (!file || typeof file !== "object") return "";
-  const record = file as { url?: unknown; thumbnails?: { large?: { url?: unknown }; full?: { url?: unknown } } };
-  const url = String(record.thumbnails?.large?.url || record.thumbnails?.full?.url || record.url || "");
-  return url.startsWith("https://") ? url : "";
+  for (const file of flattenAttachments(value)) {
+    if (!file || typeof file !== "object") continue;
+    const record = file as { url?: unknown; thumbnails?: { large?: { url?: unknown } } };
+    const url = String(record.thumbnails?.large?.url || record.url || "");
+    if (url.startsWith("https://")) return url;
+  }
+  return "";
 }
 
 function field(fields: Record<string, unknown>, ...names: string[]): unknown {
@@ -72,13 +101,22 @@ function field(fields: Record<string, unknown>, ...names: string[]): unknown {
 }
 
 export function productPhoto(fields: Record<string, unknown>): Pick<PublicProduct, "photo" | "photoSource"> {
-  const pieces = attachmentUrl(field(fields, PIECES_PHOTO, "Pieces Photo"));
-  if (pieces) return { photo: pieces, photoSource: "Pieces Photo" };
-  const lengthless = attachmentUrl(field(fields, LENGTHLESS_PHOTOS, "Lengthless Product Photos"));
-  if (lengthless) return { photo: lengthless, photoSource: "Lengthless Product Photos" };
-  const packet = attachmentUrl(field(fields, PACKET_PHOTO, "Packet Photo"));
-  if (packet) return { photo: packet, photoSource: "Packet Photo" };
+  const pieces = attachmentUrl(fields[PIECES_PHOTO]);
+  if (pieces) return { photo: pieces, photoSource: "pieces" };
+  const lengthless = attachmentUrl(fields[LENGTHLESS_PHOTOS]);
+  if (lengthless) return { photo: lengthless, photoSource: "lengthless" };
+  const packet = attachmentUrl(fields[PACKET_PHOTO]);
+  if (packet) return { photo: packet, photoSource: "packet" };
   return { photo: "", photoSource: "" };
+}
+
+function hiddenFlag(value: unknown): boolean {
+  return value === true || value === 1 || value === "1";
+}
+
+function linkedIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((item) => String(item || "")).filter((item) => item.startsWith("rec"));
 }
 
 function stripLength(title: string): string {
@@ -327,56 +365,78 @@ export async function publicWeek() {
   return { configured: true, stock, specials, incoming };
 }
 
-function publicProduct(record: AirtableRecord): (PublicProduct & { category: string }) | null {
+function publicProduct(record: AirtableRecord): PublicProduct | null {
   const fields = record.fields || {};
-  const title = clean(fields["Product Description"]);
+  if (hiddenFlag(fields[PRODUCT_HIDE])) return null;
+  const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
   if (!title) return null;
   const photo = productPhoto(fields);
   return {
     title,
-    size: clean(fields["Nominal Size"]),
-    grade: clean(fields["Grade"]),
-    treatment: clean(fields["Treatment"]),
+    size: clean(fields[PRODUCT_PROFILE]),
+    grade: clean(fields[PRODUCT_GRADE]),
+    treatment: clean(fields[PRODUCT_TREATMENT]),
     photo: photo.photo,
     photoSource: photo.photoSource,
-    category: categoryOf(fields, title, clean(fields["Grade"])),
   };
 }
 
 export async function publicProducts(query: string): Promise<{ configured: boolean; products: PublicProduct[] }> {
   const q = query.replace(/["\\]/g, "").trim().toLowerCase().slice(0, 80);
   if (q.length < 2) return { configured: Boolean(process.env.AIRTABLE_TOKEN), products: [] };
-  const formula = `AND({Approved}=1,OR({Hide from Marketplace}=0,{Hide from Marketplace}=BLANK()),FIND("${q}",LOWER({Product Description}&" "&{Nominal Size}&" "&{Grade}&" "&{Treatment})))`;
-  const records = await airtableFields(PRODUCT_TABLE, {
+  const formula = `AND(NOT({Hide from Marketplace}),FIND("${q}",LOWER({Description}&" "&{Short Description}&" "&{Profile}&" "&{Grade}&" "&{Treatment})))`;
+  const records = await airtable(PRODUCT_TABLE, {
     filterByFormula: formula,
     maxRecords: "8",
-    "fields[]": ["Product Description", "Nominal Size", "Grade", "Treatment", "Category", "Product Category", PIECES_PHOTO, LENGTHLESS_PHOTOS, PACKET_PHOTO],
+    returnFieldsByFieldId: "true",
+    "fields[]": PRODUCT_FIELDS,
   });
   if (records === null) return { configured: false, products: [] };
-  if (records[0]?.fields) console.error("FPX product fields", Object.keys(records[0].fields).join(" | "));
   const products = records
     .map((record) => publicProduct(record))
-    .filter((product): product is PublicProduct & { category: string } => Boolean(product))
-    .map(({ category: _category, ...product }) => product);
+    .filter((product): product is PublicProduct => Boolean(product));
   return { configured: true, products };
 }
 
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
-  const records = await airtableFields(PRODUCT_TABLE, {
-    filterByFormula: "AND({Approved}=1,OR({Hide from Marketplace}=0,{Hide from Marketplace}=BLANK()))",
-    maxRecords: "100",
-    pageSize: "100",
-    "fields[]": ["Product Description", "Grade", "Category", "Product Category", PIECES_PHOTO, LENGTHLESS_PHOTOS, PACKET_PHOTO],
-  }, 5);
-  if (records === null) return { configured: false, categories: [] };
+  const [categoryRecords, productRecords] = await Promise.all([
+    airtable(CATEGORY_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      maxRecords: "100",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE],
+    }, 2),
+    airtable(PRODUCT_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      maxRecords: "100",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": PRODUCT_FIELDS,
+    }, 4),
+  ]);
+  if (categoryRecords === null || productRecords === null) return { configured: false, categories: [] };
+  const names = new Map<string, string>();
+  for (const record of categoryRecords) {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[CATEGORY_HIDE])) continue;
+    const name = clean(fields[CATEGORY_NAME]);
+    if (name) names.set(record.id, name);
+  }
   const best = new Map<string, CategoryPhoto>();
-  const rank = (source: PublicProduct["photoSource"]) => source === "Pieces Photo" ? 3 : source === "Lengthless Product Photos" ? 2 : source === "Packet Photo" ? 1 : 0;
-  for (const record of records) {
-    const product = publicProduct(record);
-    if (!product?.photo || !product.category) continue;
-    const current = best.get(product.category);
-    if (!current || rank(product.photoSource) > rank(current.photoSource)) {
-      best.set(product.category, { category: product.category, photo: product.photo, photoSource: product.photoSource });
+  const rank = (source: PublicProduct["photoSource"]) => source === "pieces" ? 3 : source === "lengthless" ? 2 : source === "packet" ? 1 : 0;
+  for (const record of productRecords) {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
+    const photo = productPhoto(fields);
+    if (!photo.photo) continue;
+    for (const categoryId of linkedIds(fields[PRODUCT_CATEGORIES])) {
+      const category = names.get(categoryId);
+      if (!category) continue;
+      const current = best.get(category);
+      if (!current || rank(photo.photoSource) > rank(current.photoSource)) {
+        best.set(category, { category, photo: photo.photo, photoSource: photo.photoSource });
+      }
     }
   }
   return { configured: true, categories: [...best.values()] };
