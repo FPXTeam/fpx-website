@@ -44,7 +44,7 @@ function Chart({ series }: { series: Series }) {
       {change == null ? <small>First published point in this series.</small> : <small>{change > 0 ? "Up" : change < 0 ? "Down" : "Unchanged"} {formatValue(Math.abs(change))}{series.unit ? ` ${series.unit}` : ""} since {formatDate(series.latest.previousDate)}.</small>}
     </header>
     <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`${series.key} from ${formatDate(series.points[0].date)} to ${formatDate(series.latest.date)}`}>
-      <path d={path} fill="none" stroke="#1F6B3A" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
+      <path d={path} fill="none" stroke="#40973C" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round"/>
     </svg>
     <footer>
       {series.sourceUrl ? <a href={series.sourceUrl} target="_blank" rel="noopener noreferrer">{series.source || "Source"}</a> : series.source ? <span>{series.source}</span> : null}

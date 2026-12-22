@@ -2,10 +2,10 @@
 .fpi-library{width:min(1320px,calc(100% - 96px));margin:0 auto;padding:54px 0 104px;color:#152a22}
 .fpi-section{margin-bottom:86px}
 .fpi-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin:0 0 30px}
-.fpi-eyebrow,.spn-heading-top,.spn-aside-label,.spn-connect-kicker,.spn-related-heading>span{font-size:11px!important;font-weight:800;letter-spacing:.17em;color:#37893f}
+.fpi-eyebrow,.spn-heading-top,.spn-aside-label,.spn-connect-kicker,.spn-related-heading>span{font-size:11px!important;font-weight:800;letter-spacing:.17em;color:#40973C}
 .fpi-heading h2{font-size:clamp(36px,4vw,55px);line-height:1.08;letter-spacing:-.05em;margin:9px 0}
 .fpi-heading p{color:#596a62;max-width:660px;font-size:16px;line-height:1.55;margin:0}
-.fpi-text-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#255e32;white-space:nowrap;text-decoration:none;padding:12px 0}
+.fpi-text-link{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#040E0E;white-space:nowrap;text-decoration:none;padding:12px 0}
 .fpi-carousel-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:-4px 0 18px}
 .fpi-carousel-toolbar>span{font:700 12px/1.3 Lato,Arial,sans-serif;color:#617666;letter-spacing:.02em}
 .fpi-carousel-buttons{display:flex;align-items:center;gap:8px}
@@ -173,5 +173,5 @@
 .fpi-market-card small{display:block;margin-bottom:8px}
 .fpi-market-card svg{width:100%;height:auto;display:block}
 .fpi-market-card footer{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
-.fpi-market-card footer a{color:#1F6B3A;font-weight:700}
+.fpi-market-card footer a{color:#40973C;font-weight:700}
 @media(max-width:800px){.fpi-market-grid{grid-template-columns:1fr}}

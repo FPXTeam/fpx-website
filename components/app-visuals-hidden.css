@@ -124,7 +124,7 @@ img[src*="fpx-app-"],
   display:block!important;
   width:min(920px,100%);
   min-height:620px;
-  background:#0E2A1B!important;
+  background:#040E0E!important;
   color:#fff;
   border-radius:18px;
   padding:28px 24px!important;
@@ -144,7 +144,7 @@ img[src*="fpx-app-"],
   z-index:1;
   pointer-events:none;
 }
-.phw-diagram-lines line{stroke:#CDE9A0;stroke-width:0.55}
+.phw-diagram-lines line{stroke:#53C396;stroke-width:0.55}
 .phw-diagram-lines-mobile{display:none}
 .phw-diagram-core{
   position:absolute;
@@ -154,13 +154,13 @@ img[src*="fpx-app-"],
   height:108px;
   margin:-54px 0 0 -54px;
   border-radius:50%;
-  background:#143A26;
-  border:3px solid #CDE9A0;
+  background:#040E0E;
+  border:3px solid #53C396;
   display:grid;
   place-items:center;
   z-index:4;
 }
-.phw-diagram-core span{font:800 28px Montserrat,Arial,sans-serif;color:#CDE9A0}
+.phw-diagram-core span{font:800 28px Montserrat,Arial,sans-serif;color:#53C396}
 .phw-diagram ol{list-style:none;margin:0;padding:0;position:relative;min-height:564px}
 .phw-node{
   position:absolute;
@@ -175,15 +175,15 @@ img[src*="fpx-app-"],
   z-index:2;
 }
 .phw-node b,.phw-node small{
-  background:#0E2A1B;
+  background:#040E0E;
   padding:0 4px;
 }
 .phw-node-icon{
   width:42px;
   height:42px;
   border-radius:50%;
-  background:#CDE9A0;
-  color:#0E2A1B;
+  background:#53C396;
+  color:#040E0E;
   display:grid;
   place-items:center;
   position:relative;
@@ -202,7 +202,7 @@ img[src*="fpx-app-"],
 .phw-flow-chain>div{display:grid;gap:0}
 .phw-paths{display:grid;gap:14px}
 .phw-paths article{padding:22px;border:1px solid #DDE4DE;border-radius:16px;background:#fff}
-.phw-paths span{font:800 12px Montserrat,Arial,sans-serif;color:#1F6B3A}
+.phw-paths span{font:800 12px Montserrat,Arial,sans-serif;color:#40973C}
 .phw-paths h3{margin:8px 0;font:800 22px Montserrat,Arial,sans-serif}
 .phw-paths p{margin:0;color:#4d5d55;line-height:1.55}
 .phw-route-tags{
@@ -267,7 +267,7 @@ img[src*="fpx-app-"],
   .phw-diagram-core span{font-size:22px}
   .phw-diagram-lines-desktop,
   .phw-diagram-lines-mobile{display:none}
-  .phw-node{width:42%;padding:6px 4px 8px;background:#0E2A1B}
+  .phw-node{width:42%;padding:6px 4px 8px;background:#040E0E}
   .phw-node b{font-size:12px}
   .phw-node small{font-size:11px}
   .phw-node-1{left:2%;top:8px}
@@ -284,7 +284,7 @@ img[src*="fpx-app-"],
     bottom:120px;
     width:2px;
     margin-left:-1px;
-    background:#CDE9A0;
+    background:#53C396;
     z-index:1;
   }
   .phw-node:after{
@@ -292,7 +292,7 @@ img[src*="fpx-app-"],
     position:absolute;
     top:26px;
     height:2px;
-    background:#CDE9A0;
+    background:#53C396;
     z-index:3;
   }
   .phw-node-1:after,.phw-node-3:after,.phw-node-5:after{left:50%;width:calc(50% + 18px)}

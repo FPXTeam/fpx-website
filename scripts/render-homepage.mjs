@@ -138,8 +138,14 @@ if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX wo
 if (!home.includes('href="/how-fpx-works"')) fail("Homepage How FPX works link missing");
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
 if (!home.includes("The FPX portal at fpx.nz")) fail("Homepage FPX portal copy missing");
+if (!home.includes("Approved by our NZ team.")) fail("Homepage trade account approval copy missing");
+if (/within one business day|one business day/i.test(home)) fail("Homepage still states an approval timeframe");
+if (!home.includes("merchants-two-trucks-treated-yard.webp")) fail("Homepage Merchants photo missing");
 const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");
 if (!homeCss.includes("body.page-v3 .footer-col{display:flex;flex-direction:column")) fail("Homepage footer columns must stack links");
+if (!homeCss.includes("#040E0E") || !homeCss.includes("#53C396") || !homeCss.includes("#F7F4EA")) fail("Homepage CSS is missing the 2026 brand palette");
+if (/#0E2A1B|#143A26|#1F6B3A|#CDE9A0|#F5F4EC|#0A2115|#16241B/i.test(homeCss)) fail("Homepage CSS still uses off-brand colours");
+if (!homeCss.includes('trust-card[aria-pressed="true"]{background:#040E0E')) fail("Homepage value cards must turn Deep Forest when selected");
 const sourcingPage = await readFile(resolve(root, "content/redesign/fpx-sourcing.html"), "utf8");
 if (/two ways to start/i.test(sourcingPage)) fail("FPX sourcing still uses Two ways to start");
 if (/trade and export/i.test(sourcingPage) || /ongoing and export supply/i.test(sourcingPage)) fail("FPX sourcing still splits trade and export");

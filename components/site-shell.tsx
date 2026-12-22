@@ -16,7 +16,7 @@ export function Header(){
       {/* Full HTML documents sit outside the Next layout, so these stay anchors. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="george-brand" href="/" aria-label="FPX home">
-        <Image src="/images/fpx-logo-horizontal-original.png" alt="FPX" width={160} height={72} sizes="(max-width: 600px) 96px, 109px"/>
+        <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="120px"/>
       </a>
       <nav className="george-links" aria-label="Primary navigation">
         <Link href="/how-fpx-works">How FPX works</Link>
@@ -66,7 +66,7 @@ export function Footer(){
     <div className="george-wrap">
       <div className="george-footer-grid">
         <div className="george-footer-brand">
-          <Image src="/images/fpx-logo-horizontal-original.png" alt="FPX" width={160} height={72} sizes="140px"/>
+          <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="140px"/>
           <p>FPX is how you buy and manage New Zealand timber.</p>
           <p>Supplying New Zealand timber since 1988.</p>
         </div>
