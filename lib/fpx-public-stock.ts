@@ -736,7 +736,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
     const piece = attachmentChoice(fields[PIECES_PHOTO]);
-    if (!piece.url || !sharpEnough(piece)) continue;
+    if (!piece.url) continue;
     const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
     const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => names.get(id)).filter((name): name is string => Boolean(name));
     for (const category of CATEGORY_SPECIFICITY) {
