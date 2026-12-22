@@ -41,7 +41,7 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("New Zealand timber,") || !home.includes("direct to trade.")) fail("Homepage headline missing");
+if (!home.includes("New Zealand timber,") || !home.includes("direct from the mill.")) fail("Homepage headline missing");
 if (/sorted in one place/i.test(home)) fail("Homepage still uses sorted in one place");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
 if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
@@ -82,7 +82,7 @@ if (home.includes("Appearance Grades")) fail("Homepage still shows hidden Appear
 if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");
 if (home.includes("a request from this website")) fail("Homepage still uses request-from-this-website copy");
 const desktopNav = home.match(/<nav class="links"[\s\S]*?<\/nav>/)?.[0] || "";
-if (!desktopNav.includes("Timber range") || !desktopNav.includes("Who we supply") || !desktopNav.includes("How FPX works")) fail("Homepage V3 navigation missing");
+if (!desktopNav.includes("Products") || !desktopNav.includes("Who we supply") || !desktopNav.includes("How FPX works")) fail("Homepage V3 navigation missing");
 if (!home.includes("since 1988")) fail("Homepage is missing the remaining since 1988 mention");
 if (!home.includes("Sutcliffe Trading")) fail("Homepage is missing Sutcliffe Trading");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
@@ -98,7 +98,7 @@ const bannedHome = [
   "Trade Login",
   "Apply for Trade Access",
   "Ask FPX",
-  "Direct from the mill",
+  "direct to trade",
   "Working Stock",
   "WorkingStock",
   "Free Interstore",
@@ -118,7 +118,8 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png") || home.includes("cca-h3-")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes("Packets to full loads") || !home.includes("NZ-based trade support") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes(">Price<") || !home.includes(">Speed<") || !home.includes(">Ease<") || !home.includes(">Trust<") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="home-request"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
 if (!home.includes("The FPX portal at fpx.nz")) fail("Homepage FPX portal copy missing");

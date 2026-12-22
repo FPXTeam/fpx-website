@@ -16,3 +16,8 @@
     min-height:min(560px,calc(100svh - 58px))!important;
   }
 }
+.m-inner-site .phw-hero.phw-hero-no-app,
+.m-inner-site .phw-hero.phw-hero-no-app>div:first-child{
+  height:auto!important;
+  min-height:0!important;
+}

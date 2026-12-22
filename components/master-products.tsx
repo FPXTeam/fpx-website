@@ -160,7 +160,7 @@ export function ProductsPage(){
       <div className="ppr-hero-copy">
         <Eyebrow>OUR TIMBER RANGE</Eyebrow>
         <h1>Timber for the work<br/><span className="headline-accent">New Zealand does.</span></h1>
-        <p>Explore the main FPX timber range by application, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
+        <p>Explore FPX products, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
       </div>
     </section>
 

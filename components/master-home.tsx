@@ -72,7 +72,7 @@ function PlatformStory(){
         <b>Open in FPX</b>
       </a>)}
     </div>
-    <p className="fpx-operator-note">FPX Sourcing is operated commercially by Sutcliffe Trading, bringing established timber trading experience behind the digital FPX customer experience.</p>
+    <p className="fpx-operator-note">Sutcliffe Trading sells the timber supplied through FPX, bringing established timber trading experience to the customer experience.</p>
   </section>;
 }
 

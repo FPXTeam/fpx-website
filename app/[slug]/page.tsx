@@ -61,7 +61,7 @@ const articleCitations:Record<string,string[]> = {
 
 const pageMeta: Record<MasterPage, PageMeta> = {
   timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
-  products: { title: "Timber Range for New Zealand Commercial Buyers", description: "Explore FPX timber range for manufacturing, building and construction, outdoor and landscaping, and dunnage applications across New Zealand.", canonical: "/timber" },
+  products: { title: "Products for New Zealand Trade Buyers", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
@@ -121,17 +121,17 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["Browse or submit","Browse available Stock or submit a specific timber requirement without creating an account."],
-  ["Share the detail","Add the specification, quantity and delivery information that matters to the requirement."],
-  ["Review the quotation","Review the product, pricing and relevant supply information provided."],
-  ["Manage the order","Confirmed customers can continue through their FPX account for order information and account tools."],
+  ["Order live stock","Order from live stock and have it delivered direct from the mill to site."],
+  ["Make a request or build a spec","Request custom or out-of-stock timber, receive offers and quotes, and accept one to create an order."],
+  ["Delivery and payment","Direct mill-to-site delivery for Domestic NZ or Export, paid by cash or on approved Sutcliffe Trading credit terms."],
+  ["Documentation, support and repeat ordering","Manage orders, invoices and documentation in one place, and reorder in a few clicks next time."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {
   const data = pageMeta[slug as MasterPage];
   const path = data.canonical ?? `/${slug}`;
   const parent = ["manufacturing","building-construction","outdoor-landscaping","dunnage"].includes(slug)
-    ? [{ name: "Timber Range", item: `${siteUrl}/timber` }]
+    ? [{ name: "Products", item: `${siteUrl}/products` }]
     : ["timber-growth-rings","the-science-of-kiln-drying"].includes(slug)
       ? [{ name: "FPX Insights", item: `${siteUrl}/industry-insights` }]
       : [];
@@ -261,13 +261,13 @@ function pageSchema(slug: string) {
 
 const legacyRedirects: Record<string,string> = {
   "source-timber": "/fpx-sourcing",
-  "products": "/timber",
+  "timber": "/products",
   "industry-resources": "/industry-insights",
   "faq": "/frequently-asked-questions",
 };
 
 const contentSlug: Record<string,string> = {
-  "timber": "products",
+  "products": "products",
   "industry-insights": "industry-resources",
 };
 

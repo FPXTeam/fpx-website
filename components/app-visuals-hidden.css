@@ -105,14 +105,14 @@ img[src*="fpx-app-"],
 
 /* How FPX Works: text-led hero until refreshed application imagery is ready. */
 .phw-hero-no-app{
-  min-height:70vh!important;
+  min-height:0!important;
   display:block!important;
   background:linear-gradient(135deg,#fff 0%,#F7F4EA 100%)!important;
 }
 .phw-hero-no-app>div:first-child{
-  min-height:70vh;
+  min-height:0!important;
   max-width:1180px;
-  padding:120px 7vw 105px!important;
+  padding:72px 7vw 56px!important;
 }
 .phw-route-tags{
   display:flex;
@@ -169,7 +169,7 @@ img[src*="fpx-app-"],
   .pst-routes-no-app .pst-route,
   .pst-routes-no-app .pst-route.is-reverse{padding-top:82px!important;padding-bottom:82px!important;gap:28px!important}
   .pst-routes-no-app .pst-route-cta{width:100%!important;justify-self:stretch!important}
-  .phw-hero-no-app>div:first-child{min-height:72svh;padding:100px 24px 70px!important}
+  .phw-hero-no-app>div:first-child{min-height:0!important;padding:56px 24px 40px!important}
   .phw-route-tags{gap:8px;margin-top:28px}
   .phw-route-tags span{font-size:10px;padding:0 13px}
   .pab3-platform-visual,

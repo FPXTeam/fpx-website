@@ -68,7 +68,7 @@ export function GeorgeHome(){
               <a className="gh-btn gh-btn-light" href={browseUrl}>Get FPX Access</a>
               <a className="gh-btn gh-btn-outline" href={requestUrl}>Submit a Timber Request</a>
             </div>
-            <p className="gh-trust">FPX Sourcing is operated commercially by <strong>Sutcliffe Trading</strong>, a New Zealand timber trading business established in 1988.</p>
+            <p className="gh-trust">Timber supplied through FPX is sold by <strong>Sutcliffe Trading</strong>, a New Zealand timber trading business established in 1988.</p>
           </div>
           <div className="gh-device" aria-hidden="true">
             <img
@@ -173,7 +173,7 @@ export function GeorgeHome(){
             alt="Sutcliffe Trading"
           />
         </div>
-        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX SOURCING</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing portal. FPX Sourcing is operated commercially by Sutcliffe Trading, which sources, sells and invoices timber supplied through FPX.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
+        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing portal. Sutcliffe Trading sources, sells and invoices the timber supplied through FPX.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
       </section>
 
       <section className="gh-final">

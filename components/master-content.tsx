@@ -80,8 +80,8 @@ export function ResourcesPage(){
 
 
 const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[]>={
-  "What is FPX Sourcing?":[
-    {label:"FPX Sourcing",href:"/fpx-sourcing"},
+  "What is FPX?":[
+    {label:"How FPX works",href:"/fpx-sourcing"},
     {label:"How FPX works",href:"/how-fpx-works"}
   ],
   "Do I need an FPX account to explore timber?":[
@@ -98,14 +98,14 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Make a Request",href:"/make-a-request"}
   ],
   "What information should I include in a timber request?":[
-    {label:"Explore the timber range",href:"/timber"},
+    {label:"Explore products",href:"/products"},
     {label:"Make a Request",href:"/make-a-request"}
   ],
   "Where can I find specials and volume pricing?":[
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
-    {label:"FPX Sourcing",href:"/fpx-sourcing"},
+    {label:"How FPX works",href:"/fpx-sourcing"},
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What does Sign up for a trade account do?":[

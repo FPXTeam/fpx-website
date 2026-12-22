@@ -10,9 +10,9 @@ export function GeorgeTimberPage(){
     <section className="ap-hero">
       <Image src="/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png" alt="" fill sizes="100vw" priority className="ap-hero-image"/>
       <div className="ap-container ap-hero-content">
-        <p className="ap-eyebrow">TIMBER RANGE</p>
-        <h1>New Zealand timber for the job at hand.</h1>
-        <p className="ap-hero-lead">Explore some of the categories that can be found on FPX, or send your requirements and we will source the timber.</p>
+        <p className="ap-eyebrow">PRODUCTS</p>
+        <h1>New Zealand radiata pine.</h1>
+        <p className="ap-hero-lead">Explore the categories on FPX, or send your requirements and we will source the timber.</p>
         <div className="ap-actions">
           <a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a>
           <a className="ap-button ap-button-outline" href={request}>Make a Request</a>
@@ -23,9 +23,9 @@ export function GeorgeTimberPage(){
     <section className="gtr-section">
       <div className="ap-container">
         <div className="gtr-head">
-          <p className="ap-eyebrow">TIMBER RANGE</p>
-          <h2>Timber range</h2>
-          <p>Browse the visible FPX categories by product group, or send your specs through.</p>
+          <p className="ap-eyebrow">PRODUCTS</p>
+          <h2>Products</h2>
+          <p>Browse the FPX categories, or send your specs through.</p>
         </div>
         <CategoryScroller />
       </div>
@@ -35,7 +35,7 @@ export function GeorgeTimberPage(){
       <div className="ap-container ap-request-panel">
         <p className="ap-eyebrow">NEED A SPECIFIC LINE</p>
         <h2>Send your requirements. We will source it.</h2>
-        <p>Tell us what you need, even if grade or treatment is still open. Send your specs through and our NZ team will come back to you.</p>
+        <p>Send your specs through and our NZ team will come back to you.</p>
         <a className="ap-button ap-button-green" href={request}>Make a Request</a>
       </div>
     </section>

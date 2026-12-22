@@ -11,7 +11,7 @@ export const productGroups = [
 ];
 
 export const pageData: Record<string,{eyebrow:string;title:string;intro:string}> = {
-  "products": {eyebrow:"OUR TIMBER RANGE",title:"Timber for the work New Zealand does.",intro:"Explore FPX timber range by application, then check current Stock and Offers or create a Request when the exact product, specification or quantity is not listed."},
+  "products": {eyebrow:"PRODUCTS",title:"Timber for the work New Zealand does.",intro:"Explore FPX products, then check current Stock and Offers or create a Request when the exact product, specification or quantity is not listed."},
   "manufacturing": {eyebrow:"PRODUCT GROUP",title:"Manufacturing",intro:"Timber feedstock for New Zealand wood processors and timber manufacturers to remanufacture into finished products."},
   "building-construction": {eyebrow:"PRODUCT GROUP",title:"Building & Construction",intro:"Structural, building, finishing and specialist construction timber for commercial projects across New Zealand."},
   "outdoor-landscaping": {eyebrow:"PRODUCT GROUP",title:"Outdoor & Landscaping",intro:"Treated and purpose-made timber for fencing, retaining, landscaping and outdoor construction across New Zealand."},

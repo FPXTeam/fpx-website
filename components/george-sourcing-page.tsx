@@ -6,7 +6,7 @@ export function GeorgeSourcingPage(){
   return <>
     <section className="ap-hero gsp-hero">
       <img src="/images/fpx-hero-timber-yard.webp" alt="" className="ap-hero-image" width="1774" height="887"/>
-      <div className="ap-container ap-hero-content"><p className="ap-eyebrow">FPX SOURCING</p><h1>Two ways to source timber.</h1><p className="ap-hero-lead">Browse current listings and product details in one place. For a particular grade, size or volume, send your requirement through FPX and our team will work to source suitable timber.</p><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div><p className="ap-trust">FPX Sourcing by Sutcliffe Trading. Supplying New Zealand timber since 1988.</p></div>
+      <div className="ap-container ap-hero-content"><p className="ap-eyebrow">FPX</p><h1>Two ways to source timber.</h1><p className="ap-hero-lead">Browse current listings and product details in one place. For a particular grade, size or volume, send your requirement through FPX and our team will work to source suitable timber.</p><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div><p className="ap-trust">Supplied by Sutcliffe Trading. Supplying New Zealand timber since 1988.</p></div>
     </section>
 
     <section className="ap-section ap-warm"><div className="ap-container">
