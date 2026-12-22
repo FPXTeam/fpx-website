@@ -384,17 +384,24 @@ function publicProduct(record: AirtableRecord): PublicProduct | null {
 export async function publicProducts(query: string): Promise<{ configured: boolean; products: PublicProduct[] }> {
   const q = query.replace(/["\\]/g, "").trim().toLowerCase().slice(0, 80);
   if (q.length < 2) return { configured: Boolean(process.env.AIRTABLE_TOKEN), products: [] };
-  const formula = `AND(NOT({Hide from Marketplace}),FIND("${q}",LOWER({Description}&" "&{Short Description}&" "&{Profile}&" "&{Grade}&" "&{Treatment})))`;
   const records = await airtable(PRODUCT_TABLE, {
-    filterByFormula: formula,
-    maxRecords: "8",
+    filterByFormula: "NOT({Hide from Marketplace})",
+    maxRecords: "100",
+    pageSize: "100",
     returnFieldsByFieldId: "true",
     "fields[]": PRODUCT_FIELDS,
-  });
+  }, 4);
   if (records === null) return { configured: false, products: [] };
   const products = records
-    .map((record) => publicProduct(record))
-    .filter((product): product is PublicProduct => Boolean(product));
+    .map((record) => {
+      const product = publicProduct(record);
+      if (!product) return null;
+      const fields = record.fields || {};
+      const haystack = [product.title, clean(fields[PRODUCT_SHORT_DESCRIPTION]), product.size, product.grade, product.treatment].join(" ").toLowerCase();
+      return haystack.includes(q) ? product : null;
+    })
+    .filter((product): product is PublicProduct => Boolean(product))
+    .slice(0, 8);
   return { configured: true, products };
 }
 
