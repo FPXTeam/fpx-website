@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { productCategoryImages } from "@/data/product-category-images";
 
@@ -25,33 +24,26 @@ function normalise(value: string) {
 export function CategoryScroller({ group = "all" }: { group?: "all" | "building-construction" | "outdoor-landscaping" }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
   const [photos, setPhotos] = useState<Record<string, string>>({});
-  const [photosReady, setPhotosReady] = useState(false);
   const shown = useMemo(() => {
     const base = productCategoryImages.filter((item) => groups[group].includes(item.title));
-    const visible = group !== "all" || filter === "all" ? base : base.filter((item) => item.group === filter);
-    return visible.filter((item) => item.title !== "Dunnage" || Boolean(photos[normalise(item.title)]));
-  }, [filter, group, photos]);
-  const dunnageChip = (group === "all" && (filter === "all" || filter === "dunnage") && photosReady && !photos.dunnage);
+    if (group !== "all" || filter === "all") return base;
+    return base.filter((item) => item.group === filter);
+  }, [filter, group]);
 
   useEffect(() => {
     let active = true;
     fetch("/api/fpx-category-photos")
       .then((response) => response.json())
       .then((data: { categories?: { category?: string; photo?: string; photoSource?: string }[] }) => {
-        if (!active) return;
+        if (!active || !Array.isArray(data.categories)) return;
         const next: Record<string, string> = {};
-        if (Array.isArray(data.categories)) {
-          for (const item of data.categories) {
-            if (!item.category || !item.photo) continue;
-            next[normalise(item.category)] = item.photo;
-          }
+        for (const item of data.categories) {
+          if (!item.category || !item.photo || item.category === "Dunnage") continue;
+          next[normalise(item.category)] = item.photo;
         }
         setPhotos(next);
-        setPhotosReady(true);
       })
-      .catch(() => {
-        if (active) setPhotosReady(true);
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
     };
@@ -77,7 +69,7 @@ export function CategoryScroller({ group = "all" }: { group?: "all" | "building-
       ) : null}
       <div className="fpx-cat-scroll" tabIndex={0} aria-label="Product categories">
         {shown.map((item) => {
-          const live = photos[normalise(item.title)];
+          const live = item.title === "Dunnage" ? "" : photos[normalise(item.title)];
           const image = live || item.image;
           return (
             <a className="fpx-cat-card" href={item.href} key={item.title}>
@@ -87,12 +79,6 @@ export function CategoryScroller({ group = "all" }: { group?: "all" | "building-
           );
         })}
       </div>
-      {dunnageChip ? (
-        <p className="fpx-cat-request">
-          Also available to request{" "}
-          <Link className="fpx-cat-filter" href="/make-a-request">Dunnage</Link>
-        </p>
-      ) : null}
     </div>
   );
 }

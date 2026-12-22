@@ -967,6 +967,18 @@
       });
       requestCats.hidden = visible === 0;
     };
+    var showDunnageCard = function () {
+      var card = document.querySelector('.cat[data-category="Dunnage"]');
+      if (!card) return;
+      var img = card.querySelector('.cat-img');
+      if (img) {
+        img.src = '/images/product-groups/dunnage/dunnage-stamped-stack.png';
+        img.alt = 'Stack of stamped dunnage';
+      }
+      card.hidden = false;
+      var chip = requestCats && requestCats.querySelector('[data-request-category="Dunnage"]');
+      if (chip) chip.hidden = true;
+    };
     fetch('/api/fpx-category-photos')
       .then(function (response) { return response.json(); })
       .then(function (data) {
@@ -974,6 +986,7 @@
         var used = {};
         photos.forEach(function (item) {
           if (!item || !item.category || !item.photo || used[item.photo]) return;
+          if (item.category === 'Dunnage') return;
           var card = document.querySelector('.cat[data-category="' + String(item.category).replace(/"/g, '') + '"]');
           if (!card) return;
           var img = card.querySelector('.cat-img');
@@ -985,10 +998,12 @@
           var chip = requestCats && requestCats.querySelector('[data-request-category="' + String(item.category).replace(/"/g, '') + '"]');
           if (chip) chip.hidden = true;
         });
+        showDunnageCard();
         syncRequestCats();
         if (typeof applyRangeFilter === 'function') applyRangeFilter((document.querySelector('[data-range-filter][aria-selected="true"]') || { getAttribute: function () { return 'all'; } }).getAttribute('data-range-filter') || 'all');
       })
       .catch(function () {
+        showDunnageCard();
         syncRequestCats();
         if (typeof applyRangeFilter === 'function') applyRangeFilter('all');
       });
