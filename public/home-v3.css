@@ -354,8 +354,11 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .sticky-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(12,42,29,.97);transform:translateY(110%);visibility:hidden}
   body.page-v3 .sticky-cta.show{transform:none;visibility:visible}
   body.page-v3 .sticky-cta .btn{flex:1;padding:12px 8px;font-size:13.5px;white-space:normal}
-  body.page-v3{padding-bottom:calc(168px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(168px + env(safe-area-inset-bottom))}
-  body.page-v3 .site-footer{padding-bottom:28px}
+  body.page-v3{padding-bottom:calc(196px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.page-v3 .sec,body.page-v3 .account-panel,body.page-v3 .actions,body.page-v3 .account-how{scroll-margin-bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.page-v3 #accounts{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+  body.page-v3 .account-panel{margin-bottom:24px}
+  body.page-v3 .site-footer{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
   body.page-v3 .range-cta{margin-bottom:36px;scroll-margin-bottom:calc(180px + env(safe-area-inset-bottom))}
   body.page-v3 #products{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
   body.page-v3 .range-foot{padding-bottom:24px}

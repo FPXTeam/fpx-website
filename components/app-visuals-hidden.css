@@ -274,8 +274,8 @@ img[src*="fpx-app-"],
   .phw-node-2{right:2%;top:8px}
   .phw-node-3{left:2%;top:248px;width:42%}
   .phw-node-4{right:2%;top:248px;width:42%}
-  .phw-node-5{left:2%;bottom:8px}
-  .phw-node-6{right:2%;bottom:8px}
+  .phw-node-5{left:2%;bottom:28px}
+  .phw-node-6{right:2%;bottom:28px}
   .phw-diagram:before{
     content:"";
     position:absolute;
