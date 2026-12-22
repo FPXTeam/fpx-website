@@ -95,7 +95,7 @@ export function SourceTimberPage(){return <>
   </section>
 </>}
 
-export function HowPage(){const steps=[["01","Verified New Zealand Supply","Timber is checked against the specification before it is offered, for domestic and export buyers."],["02","Live Stock or Request List","Order priced timber from live stock, or send a request when the line is not listed."],["03","Order in the FPX Portal","See volume pricing, then check out or approve the quote."],["04","Delivery to yard or site","Freight is coordinated to your yard or site, in New Zealand or by export."],["05","Fast Reorder","Order history, deliveries, and saved specs stay in one place."],["06","Trade Support","The NZ team stays with the order after it is placed, through delivery and any follow-up."]];return <>
+export function HowPage(){const steps=[["01","Verified New Zealand Supply","Timber is checked against the specification before it is offered, for domestic and export buyers."],["02","Live Stock or Request List","Order priced timber from live stock, or send a request when the line is not listed."],["03","Order in FPX","See volume pricing, then check out or approve the quote."],["04","Delivery to yard or site","Freight is coordinated to your yard or site, in New Zealand or by export."],["05","Fast Reorder","Order history, deliveries, and saved specs stay in one place."],["06","Trade Support","The NZ team stays with the order after it is placed, through delivery and any follow-up."]];return <>
 <section className="phw-hero phw-hero-flow">
   <div className="phw-hero-copy">
     <Eyebrow>HOW FPX WORKS</Eyebrow>

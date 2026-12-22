@@ -118,7 +118,11 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes(">Price<") || !home.includes(">Ease<") || !home.includes(">Speed<") || !home.includes(">Trust<") || !home.includes("Backed by Sutcliffe since 1988") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes("Volume pricing and Specials") || !home.includes("Order what you need, we handle the rest") || !home.includes("Live stock or a quick quote") || !home.includes("Backed by Sutcliffe Trading since 1988") || !home.includes("Domestic truck delivery and export containers are arranged for you.") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (home.includes(">Price<") || home.includes(">Ease<") || home.includes(">Speed<") || home.includes(">Trust<")) fail("Homepage still uses the old value strip headings");
+if (!home.includes("deliveries across New Zealand and offshore")) fail("Homepage hero subheading missing domestic and export delivery");
+if (home.includes("Send a request list.") || home.includes("mill-to-site deliveries")) fail("Homepage still shows the removed request banner or mill-to-site copy");
+if (!home.includes("Also available to request") || home.includes("stock-sawn-timber.webp") || home.includes("cca-h3-stack.png")) fail("Homepage products grid still uses local fallback photos or is missing the request chips");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");

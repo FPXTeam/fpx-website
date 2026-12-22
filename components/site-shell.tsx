@@ -72,7 +72,7 @@ export function Footer(){
         </div>
         <div className="george-footer-col"><h2>FPX</h2><Link href="/how-fpx-works">How FPX works</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/products">Products</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>
-        <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a href="https://app.fpx.nz/sign-in">Login</a></div>
+        <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a href="https://app.fpx.nz/sign-in">Sign in</a></div>
       </div>
       <FooterSubscribe/>
       <div className="george-footer-bottom" data-nosnippet><span>© 2026 Forest Products Exchange Limited</span><nav aria-label="Legal links"><Link href="/terms-and-conditions">Terms &amp; Conditions</Link><Link href="/privacy-policy">Privacy Policy</Link><Link href="/cookie-policy">Cookie Policy</Link><Link href="/cookie-settings">Cookie Settings</Link></nav></div>

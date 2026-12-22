@@ -1,3 +1,5 @@
+import sharp from "sharp";
+
 const BASE = "app5jIfgoCFGgXZHO";
 const STOCK_TABLE = "tblx0DNLwNQ2ZEUCe";
 const INCOMING_TABLE = "tblGTNf37j2MNa3rT";
@@ -558,6 +560,146 @@ export async function publicProducts(query: string): Promise<{ configured: boole
   return { configured: true, products };
 }
 
+const CATEGORY_TITLE_RULES: Record<string, RegExp> = {
+  "Manufacturing Grades": /merch|industrial|\bclear\b|dressing|manufactur|cuttings/,
+  "Structural (Stress Graded)": /\bsg\s?\d|2frame|structural|framing/,
+  "Ceiling Batten": /ceiling batten|tile batten/,
+  Mouldings: /mould|mold|scotia|architrave|\bquad\b|cornice|eaves mould/,
+  Fascia: /fascia/,
+  Weatherboard: /weatherboard|bevel\s?back|rusticated/,
+  Kickboards: /kickboard/,
+  Retaining: /retaining/,
+  Posts: /\bposts?\b/,
+  Decking: /deck|griptread|grip tread/,
+  Rails: /\brails?\b/,
+  Palings: /paling|picket/,
+  Fencing: /fenc/,
+  Pegs: /\bpegs?\b/,
+  "House Piles": /house pile|\bpiles?\b/,
+  Roundwood: /roundwood|strainer|half round|quarter round|deer post|round post/,
+  "Sleepers, Squares and Beams": /sleeper|\bbeams?\b|squares and beams/,
+  Balustrades: /balustrade/,
+  Screening: /screen/,
+  "Trellis Batten": /trellis/,
+  Dunnage: /dunnage|ispm/,
+};
+
+type PieceVisual = { ok: boolean; hash: string };
+
+const pieceVisualCache = new Map<string, Promise<PieceVisual>>();
+
+const CATEGORY_SPECIFICITY = [
+  "Ceiling Batten",
+  "Trellis Batten",
+  "Weatherboard",
+  "Mouldings",
+  "Fascia",
+  "Kickboards",
+  "Dunnage",
+  "Pegs",
+  "House Piles",
+  "Roundwood",
+  "Balustrades",
+  "Screening",
+  "Retaining",
+  "Decking",
+  "Palings",
+  "Rails",
+  "Sleepers, Squares and Beams",
+  "Structural (Stress Graded)",
+  "Posts",
+  "Fencing",
+  "Manufacturing Grades",
+];
+
+function titleFitsCategory(category: string, title: string, linked: boolean): boolean {
+  const hay = title.toLowerCase();
+  const matched = CATEGORY_SPECIFICITY.filter((name) => CATEGORY_TITLE_RULES[name]?.test(hay));
+  if (matched.length) return matched[0] === category;
+  return linked;
+}
+
+function hammingDistance(left: string, right: string): number {
+  const length = Math.min(left.length, right.length);
+  let distance = Math.abs(left.length - right.length);
+  for (let index = 0; index < length; index += 1) {
+    if (left[index] !== right[index]) distance += 1;
+  }
+  return distance;
+}
+
+async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
+  const cached = pieceVisualCache.get(url);
+  if (cached) return cached;
+  const pending = (async () => {
+    try {
+      const response = await fetch(url);
+      if (!response.ok) return { ok: false, hash: "" };
+      const buffer = Buffer.from(await response.arrayBuffer());
+      const image = sharp(buffer, { failOn: "none" });
+      const meta = await image.metadata();
+      if (Math.max(meta.width || 0, meta.height || 0) < 500) return { ok: false, hash: "" };
+      const sample = await sharp(buffer, { failOn: "none" }).resize(64, 64, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+      const width = sample.info.width;
+      const height = sample.info.height;
+      const pixels = sample.data;
+      const light = (index: number) => pixels[index] > 232 && pixels[index + 1] > 232 && pixels[index + 2] > 232;
+      let border = 0;
+      let borderLight = 0;
+      let red = 0;
+      const mask = new Uint8Array(width * height);
+      for (let y = 0; y < height; y += 1) {
+        for (let x = 0; x < width; x += 1) {
+          const index = (y * width + x) * 3;
+          const edge = x < 3 || y < 3 || x >= width - 3 || y >= height - 3;
+          if (edge) {
+            border += 1;
+            if (light(index)) borderLight += 1;
+          }
+          if (pixels[index] > 140 && pixels[index] > pixels[index + 1] + 40 && pixels[index] > pixels[index + 2] + 40) red += 1;
+          if (!light(index)) mask[y * width + x] = 1;
+        }
+      }
+      const seen = new Uint8Array(width * height);
+      let components = 0;
+      for (let start = 0; start < mask.length; start += 1) {
+        if (!mask[start] || seen[start]) continue;
+        let size = 0;
+        const stack = [start];
+        seen[start] = 1;
+        while (stack.length) {
+          const current = stack.pop() || 0;
+          size += 1;
+          const x = current % width;
+          const y = Math.floor(current / width);
+          for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            const nx = x + dx;
+            const ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+            const next = ny * width + nx;
+            if (mask[next] && !seen[next]) {
+              seen[next] = 1;
+              stack.push(next);
+            }
+          }
+        }
+        if (size >= 8) components += 1;
+      }
+      const grey = await sharp(buffer, { failOn: "none" }).resize(9, 8, { fit: "fill" }).greyscale().raw().toBuffer();
+      let hash = "";
+      for (let y = 0; y < 8; y += 1) {
+        for (let x = 0; x < 8; x += 1) hash += grey[y * 9 + x] < grey[y * 9 + x + 1] ? "1" : "0";
+      }
+      const ok = border > 0 && borderLight / border >= 0.82 && components > 0 && components <= 2 && red / (width * height) < 0.08;
+      return { ok, hash };
+    } catch {
+      return { ok: false, hash: "" };
+    }
+  })();
+  pieceVisualCache.set(url, pending);
+  return pending;
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
   const [categoryRecords, productRecords] = await Promise.all([
     airtable(CATEGORY_TABLE, {
@@ -583,49 +725,50 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const name = clean(fields[CATEGORY_NAME]);
     if (name) names.set(record.id, name);
   }
-  const rank = (source: PublicProduct["photoSource"]) => source === "pieces" ? 3 : source === "lengthless" ? 2 : source === "packet" ? 1 : 0;
   const candidates = new Map<string, PhotoChoice[]>();
   const addCandidate = (category: string, photo: PhotoChoice) => {
     if (!photo.photo) return;
     const list = candidates.get(category) || [];
-    list.push(photo);
+    if (!list.some((item) => item.photo === photo.photo || (photo.attachmentId && item.attachmentId === photo.attachmentId))) list.push(photo);
     candidates.set(category, list);
   };
   for (const record of productRecords) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
     const piece = attachmentChoice(fields[PIECES_PHOTO]);
-    const fallback = photoChoice(fields, true);
-    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]).toLowerCase();
+    if (!piece.url || !sharpEnough(piece)) continue;
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
     const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => names.get(id)).filter((name): name is string => Boolean(name));
-    for (const category of linked) {
-      if (piece.url && sharpEnough(piece)) addCandidate(category, { photo: piece.url, photoSource: "pieces", attachmentId: piece.id });
-      else if (fallback.photo) addCandidate(category, fallback);
-    }
-    if (!linked.length && title) {
-      for (const category of names.values()) {
-        if (title.includes(category.toLowerCase()) && fallback.photo) addCandidate(category, piece.url && sharpEnough(piece) ? { photo: piece.url, photoSource: "pieces", attachmentId: piece.id } : fallback);
-      }
+    const targets = linked.length ? linked : [...names.values()];
+    for (const category of targets) {
+      if (!titleFitsCategory(category, title, linked.includes(category))) continue;
+      addCandidate(category, { photo: piece.url, photoSource: "pieces", attachmentId: piece.id });
     }
   }
+  const visuals = new Map<string, PieceVisual>();
+  const urls = [...new Set([...candidates.values()].flatMap((list) => list.map((item) => item.photo)))];
+  await Promise.all(urls.map(async (url) => {
+    visuals.set(url, await inspectPiecePhoto(url));
+  }));
   const usedUrls = new Set<string>();
   const usedAttachmentIds = new Set<string>();
+  const usedHashes: string[] = [];
   const assigned = new Map<string, CategoryPhoto>();
-  const assignPass = (piecesOnly: boolean) => {
-    const categories = [...names.values()].filter((category) => !assigned.has(category) && candidates.has(category));
-    categories.sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
-    for (const category of categories) {
-      const options = [...(candidates.get(category) || [])]
-        .filter((item) => !piecesOnly || item.photoSource === "pieces")
-        .sort((left, right) => rank(right.photoSource) - rank(left.photoSource));
-      const choice = options.find((item) => !usedUrls.has(item.photo) && !usedAttachmentIds.has(item.attachmentId));
-      if (!choice) continue;
-      usedUrls.add(choice.photo);
-      if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
-      assigned.set(category, { category, photo: choice.photo, photoSource: choice.photoSource });
-    }
-  };
-  assignPass(true);
-  assignPass(false);
+  const categories = [...names.values()].filter((category) => candidates.has(category));
+  categories.sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
+  for (const category of categories) {
+    const choice = (candidates.get(category) || []).find((item) => {
+      const visual = visuals.get(item.photo);
+      if (!visual?.ok || !visual.hash) return false;
+      if (usedUrls.has(item.photo) || (item.attachmentId && usedAttachmentIds.has(item.attachmentId))) return false;
+      return usedHashes.every((hash) => hammingDistance(hash, visual.hash) > 8);
+    });
+    if (!choice) continue;
+    const visual = visuals.get(choice.photo);
+    usedUrls.add(choice.photo);
+    if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
+    if (visual?.hash) usedHashes.push(visual.hash);
+    assigned.set(category, { category, photo: choice.photo, photoSource: "pieces" });
+  }
   return { configured: true, categories: [...assigned.values()] };
 }
