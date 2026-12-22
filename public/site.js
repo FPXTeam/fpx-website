@@ -667,115 +667,14 @@
     });
   }
 
-  /* ---------- V3 homepage: live stock, request list, range filters, sticky CTA ---------- */
+  /* ---------- V3 homepage: request list, range filters, sticky CTA ---------- */
   if (document.body.classList.contains('page-v3')) {
-    var weekStatus = document.getElementById('week-status');
-    var weekTabs = document.getElementById('week-tabs');
-    var weekButtons = Array.prototype.slice.call(document.querySelectorAll('.teaser [role="tab"]'));
-    function visibleWeekTabs() {
-      return weekButtons.filter(function (tab) { return !tab.hidden; });
-    }
-    function selectTab(tab, focus) {
-      visibleWeekTabs().forEach(function (item) {
-        var on = item === tab;
-        item.setAttribute('aria-selected', on ? 'true' : 'false');
-        item.tabIndex = on ? 0 : -1;
-        var panel = document.getElementById(item.getAttribute('aria-controls'));
-        if (panel) panel.hidden = !on;
-      });
-      if (focus && tab) tab.focus();
-    }
-    function renderWeekLines(panel, lines, kind) {
-      panel.innerHTML = '';
-      lines.forEach(function (line) {
-        var item = document.createElement('div');
-        item.className = 'item';
-        var photo = line.photo || '/images/timber-thumb.svg';
-        var img = document.createElement('img');
-        img.className = 'thumb';
-        img.src = photo;
-        img.alt = line.title || 'Timber piece';
-        img.addEventListener('error', function () {
-          img.src = '/images/timber-thumb.svg';
-          img.alt = line.title || 'Timber piece';
-        });
-        img.width = 52;
-        img.height = 52;
-        var copy = document.createElement('div');
-        var title = document.createElement('h3');
-        title.textContent = line.title || 'Timber line';
-        var detail = document.createElement('p');
-        var status = document.createElement('span');
-        status.className = 'status' + (kind === 'incoming' ? ' due' : kind === 'specials' ? ' spec' : '');
-        status.textContent = kind === 'incoming' ? 'Incoming' : kind === 'specials' ? 'Special' : 'In stock';
-        detail.appendChild(status);
-        var extra = [line.length, line.grade, line.treatment, line.availability].filter(Boolean).join(' · ');
-        if (extra) detail.appendChild(document.createTextNode(' · ' + extra));
-        copy.appendChild(title);
-        copy.appendChild(detail);
-        var lock = document.createElement('span');
-        lock.className = 'lock';
-        lock.textContent = 'Account pricing';
-        item.appendChild(img);
-        item.appendChild(copy);
-        item.appendChild(lock);
-        panel.appendChild(item);
-      });
-    }
-    weekButtons.forEach(function (tab, index) {
-      tab.addEventListener('click', function () { selectTab(tab, false); });
-      tab.addEventListener('keydown', function (event) {
-        var open = visibleWeekTabs();
-        var current = open.indexOf(tab);
-        var next = null;
-        if (event.key === 'ArrowRight') next = open[(current + 1) % open.length];
-        else if (event.key === 'ArrowLeft') next = open[(current - 1 + open.length) % open.length];
-        else if (event.key === 'Home') next = open[0];
-        else if (event.key === 'End') next = open[open.length - 1];
-        if (next) { event.preventDefault(); selectTab(next, true); }
-        void index;
+    Array.prototype.forEach.call(document.querySelectorAll('.trust-card'), function (card) {
+      card.addEventListener('click', function () {
+        var pressed = card.getAttribute('aria-pressed') === 'true';
+        card.setAttribute('aria-pressed', pressed ? 'false' : 'true');
       });
     });
-    fetch('/api/fpx-week')
-      .then(function (response) { return response.json(); })
-      .then(function (data) {
-        var groups = [
-          ['stock', 'panel-stock', 'tab-stock'],
-          ['incoming', 'panel-incoming', 'tab-incoming'],
-          ['specials', 'panel-specials', 'tab-specials']
-        ];
-        var shown = 0;
-        groups.forEach(function (group) {
-          var lines = Array.isArray(data[group[0]]) ? data[group[0]].filter(function (line) { return line && line.title; }) : [];
-          var panel = document.getElementById(group[1]);
-          var tab = document.getElementById(group[2]);
-          if (!panel || !tab || !lines.length) return;
-          renderWeekLines(panel, lines.slice(0, 4), group[0]);
-          tab.hidden = false;
-          shown += 1;
-        });
-        var weekPill = document.getElementById('week-pill');
-        if (!shown) {
-          if (weekPill) weekPill.hidden = true;
-          if (weekTabs) weekTabs.hidden = true;
-          if (weekStatus) weekStatus.textContent = data && data.configured === false
-            ? 'Live stock opens for approved trade accounts. Sign in to see current lines.'
-            : 'No public lines are listed this week. Sign in for live stock and account pricing.';
-          return;
-        }
-        if (weekPill) weekPill.hidden = false;
-        if (weekTabs) weekTabs.hidden = false;
-        if (weekStatus) {
-          weekStatus.textContent = '';
-          weekStatus.hidden = true;
-        }
-        var first = visibleWeekTabs()[0];
-        if (first) selectTab(first, false);
-      })
-      .catch(function () {
-        if (weekStatus) weekStatus.textContent = 'Live stock opens for approved trade accounts. Sign in to see current lines.';
-      });
-
     var homeRequest = document.getElementById('home-request');
     if (homeRequest) {
       var homeItems = [];
@@ -1047,27 +946,44 @@
     var groups = Array.prototype.slice.call(document.querySelectorAll('.range-group[data-range-group]'));
     var applyRangeFilter = function (value) {
       filters.forEach(function (item) { item.setAttribute('aria-selected', item.getAttribute('data-range-filter') === value ? 'true' : 'false'); });
+      var overview = document.getElementById('range-overview');
       var board = document.querySelector('.range-board');
-      if (board) board.classList.toggle('is-filtered', value !== 'all');
+      var showingGroups = value === 'all';
+      if (overview) overview.hidden = !showingGroups;
+      if (board) {
+        board.hidden = showingGroups;
+        board.classList.toggle('is-filtered', !showingGroups);
+      }
+      var selected = document.querySelector('[data-range-filter="' + value + '"]');
+      var filterRow = document.querySelector('.range-filters');
+      if (selected && filterRow) {
+        var left = selected.offsetLeft - (filterRow.clientWidth - selected.offsetWidth) / 2;
+        filterRow.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+      }
       if (requestCats) {
         Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
           var photoCard = document.querySelector('.cat[data-category="' + chip.getAttribute('data-request-category') + '"]');
           var hasPhoto = Boolean(photoCard && !photoCard.hidden);
-          var inFilter = value === 'all' || chip.getAttribute('data-request-group') === value;
+          var inFilter = !showingGroups && chip.getAttribute('data-request-group') === value;
           chip.hidden = hasPhoto || !inFilter;
         });
         syncRequestCats();
       }
       groups.forEach(function (group) {
-        var inFilter = value === 'all' || group.getAttribute('data-range-group') === value;
+        var inFilter = !showingGroups && group.getAttribute('data-range-group') === value;
         var hasPhotoCard = Boolean(group.querySelector('.cat[data-category]:not([hidden])'));
         var hasChip = Boolean(requestCats && requestCats.querySelector('.request-cat[data-request-group="' + group.getAttribute('data-range-group') + '"]:not([hidden])'));
-        group.hidden = !inFilter || (!hasPhotoCard && !hasChip && !group.querySelector('.cat-cta'));
+        group.hidden = !inFilter || (!hasPhotoCard && !hasChip);
       });
     };
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
         applyRangeFilter(btn.getAttribute('data-range-filter') || 'all');
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-open-group]'), function (card) {
+      card.addEventListener('click', function () {
+        applyRangeFilter(card.getAttribute('data-open-group') || 'all');
       });
     });
     applyRangeFilter('all');

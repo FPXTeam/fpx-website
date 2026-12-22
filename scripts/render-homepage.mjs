@@ -125,7 +125,10 @@ if (home.includes("Send a request list.") || home.includes("mill-to-site deliver
 if (!home.includes("Also available to request") || home.includes("stock-sawn-timber.webp") || home.includes("cca-h3-stack.png")) fail("Homepage products grid still uses local fallback photos or is missing the request chips");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
-if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
+if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product")) fail("Homepage request list missing");
+if (home.includes("On FPX this week") || home.includes('id="week-status"')) fail("Homepage still shows the On FPX this week card");
+if (!home.includes("All product groups") || !home.includes("Manufacturing Grades") || home.includes("H1.2 Boron, pink")) fail("Homepage product groups or treatment legend is out of date");
+if (!home.includes("See how FPX works") || home.includes("account-benefits")) fail("Homepage still repeats the How FPX works list");
 if (!home.includes("Built for trade buyers in New Zealand and offshore.")) fail("Homepage audience heading missing");
 if (home.includes("Public lines from live stock. Trade pricing stays on your account.")) fail("Homepage still shows the removed week-card line");
 if (home.includes("cat-placeholder") || home.includes("outdoor-pegs-and-stakes.png")) fail("Homepage still uses a placeholder tile or an application photo");

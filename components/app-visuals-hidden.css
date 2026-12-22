@@ -107,9 +107,9 @@ img[src*="fpx-app-"],
 .phw-hero-flow{
   min-height:0!important;
   display:grid!important;
-  grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr)!important;
-  gap:36px;
-  align-items:center;
+  grid-template-columns:minmax(0,1fr)!important;
+  gap:28px;
+  align-items:start;
   background:linear-gradient(135deg,#fff 0%,#F7F4EA 100%)!important;
   padding:64px 7vw 56px;
 }
@@ -118,27 +118,79 @@ img[src*="fpx-app-"],
   max-width:none;
   padding:0!important;
 }
-.phw-hero-flowcard{
-  list-style:none;
-  margin:0;
-  padding:22px;
-  display:grid;
-  gap:10px;
-  background:#0E2A1B;
+.m-inner-site .phw-hero.phw-hero-flow > .phw-diagram,
+.phw-diagram{
+  position:relative;
+  display:block!important;
+  width:min(920px,100%);
+  min-height:620px;
+  background:#0E2A1B!important;
   color:#fff;
   border-radius:18px;
+  padding:28px 24px!important;
+  align-items:stretch;
+  justify-content:flex-start;
 }
-.phw-hero-flowcard li{
+.m-inner-site .phw-hero.phw-hero-flow > .phw-diagram ol,
+.phw-diagram ol{
+  display:block!important;
+  width:100%;
+}
+.phw-diagram-lines{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  pointer-events:none;
+}
+.phw-diagram-lines line{stroke:#CDE9A0;stroke-width:0.6}
+.phw-diagram-lines-mobile{display:none}
+.phw-diagram-core{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:108px;
+  height:108px;
+  margin:-54px 0 0 -54px;
+  border-radius:50%;
+  background:#143A26;
+  border:3px solid #CDE9A0;
   display:grid;
-  grid-template-columns:42px minmax(0,1fr);
-  gap:12px;
-  align-items:center;
-  padding:12px 12px;
-  border-radius:12px;
-  background:rgba(255,255,255,.06);
+  place-items:center;
+  z-index:2;
 }
-.phw-hero-flowcard span{font:800 12px Montserrat,Arial,sans-serif;color:#CDE9A0}
-.phw-hero-flowcard b{font:700 15px Montserrat,Arial,sans-serif}
+.phw-diagram-core span{font:800 28px Montserrat,Arial,sans-serif;color:#CDE9A0}
+.phw-diagram ol{list-style:none;margin:0;padding:0;position:relative;min-height:564px}
+.phw-node{
+  position:absolute;
+  width:210px;
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  text-align:center;
+  padding:8px 8px 10px;
+  background:#0E2A1B;
+  border-radius:12px;
+}
+.phw-node-icon{
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#CDE9A0;
+  color:#0E2A1B;
+  display:grid;
+  place-items:center;
+}
+.phw-node b{font:700 13px/1.25 Montserrat,Arial,sans-serif;color:#fff}
+.phw-node small{font:500 12px/1.35 "Open Sans",Arial,sans-serif;color:rgba(255,255,255,.82)}
+.phw-node-1{left:8px;top:8px}
+.phw-node-2{right:8px;top:8px}
+.phw-node-3{left:8px;top:220px}
+.phw-node-4{right:8px;top:220px}
+.phw-node-5{left:8px;bottom:8px}
+.phw-node-6{right:8px;bottom:8px}
+.phw-node{z-index:2}
 .phw-flow-chain{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 .phw-flow-chain>div{display:grid;gap:0}
 .phw-paths{display:grid;gap:14px}
@@ -202,6 +254,42 @@ img[src*="fpx-app-"],
   .pst-routes-no-app .pst-route.is-reverse{padding-top:82px!important;padding-bottom:82px!important;gap:28px!important}
   .pst-routes-no-app .pst-route-cta{width:100%!important;justify-self:stretch!important}
   .phw-hero-flow{grid-template-columns:minmax(0,1fr)!important;padding:48px 24px 36px;gap:24px}
+  .phw-diagram{min-height:860px;padding:16px 10px}
+  .phw-diagram ol{min-height:828px}
+  .phw-diagram-core{width:78px;height:78px;margin:-39px 0 0 -39px}
+  .phw-diagram-core span{font-size:22px}
+  .phw-diagram-lines-desktop,
+  .phw-diagram-lines-mobile{display:none}
+  .phw-node{width:42%;padding:6px 4px 8px;background:#0E2A1B}
+  .phw-node b{font-size:12px}
+  .phw-node small{font-size:11px}
+  .phw-node-1{left:2%;top:8px}
+  .phw-node-2{right:2%;top:8px}
+  .phw-node-3{left:2%;top:198px;width:42%}
+  .phw-node-4{right:2%;top:198px;width:42%}
+  .phw-node-5{left:2%;bottom:8px}
+  .phw-node-6{right:2%;bottom:8px}
+  .phw-diagram:before{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:34px;
+    bottom:86px;
+    width:2px;
+    margin-left:-1px;
+    background:#CDE9A0;
+    z-index:1;
+  }
+  .phw-node:after{
+    content:"";
+    position:absolute;
+    top:26px;
+    height:2px;
+    background:#CDE9A0;
+    z-index:3;
+  }
+  .phw-node-1:after,.phw-node-3:after,.phw-node-5:after{left:50%;width:calc(50% + 18px)}
+  .phw-node-2:after,.phw-node-4:after,.phw-node-6:after{right:50%;width:calc(50% + 18px)}
   .phw-route-tags{gap:8px;margin-top:28px}
   .phw-route-tags span{font-size:10px;padding:0 13px}
   .pab3-platform-visual,

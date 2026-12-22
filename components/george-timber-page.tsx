@@ -25,7 +25,7 @@ export function GeorgeTimberPage(){
         <div className="gtr-head">
           <p className="ap-eyebrow">PRODUCTS</p>
           <h2>Products</h2>
-          <p>Browse the FPX categories, or send your specs through.</p>
+          <p>Browse the FPX product groups, or send your specs through.</p>
         </div>
         <CategoryScroller />
       </div>

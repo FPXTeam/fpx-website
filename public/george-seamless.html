@@ -84,36 +84,16 @@
       </div>
       <p class="hero-note">Free trade account. Approved by our NZ team within one business day.</p>
     </div>
-    <aside class="teaser" aria-labelledby="teaser-title">
-      <div class="teaser-head">
-        <div>
-          <h2 id="teaser-title">On FPX this week</h2>
-          <p>Live stock, incoming supply and Specials.</p>
-        </div>
-        <span class="pill" id="week-pill" hidden>Live lines</span>
-      </div>
-      <p class="teaser-live" id="week-status">Loading live lines.</p>
-      <div class="tabs" id="week-tabs" role="tablist" aria-label="On FPX this week" hidden>
-        <button class="tab" role="tab" id="tab-stock" aria-controls="panel-stock" aria-selected="true" tabindex="0" type="button" hidden>Stock</button>
-        <button class="tab" role="tab" id="tab-incoming" aria-controls="panel-incoming" aria-selected="false" tabindex="-1" type="button" hidden>Incoming</button>
-        <button class="tab" role="tab" id="tab-specials" aria-controls="panel-specials" aria-selected="false" tabindex="-1" type="button" hidden>Specials</button>
-      </div>
-      <div class="panel" id="panel-stock" role="tabpanel" aria-labelledby="tab-stock" tabindex="0" hidden></div>
-      <div class="panel" id="panel-incoming" role="tabpanel" aria-labelledby="tab-incoming" tabindex="0" hidden></div>
-      <div class="panel" id="panel-specials" role="tabpanel" aria-labelledby="tab-specials" tabindex="0" hidden></div>
-      <a class="btn teaser-cta" href="https://app.fpx.nz/sign-in">Sign in for live stock &amp; account pricing</a>
-      <p class="teaser-small">Your trade pricing shows once your account is approved. No account yet? <a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>.</p>
-    </aside>
   </div>
 </section>
 
 <section class="trust" aria-label="Why trade buyers use FPX">
   <div class="wrap">
     <ul>
-      <li><div><strong>Volume pricing and Specials</strong><span>Volume-based pricing. Tiered prices and specials across live stock, instead of a fixed single-packet price list.</span></div></li>
-      <li class="is-core"><div><strong>Order what you need, we handle the rest</strong><span>Domestic truck delivery and export containers are arranged for you.</span></div></li>
-      <li class="is-core"><div><strong>Live stock or a quick quote</strong><span>Order from live stock for the next available truck, or send a request and get a quote back fast.</span></div></li>
-      <li><div><strong>Backed by Sutcliffe Trading since 1988</strong><span>Our NZ trade team stays with your order after it's placed, from delivery through to anything that needs sorting.</span></div></li>
+      <li><button type="button" class="trust-card" aria-pressed="false"><strong>Volume pricing and Specials</strong><span>Volume-based pricing. Tiered prices and specials across live stock, instead of a fixed single-packet price list.</span></button></li>
+      <li><button type="button" class="trust-card" aria-pressed="false"><strong>Order what you need, we handle the rest</strong><span>Domestic truck delivery and export containers are arranged for you.</span></button></li>
+      <li><button type="button" class="trust-card" aria-pressed="false"><strong>Live stock or a quick quote</strong><span>Order from live stock for the next available truck, or send a request and get a quote back fast.</span></button></li>
+      <li><button type="button" class="trust-card" aria-pressed="false"><strong>Backed by Sutcliffe Trading since 1988</strong><span>Our NZ trade team stays with your order after it's placed, from delivery through to anything that needs sorting.</span></button></li>
     </ul>
   </div>
 </section>
@@ -134,14 +114,7 @@
         <a class="text-link" href="https://app.fpx.nz/sign-in">Sign in</a>
       </div>
     </div>
-    <ul class="ticks ticks-light account-benefits">
-      <li><strong>Live stock</strong><span>Stock, incoming lines and dated Specials.</span></li>
-      <li><strong>Account pricing</strong><span>Your trade pricing, shown once your account is approved.</span></li>
-      <li><strong>Direct ordering</strong><span>Order packets, truckloads, and truck and trailer loads.</span></li>
-      <li><strong>Order tracking</strong><span>Purchase orders and deliveries in one login.</span></li>
-      <li><strong>Domestic and export</strong><span>Truck delivery in New Zealand, or containers to an agreed port.</span></li>
-      <li><strong>Trade support</strong><span>The NZ team stays with the order after it is placed.</span></li>
-    </ul>
+    <p class="account-how"><a class="text-link" href="/how-fpx-works">See how FPX works</a></p>
   </div>
 </section>
 
@@ -155,64 +128,87 @@
       <p>Treated and untreated lines, graded for building, landscaping, manufacturing and export packing.</p>
     </div>
     <div class="range-filters" role="tablist" aria-label="Product groups">
-      <button type="button" class="range-filter" role="tab" aria-selected="true" data-range-filter="all">All categories</button>
-      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="manufacturing">Manufacturing</button>
-      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="building-construction">Building &amp; Construction</button>
-      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="outdoor-landscaping">Outdoor &amp; Landscaping</button>
+      <button type="button" class="range-filter" role="tab" aria-selected="true" data-range-filter="all">All product groups</button>
+      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="manufacturing">Manufacturing Grades</button>
+      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="building-construction">Building and Construction</button>
+      <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="outdoor-landscaping">Outdoor and Landscaping</button>
       <button type="button" class="range-filter" role="tab" aria-selected="false" data-range-filter="dunnage">Dunnage</button>
     </div>
 
-    <div class="range-board">
+    <div class="range-overview" id="range-overview">
+      <button type="button" class="range-group-card" data-open-group="manufacturing">
+        <img src="/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png" alt="" width="640" height="420" loading="lazy">
+        <b>Manufacturing Grades</b>
+        <span>Open the manufacturing categories</span>
+      </button>
+      <button type="button" class="range-group-card" data-open-group="building-construction">
+        <img src="/images/stock-structural.webp" alt="" width="640" height="420" loading="lazy">
+        <b>Building and Construction</b>
+        <span>Open the building categories</span>
+      </button>
+      <button type="button" class="range-group-card" data-open-group="outdoor-landscaping">
+        <img src="/images/stock-posts-industrial.webp" alt="" width="640" height="420" loading="lazy">
+        <b>Outdoor and Landscaping</b>
+        <span>Open the outdoor categories, including Posts</span>
+      </button>
+      <button type="button" class="range-group-card" data-open-group="dunnage">
+        <img src="/images/product-groups/dunnage/dunnage-stamped-stack.png" alt="" width="640" height="420" loading="lazy">
+        <b>Dunnage</b>
+        <span>Open the dunnage category</span>
+      </button>
+    </div>
+    <div class="range-board" hidden>
     <div class="range-group" data-range-group="manufacturing">
-      <div class="range-group-head"><h3><a href="/manufacturing">Manufacturing</a></h3></div>
+      <div class="range-group-head"><h3><a href="/manufacturing">Manufacturing Grades</a></h3></div>
       <div class="range">
-        <a class="cat" href="/manufacturing" data-category="Manufacturing Grades" hidden><img class="cat-img" alt="Manufacturing Grades" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Manufacturing Grades</h3><span class="chip"><i class="untreated"></i>Untreated</span></div><p>Merchant, industrial and clear grades for remanufacture.</p></div></a>
+        <a class="cat" href="/manufacturing" data-category="Manufacturing Grades" hidden><img class="cat-img" alt="Manufacturing Grades" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Manufacturing Grades</h3></div><p>Merchant, industrial and clear grades for remanufacture.</p></div></a>
       </div>
     </div>
 
     <div class="range-group" data-range-group="building-construction">
-      <div class="range-group-head"><h3><a href="/building-construction">Building &amp; Construction</a></h3></div>
+      <div class="range-group-head"><h3><a href="/building-construction">Building and Construction</a></h3></div>
       <div class="range">
-        <a class="cat" href="/building-construction" data-category="Structural (Stress Graded)" hidden><img class="cat-img" alt="Structural (Stress Graded)" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Structural (Stress Graded)</h3><span class="chip"><i class="mixed"></i>Mixed</span></div><p>SG6 to SG12 framing in H1.2, H3.2, H4 and H5.</p></div></a>
-        <a class="cat" href="/building-construction" data-category="Ceiling Batten" hidden><img class="cat-img" alt="Ceiling Batten" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Ceiling Batten</h3><span class="chip"><i class="h12"></i>H1.2 Boron</span></div><p>Ceiling battens for interior linings.</p></div></a>
-        <a class="cat" href="/building-construction" data-category="Mouldings" hidden><img class="cat-img" alt="Mouldings" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Mouldings</h3><span class="chip"><i class="mixed"></i>Mixed</span></div><p>Untreated, H3.1, H3.2 and primed profiles.</p></div></a>
-        <a class="cat" href="/building-construction" data-category="Fascia" hidden><img class="cat-img" alt="Fascia" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Fascia</h3><span class="chip"><i class="mixed"></i>Mostly H3.1</span></div><p>Finger jointed fascia for eaves and finishing.</p></div></a>
-        <a class="cat" href="/building-construction" data-category="Weatherboard" hidden><img class="cat-img" alt="Weatherboard" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Weatherboard</h3><span class="chip"><i class="mixed"></i>Mostly H3.1</span></div><p>Bevelback, rusticated and shiplap weatherboards.</p></div></a>
-        <a class="cat" href="/building-construction" data-category="Kickboards" hidden><img class="cat-img" alt="Kickboards" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Kickboards</h3><span class="chip"><i class="untreated"></i>Untreated</span></div><p>Industrial and merchant kickboards.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Structural (Stress Graded)" hidden><img class="cat-img" alt="Structural (Stress Graded)" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Structural (Stress Graded)</h3></div><p>SG6 to SG12 framing in H1.2, H3.2, H4 and H5.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Ceiling Batten" hidden><img class="cat-img" alt="Ceiling Batten" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Ceiling Batten</h3></div><p>Ceiling battens for interior linings.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Mouldings" hidden><img class="cat-img" alt="Mouldings" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Mouldings</h3></div><p>Untreated, H3.1, H3.2 and primed profiles.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Fascia" hidden><img class="cat-img" alt="Fascia" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Fascia</h3></div><p>Finger jointed fascia for eaves and finishing.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Weatherboard" hidden><img class="cat-img" alt="Weatherboard" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Weatherboard</h3></div><p>Bevelback, rusticated and shiplap weatherboards.</p></div></a>
+        <a class="cat" href="/building-construction" data-category="Kickboards" hidden><img class="cat-img" alt="Kickboards" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Kickboards</h3></div><p>Industrial and merchant kickboards.</p></div></a>
       </div>
     </div>
 
     <div class="range-group" data-range-group="outdoor-landscaping">
-      <div class="range-group-head"><h3><a href="/outdoor-landscaping">Outdoor &amp; Landscaping</a></h3></div>
+      <div class="range-group-head"><h3><a href="/outdoor-landscaping">Outdoor and Landscaping</a></h3></div>
       <div class="range">
-        <a class="cat" href="/outdoor-landscaping" data-category="Retaining" hidden><img class="cat-img" alt="Retaining" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Retaining</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Retaining timber for landscape walls.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Posts" hidden><img class="cat-img" alt="Posts" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Posts</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Square and round posts for fencing and landscape.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Decking" hidden><img class="cat-img" alt="Decking" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Decking</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Deck boards for outdoor living.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Rails" hidden><img class="cat-img" alt="Rails" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Rails</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence and landscape rails.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Palings" hidden><img class="cat-img" alt="Palings" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Palings</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence palings for boundaries.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Fencing" hidden><img class="cat-img" alt="Fencing" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Fencing</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Fence caps, rails and fencing lines.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Pegs" hidden><img class="cat-img" alt="Pegs" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Pegs</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Pointed pegs for set out and landscape.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="House Piles" hidden><img class="cat-img" alt="House Piles" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>House Piles</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Square house piles for raised floors.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Roundwood" hidden><img class="cat-img" alt="Roundwood" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Roundwood</h3><span class="chip"><i class="h3"></i>H5 CCA</span></div><p>Strainers, posts and roundwood lines.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Sleepers, Squares and Beams" hidden><img class="cat-img" alt="Sleepers, Squares and Beams" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Sleepers, Squares and Beams</h3><span class="chip"><i class="h3"></i>H4 CCA</span></div><p>Sleepers, squares and beams for outdoor works.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Balustrades" hidden><img class="cat-img" alt="Balustrades" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Balustrades</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Balustrade timber for decks and stairs.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Screening" hidden><img class="cat-img" alt="Screening" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Screening</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Screening boards for outdoor privacy.</p></div></a>
-        <a class="cat" href="/outdoor-landscaping" data-category="Trellis Batten" hidden><img class="cat-img" alt="Trellis Batten" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Trellis Batten</h3><span class="chip"><i class="h3"></i>H3.2 CCA</span></div><p>Trellis battens for screens and gardens.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Retaining" hidden><img class="cat-img" alt="Retaining" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Retaining</h3></div><p>Retaining timber for landscape walls.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Posts" hidden><img class="cat-img" alt="Posts" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Posts</h3></div><p>Square and round posts for fencing and landscape.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Decking" hidden><img class="cat-img" alt="Decking" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Decking</h3></div><p>Deck boards for outdoor living.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Rails" hidden><img class="cat-img" alt="Rails" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Rails</h3></div><p>Fence and landscape rails.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Palings" hidden><img class="cat-img" alt="Palings" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Palings</h3></div><p>Fence palings for boundaries.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Fencing" hidden><img class="cat-img" alt="Fencing" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Fencing</h3></div><p>Fence caps, rails and fencing lines.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Pegs" hidden><img class="cat-img" alt="Pegs" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Pegs</h3></div><p>Pointed pegs for set out and landscape.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="House Piles" hidden><img class="cat-img" alt="House Piles" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>House Piles</h3></div><p>Square house piles for raised floors.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Roundwood" hidden><img class="cat-img" alt="Roundwood" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Roundwood</h3></div><p>Strainers, posts and roundwood lines.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Sleepers, Squares and Beams" hidden><img class="cat-img" alt="Sleepers, Squares and Beams" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Sleepers, Squares and Beams</h3></div><p>Sleepers, squares and beams for outdoor works.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Balustrades" hidden><img class="cat-img" alt="Balustrades" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Balustrades</h3></div><p>Balustrade timber for decks and stairs.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Screening" hidden><img class="cat-img" alt="Screening" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Screening</h3></div><p>Screening boards for outdoor privacy.</p></div></a>
+        <a class="cat" href="/outdoor-landscaping" data-category="Trellis Batten" hidden><img class="cat-img" alt="Trellis Batten" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Trellis Batten</h3></div><p>Trellis battens for screens and gardens.</p></div></a>
       </div>
     </div>
 
     <div class="range-group" data-range-group="dunnage">
       <div class="range-group-head"><h3><a href="/dunnage">Dunnage</a></h3></div>
       <div class="range">
-        <a class="cat" href="/dunnage" data-category="Dunnage" hidden><img class="cat-img" src="/images/product-groups/dunnage/dunnage-stamped-stack.png" alt="Stack of stamped dunnage" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Dunnage</h3><span class="chip"><i class="untreated"></i>Untreated</span></div><p>ISPM15 dunnage for freight and export packing.</p></div></a>
-        <div class="cat cat-cta">
-          <p class="eyebrow">Not listed?</p>
-          <h3>Need a specific spec?</h3>
-          <p>Send your specs through and our NZ team will come back to you.</p>
-          <a class="btn btn-lime" href="/make-a-request" data-request-open>Make a Request</a>
-        </div>
+        <a class="cat" href="/dunnage" data-category="Dunnage" hidden><img class="cat-img" src="/images/product-groups/dunnage/dunnage-stamped-stack.png" alt="Stack of stamped dunnage" width="640" height="420" loading="lazy"><div class="cat-body"><div class="cat-top"><h3>Dunnage</h3></div><p>ISPM15 dunnage for freight and export packing.</p></div></a>
       </div>
     </div>
+    </div>
+
+    <div class="cat cat-cta range-cta">
+      <p class="eyebrow">Not listed?</p>
+      <h3>Need a specific spec?</h3>
+      <p>Send your specs through and our NZ team will come back to you.</p>
+      <a class="btn btn-lime" href="/make-a-request" data-request-open>Make a Request</a>
     </div>
 
     <div class="request-cats" id="request-cats">
@@ -243,7 +239,6 @@
     </div>
 
     <div class="range-foot">
-      <p aria-label="Treatment colour key"><span><i style="background:#E58AA6"></i>H1.2 Boron, pink</span><span><i style="background:#6F7C3A"></i>H3.1 to H5 CCA, olive green</span><span><i style="background:#D9B15C"></i>Untreated, natural golden</span></p>
       <a class="btn btn-outline" href="/products">See all products</a>
     </div>
   </div>
