@@ -141,10 +141,10 @@ img[src*="fpx-app-"],
   inset:0;
   width:100%;
   height:100%;
-  z-index:0;
+  z-index:1;
   pointer-events:none;
 }
-.phw-diagram-lines line{stroke:#CDE9A0;stroke-width:0.6}
+.phw-diagram-lines line{stroke:#CDE9A0;stroke-width:0.55}
 .phw-diagram-lines-mobile{display:none}
 .phw-diagram-core{
   position:absolute;
@@ -158,7 +158,7 @@ img[src*="fpx-app-"],
   border:3px solid #CDE9A0;
   display:grid;
   place-items:center;
-  z-index:2;
+  z-index:4;
 }
 .phw-diagram-core span{font:800 28px Montserrat,Arial,sans-serif;color:#CDE9A0}
 .phw-diagram ol{list-style:none;margin:0;padding:0;position:relative;min-height:564px}
@@ -170,8 +170,13 @@ img[src*="fpx-app-"],
   gap:6px;
   text-align:center;
   padding:8px 8px 10px;
-  background:#0E2A1B;
+  background:transparent;
   border-radius:12px;
+  z-index:2;
+}
+.phw-node b,.phw-node small{
+  background:#0E2A1B;
+  padding:0 4px;
 }
 .phw-node-icon{
   width:42px;
@@ -181,6 +186,8 @@ img[src*="fpx-app-"],
   color:#0E2A1B;
   display:grid;
   place-items:center;
+  position:relative;
+  z-index:4;
 }
 .phw-node b{font:700 13px/1.25 Montserrat,Arial,sans-serif;color:#fff}
 .phw-node small{font:500 12px/1.35 "Open Sans",Arial,sans-serif;color:rgba(255,255,255,.82)}
@@ -254,8 +261,8 @@ img[src*="fpx-app-"],
   .pst-routes-no-app .pst-route.is-reverse{padding-top:82px!important;padding-bottom:82px!important;gap:28px!important}
   .pst-routes-no-app .pst-route-cta{width:100%!important;justify-self:stretch!important}
   .phw-hero-flow{grid-template-columns:minmax(0,1fr)!important;padding:48px 24px 36px;gap:24px}
-  .phw-diagram{min-height:860px;padding:16px 10px}
-  .phw-diagram ol{min-height:828px}
+  .phw-diagram{min-height:980px;padding:16px 10px}
+  .phw-diagram ol{min-height:948px}
   .phw-diagram-core{width:78px;height:78px;margin:-39px 0 0 -39px}
   .phw-diagram-core span{font-size:22px}
   .phw-diagram-lines-desktop,
@@ -265,8 +272,8 @@ img[src*="fpx-app-"],
   .phw-node small{font-size:11px}
   .phw-node-1{left:2%;top:8px}
   .phw-node-2{right:2%;top:8px}
-  .phw-node-3{left:2%;top:198px;width:42%}
-  .phw-node-4{right:2%;top:198px;width:42%}
+  .phw-node-3{left:2%;top:248px;width:42%}
+  .phw-node-4{right:2%;top:248px;width:42%}
   .phw-node-5{left:2%;bottom:8px}
   .phw-node-6{right:2%;bottom:8px}
   .phw-diagram:before{
@@ -274,7 +281,7 @@ img[src*="fpx-app-"],
     position:absolute;
     left:50%;
     top:34px;
-    bottom:86px;
+    bottom:120px;
     width:2px;
     margin-left:-1px;
     background:#CDE9A0;

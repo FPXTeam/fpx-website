@@ -112,9 +112,9 @@ body.page-v3 .trust strong{display:block;font-family:Montserrat,Arial,sans-serif
 body.page-v3 .trust-card[aria-pressed="true"] strong{color:#fff}
 body.page-v3 .trust span{display:block;font-size:14px;color:var(--v3-muted);line-height:1.5}
 body.page-v3 .trust-card[aria-pressed="true"] span{color:rgba(255,255,255,.86)}
-body.page-v3 .account-how{margin:0;align-self:center}
-body.page-v3 .account-how .text-link{color:#fff;font-weight:700}
-body.page-v3 .account-panel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:28px;align-items:stretch;background:var(--v3-green);color:#fff;border-radius:18px;padding:36px}
+body.page-v3 .account-how{margin:0;align-self:center;display:grid;gap:16px;justify-items:start;padding:28px;border-radius:16px;background:rgba(255,255,255,.06)}
+body.page-v3 .account-how p{margin:0;color:rgba(255,255,255,.86);font-size:18px;line-height:1.45}
+body.page-v3 .account-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:28px;align-items:center;background:var(--v3-green);color:#fff;border-radius:18px;padding:36px}
 body.page-v3 .account-benefits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 body.page-v3 .account-benefits li{margin:0;padding:14px;border-radius:12px;background:rgba(255,255,255,.06)}
 body.page-v3 .request-launch{display:flex;justify-content:space-between;gap:24px;align-items:center;background:#fff;border:1px solid var(--v3-line);border-radius:18px;padding:28px 32px}
@@ -348,8 +348,8 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .request-launch{flex-direction:column;align-items:stretch;padding:22px}
   body.page-v3 .route,body.page-v3 .backed > div{padding:24px 20px}
   body.page-v3 .quick-row,body.page-v3 .range-board,body.page-v3 .segs{grid-template-columns:minmax(0,1fr)}
-  body.page-v3 .range-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
-  body.page-v3 .range-filter{flex:0 0 auto}
+  body.page-v3 .range-filters{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+  body.page-v3 .range-filter{flex:1 1 calc(50% - 8px);text-align:center;white-space:normal}
   body.page-v3 .footer-grid{grid-template-columns:1fr 1fr}
   body.page-v3 .sticky-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(12,42,29,.97);transform:translateY(110%);visibility:hidden}
   body.page-v3 .sticky-cta.show{transform:none;visibility:visible}

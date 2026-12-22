@@ -17,7 +17,7 @@
 @media(max-width:900px){.fpx-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.fpx-group-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){
-  .fpx-cat-filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
-  .fpx-cat-filter{flex:0 0 auto}
+  .fpx-cat-filters{flex-wrap:wrap;overflow:visible}
+  .fpx-cat-filter{flex:1 1 calc(50% - 8px);text-align:center;white-space:normal}
   .fpx-cat-card{flex-basis:78vw}
 }

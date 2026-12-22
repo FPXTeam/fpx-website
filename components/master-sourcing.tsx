@@ -114,12 +114,12 @@ export function HowPage(){const steps=[["01","Verified New Zealand Supply","Timb
   </div>
   <div className="phw-diagram" aria-label="FPX supply chain">
     <svg className="phw-diagram-lines phw-diagram-lines-desktop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="50" y1="50" x2="20" y2="12"/>
-      <line x1="50" y1="50" x2="80" y2="12"/>
-      <line x1="50" y1="50" x2="18" y2="42"/>
-      <line x1="50" y1="50" x2="82" y2="42"/>
-      <line x1="50" y1="50" x2="20" y2="82"/>
-      <line x1="50" y1="50" x2="80" y2="82"/>
+      <line x1="50" y1="50" x2="13" y2="10"/>
+      <line x1="50" y1="50" x2="87" y2="10"/>
+      <line x1="50" y1="50" x2="13" y2="41"/>
+      <line x1="50" y1="50" x2="87" y2="41"/>
+      <line x1="50" y1="50" x2="13" y2="76"/>
+      <line x1="50" y1="50" x2="87" y2="76"/>
     </svg>
     <svg className="phw-diagram-lines phw-diagram-lines-mobile" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <line x1="50" y1="50" x2="24" y2="12"/>
