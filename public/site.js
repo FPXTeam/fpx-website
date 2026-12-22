@@ -272,19 +272,42 @@
       if (specPanel) specPanel.hidden = catalogueMode;
     };
     var showSpec = document.getElementById('mar-show-spec');
-    if (showSpec) showSpec.addEventListener('click', function () { setTab('spec'); });
-    var catalogueHaystack = function (item) {
-      return [item.name, item.productType, item.profile, item.grade, item.treatment, item.category].join(' ').toLowerCase();
+    var addCategory = document.getElementById('mar-add-category');
+    var categoryFallback = document.getElementById('mar-category-fallback');
+    var pendingCategory = '';
+    var fillSpecFromSearch = function (label) {
+      var value = String(label || (search && search.value) || pendingCategory || '').trim();
+      setTab('spec');
+      if (value) {
+        if (mar.elements.productType) mar.elements.productType.value = value;
+        if (mar.elements.profile && !mar.elements.profile.value) mar.elements.profile.placeholder = value;
+        var notes = document.getElementById('mar-notes-line');
+        if (notes && !notes.value) notes.value = value;
+      }
     };
+    if (showSpec) showSpec.addEventListener('click', function () { fillSpecFromSearch(pendingCategory || (search && search.value)); });
+    if (addCategory) addCategory.addEventListener('click', function () {
+      var label = pendingCategory || (search && search.value) || 'Timber';
+      items.push({
+        productType: label,
+        profile: label,
+        grade: '',
+        treatment: 'Not sure yet',
+        lengths: '',
+        quantity: 'To confirm',
+        notes: label
+      });
+      if (search) search.value = '';
+      pendingCategory = '';
+      catalogue = [];
+      renderCatalogue('');
+      renderList(marList);
+      persist();
+    });
     var renderCatalogue = function (query) {
       if (!catPicks) return;
       var q = String(query || '').trim().toLowerCase();
-      var tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-      var matches = catalogue.filter(function (item) {
-        if (!tokens.length) return true;
-        var hay = catalogueHaystack(item);
-        return tokens.every(function (token) { return hay.indexOf(token) !== -1; });
-      });
+      var matches = catalogue.slice();
       catPicks.innerHTML = '';
       catPicks.hidden = !q || matches.length === 0;
       matches.forEach(function (item) {
@@ -324,7 +347,10 @@
         });
         catPicks.appendChild(btn);
       });
-      if (catalogueEmpty) catalogueEmpty.hidden = matches.length > 0 || !q;
+      var empty = Boolean(q) && matches.length === 0;
+      if (catalogueEmpty) catalogueEmpty.hidden = !empty;
+      if (categoryFallback) categoryFallback.hidden = !empty;
+      if (addCategory && empty) addCategory.textContent = 'Add ' + (pendingCategory || query || 'this category') + ' to the request list';
     };
     var syncRoute = function () {
       var exportRoute = marVal('supplyRoute') === 'Export';
@@ -466,7 +492,7 @@
               profile: item.size || item.title,
               grade: item.grade || '',
               treatment: item.treatment || 'Not sure yet',
-              category: item.title,
+              category: item.category || item.title,
               photo: item.photo || ''
             };
           }) : [];
@@ -652,30 +678,19 @@
     function renderWeekLines(panel, lines, kind) {
       panel.innerHTML = '';
       var usedPhotos = {};
-      var fallbackIndex = 0;
       lines.forEach(function (line) {
         var item = document.createElement('div');
         item.className = 'item';
-        var photo = line.photo && !usedPhotos[line.photo] ? line.photo : '';
-        if (photo) usedPhotos[photo] = true;
-        var img;
-        if (photo) {
-          img = document.createElement('img');
-          img.className = 'thumb';
-          img.src = photo;
+        var photo = line.photo && !usedPhotos[line.photo] ? line.photo : '/images/timber-thumb.svg';
+        if (line.photo) usedPhotos[line.photo] = true;
+        var img = document.createElement('img');
+        img.className = 'thumb';
+        img.src = photo;
+        img.alt = line.title || 'Timber piece';
+        img.addEventListener('error', function () {
+          img.src = '/images/timber-thumb.svg';
           img.alt = line.title || 'Timber piece';
-          img.addEventListener('error', function () {
-            var tile = document.createElement('span');
-            tile.className = 'thumb thumb-fallback thumb-fallback-' + (fallbackIndex % 4);
-            tile.setAttribute('aria-hidden', 'true');
-            img.replaceWith(tile);
-          });
-        } else {
-          img = document.createElement('span');
-          img.className = 'thumb thumb-fallback thumb-fallback-' + (fallbackIndex % 4);
-          img.setAttribute('aria-hidden', 'true');
-        }
-        fallbackIndex += 1;
+        });
         img.width = 52;
         img.height = 52;
         var copy = document.createElement('div');
@@ -971,6 +986,7 @@
       requestModal.hidden = false;
       document.body.classList.add('request-lock');
       var field = document.getElementById('mar-search');
+      pendingCategory = category || '';
       if (field) {
         if (category) {
           field.value = category;
@@ -1005,11 +1021,6 @@
       filters.forEach(function (item) { item.setAttribute('aria-selected', item.getAttribute('data-range-filter') === value ? 'true' : 'false'); });
       var board = document.querySelector('.range-board');
       if (board) board.classList.toggle('is-filtered', value !== 'all');
-      groups.forEach(function (group) {
-        var inFilter = value === 'all' || group.getAttribute('data-range-group') === value;
-        var hasCard = Boolean(group.querySelector('.cat[data-category]:not([hidden]), .cat-cta'));
-        group.hidden = !inFilter || !hasCard;
-      });
       if (requestCats) {
         Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
           var photoCard = document.querySelector('.cat[data-category="' + chip.getAttribute('data-request-category') + '"]');
@@ -1019,6 +1030,12 @@
         });
         syncRequestCats();
       }
+      groups.forEach(function (group) {
+        var inFilter = value === 'all' || group.getAttribute('data-range-group') === value;
+        var hasPhotoCard = Boolean(group.querySelector('.cat[data-category]:not([hidden])'));
+        var hasChip = Boolean(requestCats && requestCats.querySelector('.request-cat[data-request-group="' + group.getAttribute('data-range-group') + '"]:not([hidden])'));
+        group.hidden = !inFilter || (!hasPhotoCard && !hasChip && !group.querySelector('.cat-cta'));
+      });
     };
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {

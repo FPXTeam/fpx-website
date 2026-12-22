@@ -424,10 +424,13 @@
         <div id="mar-catalogue-panel">
           <div class="field search-box">
             <label for="mar-search">Search</label>
-            <input id="mar-search" name="search" placeholder="Search verified New Zealand standard specs" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-controls="mar-cat-picks">
+            <input id="mar-search" name="search" placeholder="Search NZ standard specs" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-controls="mar-cat-picks">
             <div class="cat-picks" id="mar-cat-picks" role="listbox" aria-label="FPX catalogue products" hidden></div>
           </div>
-          <p class="req-empty" id="mar-catalogue-empty" hidden>No catalogue match for that search.</p>
+          <p class="req-empty" id="mar-catalogue-empty" hidden>No catalogue lines matched. Add this category to the request list, or build a spec.</p>
+          <p class="request-fallback" id="mar-category-fallback" hidden>
+            <button type="button" id="mar-add-category">Add this category to the request list</button>
+          </p>
           <p class="request-fallback"><button type="button" id="mar-show-spec">Can't find it? Build a spec</button></p>
         </div>
         <div id="mar-spec-panel" hidden>

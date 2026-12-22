@@ -123,7 +123,7 @@ const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValu
 const howToSteps = [
   ["Verified New Zealand Supply","Timber is checked against the specification before it is offered."],
   ["Live Stock or Request List","Browse live NZ stock and specials, or submit a spec request."],
-  ["Order in the FPX Portal","Upfront volume pricing, with fast checkout or quote approval."],
+  ["Order in FPX","Upfront volume pricing, with fast checkout or quote approval."],
   ["Delivery","Coordinated freight to yard or site, in New Zealand or by export."],
   ["Fast Reorder","Order history, deliveries, and saved specs in one portal."],
   ["Trade Support","Trade support continues after the order is placed."],

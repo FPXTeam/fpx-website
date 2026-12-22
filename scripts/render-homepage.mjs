@@ -142,7 +142,7 @@ if (!sourcingPage.includes("Domestic and export")) fail("FPX sourcing domestic a
 if (!sourcingPage.includes("Open a trade account for your business.")) fail("FPX sourcing trade account heading missing");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
-if (!home.includes("Search verified New Zealand standard specs") || !home.includes("Can't find it? Build a spec") || !home.includes("Truck and trailer")) fail("Request modal search or delivery fields missing");
+if (!home.includes("Search NZ standard specs") || !home.includes("Can't find it? Build a spec") || !home.includes("Truck and trailer")) fail("Request modal search or delivery fields missing");
 if (requestPage.includes("Choose a product type")) fail("Make a Request still asks to choose a product type");
 if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreated treatment");
 if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");

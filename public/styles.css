@@ -332,6 +332,11 @@ p{margin:0 0 14px}
   .timber-cards{grid-template-columns:1fr 1fr}
   .supply-route{grid-template-columns:1fr}
 }
+@media (max-width:640px){
+  .choice-grid,.truck-fields{grid-template-columns:1fr}
+  .choice-grid label,.truck-fields label{min-width:0}
+  .choice-grid label b,.truck-fields label b{white-space:normal;overflow-wrap:anywhere}
+}
 @media (max-width:600px){
   .timber-cards{grid-template-columns:1fr}
   .timber-card img{height:210px}
