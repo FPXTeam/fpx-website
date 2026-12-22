@@ -384,24 +384,17 @@ function publicProduct(record: AirtableRecord): PublicProduct | null {
 export async function publicProducts(query: string): Promise<{ configured: boolean; products: PublicProduct[] }> {
   const q = query.replace(/["\\]/g, "").trim().toLowerCase().slice(0, 80);
   if (q.length < 2) return { configured: Boolean(process.env.AIRTABLE_TOKEN), products: [] };
+  const formula = `AND(NOT({Hide from Marketplace}),FIND("${q}",LOWER({Product Description}&" "&{Nominal Size}&" "&{Grade}&" "&{Treatment})))`;
   const records = await airtable(PRODUCT_TABLE, {
-    filterByFormula: "NOT({Hide from Marketplace})",
-    maxRecords: "100",
-    pageSize: "100",
+    filterByFormula: formula,
+    maxRecords: "8",
     returnFieldsByFieldId: "true",
     "fields[]": PRODUCT_FIELDS,
-  }, 4);
+  });
   if (records === null) return { configured: false, products: [] };
   const products = records
-    .map((record) => {
-      const product = publicProduct(record);
-      if (!product) return null;
-      const fields = record.fields || {};
-      const haystack = [product.title, clean(fields[PRODUCT_SHORT_DESCRIPTION]), product.size, product.grade, product.treatment].join(" ").toLowerCase();
-      return haystack.includes(q) ? product : null;
-    })
-    .filter((product): product is PublicProduct => Boolean(product))
-    .slice(0, 8);
+    .map((record) => publicProduct(record))
+    .filter((product): product is PublicProduct => Boolean(product));
   return { configured: true, products };
 }
 
@@ -416,11 +409,11 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }, 2),
     airtable(PRODUCT_TABLE, {
       filterByFormula: "NOT({Hide from Marketplace})",
-      maxRecords: "100",
+      maxRecords: "500",
       pageSize: "100",
       returnFieldsByFieldId: "true",
       "fields[]": PRODUCT_FIELDS,
-    }, 4),
+    }, 5),
   ]);
   if (categoryRecords === null || productRecords === null) return { configured: false, categories: [] };
   const names = new Map<string, string>();
