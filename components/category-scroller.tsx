@@ -76,7 +76,7 @@ export function CategoryScroller({ group = "all" }: { group?: "all" | "building-
               {image ? (
                 <img src={image} alt={item.alt} width={700} height={450} loading="lazy" decoding="async" />
               ) : (
-                <span className="fpx-cat-placeholder" role="img" aria-label={item.alt}>{item.title}</span>
+                <span className="fpx-cat-placeholder" role="img" aria-label={item.alt} />
               )}
               <b>{item.title}</b>
             </a>

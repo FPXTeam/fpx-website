@@ -39,6 +39,7 @@ export type PublicLine = {
   treatment: string;
   availability: string;
   tone: "h12" | "h3" | "untreated";
+  photo: string;
 };
 
 export type PublicProduct = {
@@ -62,6 +63,18 @@ type Candidate = PublicLine & {
   key: string;
   category: string;
   rank: number;
+  productId: string;
+};
+
+type PhotoChoice = {
+  photo: string;
+  photoSource: PublicProduct["photoSource"];
+  attachmentId: string;
+};
+
+type ProductPhotoIndex = {
+  byId: Map<string, string>;
+  byTitle: Map<string, string>;
 };
 
 function clean(value: unknown): string {
@@ -83,14 +96,33 @@ function flattenAttachments(value: unknown): unknown[] {
   return value.flatMap((item) => flattenAttachments(item));
 }
 
-function attachmentUrl(value: unknown): string {
+function httpsUrl(value: unknown): string {
+  const url = String(value || "");
+  return url.startsWith("https://") ? url : "";
+}
+
+function attachmentChoice(value: unknown): { url: string; id: string } {
   for (const file of flattenAttachments(value)) {
     if (!file || typeof file !== "object") continue;
-    const record = file as { url?: unknown; thumbnails?: { large?: { url?: unknown } } };
-    const url = String(record.thumbnails?.large?.url || record.url || "");
-    if (url.startsWith("https://")) return url;
+    const record = file as {
+      id?: unknown;
+      url?: unknown;
+      thumbnails?: {
+        full?: { url?: unknown; width?: unknown; height?: unknown };
+        large?: { url?: unknown; width?: unknown; height?: unknown };
+      };
+    };
+    const full = httpsUrl(record.thumbnails?.full?.url);
+    const raw = httpsUrl(record.url);
+    const large = record.thumbnails?.large;
+    const largeUrl = httpsUrl(large?.url);
+    const largeWidth = Number(large?.width || 0);
+    const largeHeight = Number(large?.height || 0);
+    const largeIsSharp = Boolean(largeUrl) && largeWidth >= 512 && largeHeight >= 500;
+    const url = full || raw || (largeIsSharp ? largeUrl : "");
+    if (url) return { url, id: String(record.id || url) };
   }
-  return "";
+  return { url: "", id: "" };
 }
 
 function field(fields: Record<string, unknown>, ...names: string[]): unknown {
@@ -100,14 +132,30 @@ function field(fields: Record<string, unknown>, ...names: string[]): unknown {
   return undefined;
 }
 
+function photoChoice(fields: Record<string, unknown>): PhotoChoice {
+  const pieces = attachmentChoice(fields[PIECES_PHOTO]);
+  if (pieces.url) return { photo: pieces.url, photoSource: "pieces", attachmentId: pieces.id };
+  const lengthless = attachmentChoice(fields[LENGTHLESS_PHOTOS]);
+  if (lengthless.url) return { photo: lengthless.url, photoSource: "lengthless", attachmentId: lengthless.id };
+  const packet = attachmentChoice(fields[PACKET_PHOTO]);
+  if (packet.url) return { photo: packet.url, photoSource: "packet", attachmentId: packet.id };
+  return { photo: "", photoSource: "", attachmentId: "" };
+}
+
 export function productPhoto(fields: Record<string, unknown>): Pick<PublicProduct, "photo" | "photoSource"> {
-  const pieces = attachmentUrl(fields[PIECES_PHOTO]);
-  if (pieces) return { photo: pieces, photoSource: "pieces" };
-  const lengthless = attachmentUrl(fields[LENGTHLESS_PHOTOS]);
-  if (lengthless) return { photo: lengthless, photoSource: "lengthless" };
-  const packet = attachmentUrl(fields[PACKET_PHOTO]);
-  if (packet) return { photo: packet, photoSource: "packet" };
-  return { photo: "", photoSource: "" };
+  const choice = photoChoice(fields);
+  return { photo: choice.photo, photoSource: choice.photoSource };
+}
+
+function normaliseTitle(value: string): string {
+  return stripLength(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function stockAvailability(fields: Record<string, unknown>): string {
+  const packets = Number(fields["Packets Available to Add"] || 0);
+  const label = clean(fields["Catalogue Availability"]);
+  if (packets >= 99 || /^99\+?\s*packets?\b/i.test(label)) return "Available now";
+  return label;
 }
 
 function hiddenFlag(value: unknown): boolean {
@@ -224,7 +272,7 @@ function lineFromStock(record: AirtableRecord, availabilityLabel?: string): Cand
   const treatment = clean(fields["Treatment (from Product)"] || fields["Treatment"]);
   const grade = clean(fields["Grade (from Product)"] || fields["Grade"]);
   const length = clean(fields["Catalogue Length"] || fields["Length m"]);
-  const availability = clean(availabilityLabel || fields["Catalogue Availability"]);
+  const availability = availabilityLabel ? clean(availabilityLabel) : stockAvailability(fields);
   if (!title) return null;
   return {
     title: stripLength(title) || title,
@@ -233,9 +281,11 @@ function lineFromStock(record: AirtableRecord, availabilityLabel?: string): Cand
     treatment,
     availability,
     tone: tone(treatment),
+    photo: "",
     key: baseProductKey(fields, title, grade, treatment),
     category: categoryOf(fields, title, grade),
     rank: Number(fields["Packets Available to Add"] || 0),
+    productId: "",
   };
 }
 
@@ -248,7 +298,7 @@ function dedupe(lines: Candidate[]): Candidate[] {
   return [...best.values()];
 }
 
-function diversify(lines: Candidate[], limit = 4): PublicLine[] {
+function diversify(lines: Candidate[], limit = 4): Candidate[] {
   const groups = new Map<string, Candidate[]>();
   for (const line of lines) {
     const list = groups.get(line.category) || [];
@@ -268,14 +318,85 @@ function diversify(lines: Candidate[], limit = 4): PublicLine[] {
       if (picked.length === limit) break;
     }
   }
-  return picked.map(({ title, length, grade, treatment, availability, tone: lineTone }) => ({
-    title,
-    length,
-    grade,
-    treatment,
-    availability,
-    tone: lineTone,
-  }));
+  return picked;
+}
+
+function publicLine(line: Candidate): PublicLine {
+  return {
+    title: line.title,
+    length: line.length,
+    grade: line.grade,
+    treatment: line.treatment,
+    availability: line.availability,
+    tone: line.tone,
+    photo: line.photo,
+  };
+}
+
+function rememberLine(line: Candidate, usedKeys: Set<string>, usedCategories: Set<string>) {
+  usedKeys.add(line.key);
+  usedKeys.add(`title:${normaliseTitle(line.title)}`);
+  if (line.category) usedCategories.add(line.category);
+}
+
+function alreadyShown(line: Candidate, usedKeys: Set<string>): boolean {
+  return usedKeys.has(line.key) || usedKeys.has(`title:${normaliseTitle(line.title)}`);
+}
+
+function pickAcrossTabs(lines: Candidate[], usedKeys: Set<string>, usedCategories: Set<string>, limit = 4): PublicLine[] {
+  const available = collapseLengths(lines).filter((line) => !alreadyShown(line, usedKeys));
+  const fresh = available.filter((line) => !usedCategories.has(line.category));
+  const picked = diversify(fresh, limit);
+  if (picked.length < limit) {
+    const taken = new Set(picked.map((line) => line.key));
+    picked.push(...diversify(available.filter((line) => !taken.has(line.key)), limit - picked.length));
+  }
+  for (const line of picked) rememberLine(line, usedKeys, usedCategories);
+  return picked.map(publicLine);
+}
+
+async function loadProductPhotos(): Promise<ProductPhotoIndex> {
+  const records = await airtable(PRODUCT_TABLE, {
+    filterByFormula: "NOT({Hide from Marketplace})",
+    maxRecords: "500",
+    pageSize: "100",
+    returnFieldsByFieldId: "true",
+    "fields[]": PRODUCT_FIELDS,
+  }, 5);
+  const byId = new Map<string, string>();
+  const byTitle = new Map<string, string>();
+  if (!records) return { byId, byTitle };
+  for (const record of records) {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
+    const photo = productPhoto(fields).photo;
+    if (!photo) continue;
+    byId.set(record.id, photo);
+    const title = normaliseTitle(clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]));
+    if (title && !byTitle.has(title)) byTitle.set(title, photo);
+  }
+  return { byId, byTitle };
+}
+
+function photoForLine(fields: Record<string, unknown>, title: string, index: ProductPhotoIndex, productId = ""): string {
+  if (productId && index.byId.has(productId)) return index.byId.get(productId) || "";
+  const linked = field(fields, "Lengthless Product", "Lengthless Product ID", "FPX Product", "FPX Product ID", "Product");
+  const linkedId = Array.isArray(linked) ? clean(linked[0]) : clean(linked);
+  if (linkedId.startsWith("rec") && index.byId.has(linkedId)) return index.byId.get(linkedId) || "";
+  const key = normaliseTitle(title);
+  const exact = index.byTitle.get(key);
+  if (exact) return exact;
+  if (key.length < 12) return "";
+  let best = "";
+  let bestLength = 0;
+  for (const [candidate, photo] of index.byTitle) {
+    if (candidate.length < 12) continue;
+    if ((candidate.includes(key) || key.includes(candidate)) && candidate.length > bestLength) {
+      best = photo;
+      bestLength = candidate.length;
+    }
+  }
+  return best;
 }
 
 function collapseLengths(lines: Candidate[]): Candidate[] {
@@ -287,7 +408,7 @@ function collapseLengths(lines: Candidate[]): Candidate[] {
   }));
 }
 
-async function liveLines(formula: string, sortField: string, direction: "asc" | "desc"): Promise<PublicLine[] | null> {
+async function liveLines(formula: string, sortField: string, direction: "asc" | "desc"): Promise<Candidate[] | null> {
   const records = await airtableFields(STOCK_TABLE, {
     filterByFormula: formula,
     maxRecords: "100",
@@ -308,11 +429,19 @@ async function liveLines(formula: string, sortField: string, direction: "asc" | 
     ],
   }, 3);
   if (records === null) return null;
-  const lines = records.map((record) => lineFromStock(record)).filter((line): line is Candidate => Boolean(line));
-  return diversify(collapseLengths(lines));
+  const lines: Candidate[] = [];
+  for (const record of records) {
+    const line = lineFromStock(record);
+    if (!line) continue;
+    const fields = record.fields || {};
+    const linked = field(fields, "Lengthless Product", "FPX Product", "FPX Product ID", "Product");
+    const productId = Array.isArray(linked) ? clean(linked[0]) : clean(linked);
+    lines.push({ ...line, productId: productId.startsWith("rec") ? productId : "" });
+  }
+  return lines;
 }
 
-async function incomingLines(): Promise<PublicLine[] | null> {
+async function incomingLines(): Promise<Candidate[] | null> {
   const rows = await airtable(INCOMING_TABLE, {
     maxRecords: "100",
     pageSize: "100",
@@ -348,21 +477,36 @@ async function incomingLines(): Promise<PublicLine[] | null> {
       "Packets Available to Add": packets,
     };
     const line = lineFromStock({ id: row.id, fields }, availability);
-    if (line) lines.push({ ...line, rank: days > 0 ? 1000 - days : packets });
+    if (line) lines.push({ ...line, productId: product.id, rank: days > 0 ? 1000 - days : packets });
   }
-  return diversify(collapseLengths(lines));
+  return lines;
+}
+
+function withPhotos(lines: Candidate[], index: ProductPhotoIndex): Candidate[] {
+  return lines.map((line) => ({
+    ...line,
+    photo: photoForLine({}, line.title, index, line.productId),
+  }));
 }
 
 export async function publicWeek() {
-  const [stock, specials, incoming] = await Promise.all([
+  const [stock, specials, incoming, photos] = await Promise.all([
     liveLines("AND({Status}='Live',{Packets Available to Add}>0,{Specials Filter Flag}=0)", "Packets Available to Add", "desc"),
     liveLines("AND({Status}='Live',{Packets Available to Add}>0,{Specials Filter Flag}=1)", "Packets Available to Add", "desc"),
     incomingLines(),
+    loadProductPhotos(),
   ]);
   if (stock === null || specials === null || incoming === null) {
     return { configured: false, stock: [] as PublicLine[], specials: [] as PublicLine[], incoming: [] as PublicLine[] };
   }
-  return { configured: true, stock, specials, incoming };
+  const usedKeys = new Set<string>();
+  const usedCategories = new Set<string>();
+  return {
+    configured: true,
+    stock: pickAcrossTabs(withPhotos(stock, photos), usedKeys, usedCategories),
+    incoming: pickAcrossTabs(withPhotos(incoming, photos), usedKeys, usedCategories),
+    specials: pickAcrossTabs(withPhotos(specials, photos), usedKeys, usedCategories),
+  };
 }
 
 function publicProduct(record: AirtableRecord): PublicProduct | null {
@@ -423,21 +567,32 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const name = clean(fields[CATEGORY_NAME]);
     if (name) names.set(record.id, name);
   }
-  const best = new Map<string, CategoryPhoto>();
   const rank = (source: PublicProduct["photoSource"]) => source === "pieces" ? 3 : source === "lengthless" ? 2 : source === "packet" ? 1 : 0;
+  const candidates = new Map<string, PhotoChoice[]>();
   for (const record of productRecords) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const photo = productPhoto(fields);
+    const photo = photoChoice(fields);
     if (!photo.photo) continue;
     for (const categoryId of linkedIds(fields[PRODUCT_CATEGORIES])) {
       const category = names.get(categoryId);
       if (!category) continue;
-      const current = best.get(category);
-      if (!current || rank(photo.photoSource) > rank(current.photoSource)) {
-        best.set(category, { category, photo: photo.photo, photoSource: photo.photoSource });
-      }
+      const list = candidates.get(category) || [];
+      list.push(photo);
+      candidates.set(category, list);
     }
   }
-  return { configured: true, categories: [...best.values()] };
+  const usedUrls = new Set<string>();
+  const usedAttachmentIds = new Set<string>();
+  const assigned = new Map<string, CategoryPhoto>();
+  const categories = [...candidates.keys()].sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
+  for (const category of categories) {
+    const options = [...(candidates.get(category) || [])].sort((left, right) => rank(right.photoSource) - rank(left.photoSource));
+    const choice = options.find((item) => !usedUrls.has(item.photo) && !usedAttachmentIds.has(item.attachmentId));
+    if (!choice) continue;
+    usedUrls.add(choice.photo);
+    if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
+    assigned.set(category, { category, photo: choice.photo, photoSource: choice.photoSource });
+  }
+  return { configured: true, categories: [...assigned.values()] };
 }

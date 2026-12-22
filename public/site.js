@@ -371,7 +371,8 @@
         var li = document.createElement('li');
         var copy = document.createElement('div');
         copy.innerHTML = '<b></b><small></small>';
-        copy.querySelector('b').textContent = (item.productType || 'Timber') + ' · ' + item.profile + ' · ' + item.quantity;
+        var heading = item.productType && item.productType !== item.profile ? item.productType : (item.profile || item.productType || 'Timber');
+        copy.querySelector('b').textContent = [heading, item.profile && item.profile !== heading ? item.profile : '', item.quantity].filter(Boolean).join(' · ');
         copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths, item.notes].filter(Boolean).join(' · ') || 'No extra detail';
         li.appendChild(copy);
         if (target === marList) {
@@ -658,8 +659,11 @@
         item.className = 'item';
         var img = document.createElement('img');
         img.className = 'thumb';
-        img.src = tone[0];
-        img.alt = tone[1];
+        img.src = line.photo || tone[0];
+        img.alt = line.photo ? (line.title || 'Timber piece') : tone[1];
+        img.addEventListener('error', function () {
+          if (img.src.indexOf(tone[0]) === -1) img.src = tone[0];
+        });
         img.width = 52;
         img.height = 52;
         var copy = document.createElement('div');
@@ -772,9 +776,10 @@
           var li = document.createElement('li');
           var copy = document.createElement('div');
           var title = document.createElement('b');
-          title.textContent = item.productType || item.profile;
+          var heading = item.productType && item.productType !== item.profile ? item.productType : (item.profile || item.productType);
+          title.textContent = heading;
           var small = document.createElement('small');
-          small.textContent = [item.profile, item.grade, item.treatment, item.lengths, item.quantity, item.notes].filter(Boolean).join(' · ');
+          small.textContent = [item.profile && item.profile !== heading ? item.profile : '', item.grade, item.treatment, item.lengths, item.quantity, item.notes].filter(Boolean).join(' · ');
           copy.appendChild(title);
           copy.appendChild(small);
           var remove = document.createElement('button');
@@ -959,10 +964,27 @@
 
     var sticky = document.getElementById('sticky-cta');
     var hero = document.querySelector('.hero');
+    var searchField = document.getElementById('home-search');
+    var searchResults = document.getElementById('home-results');
+    var heroAway = false;
+    var syncSticky = function () {
+      var searchOpen = Boolean(searchField && (document.activeElement === searchField || (searchResults && !searchResults.hidden)));
+      document.body.classList.toggle('search-open', searchOpen);
+      if (sticky) sticky.classList.toggle('show', heroAway && !searchOpen);
+    };
     if (sticky && hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        sticky.classList.toggle('show', !entries[0].isIntersecting);
+        heroAway = !entries[0].isIntersecting;
+        syncSticky();
       }).observe(hero);
+    }
+    if (searchField) {
+      searchField.addEventListener('focus', syncSticky);
+      searchField.addEventListener('blur', function () { window.setTimeout(syncSticky, 120); });
+      searchField.addEventListener('input', syncSticky);
+    }
+    if (searchResults && 'MutationObserver' in window) {
+      new MutationObserver(syncSticky).observe(searchResults, { attributes: true, attributeFilter: ['hidden'], childList: true });
     }
   }
 })();

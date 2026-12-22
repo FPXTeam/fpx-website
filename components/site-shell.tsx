@@ -34,8 +34,8 @@ export function Header(){
         <Link href="/contact-us">Contact</Link>
       </nav>
       <div className="george-nav-actions">
-        <a className="george-login" href="https://app.fpx.nz/sign-in">Login</a>
-        <a className="george-access" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+        <a className="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
+        <a className="george-access" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
       </div>
       <details className="george-mobile-menu">
         <summary aria-label="Open navigation"><span className="george-hamburger"><i/><i/><i/></span></summary>
@@ -52,8 +52,8 @@ export function Header(){
             <Link href="/contact-us">Contact</Link>
           </nav>
           <div className="george-mobile-actions">
-            <a href="https://app.fpx.nz/sign-in">Login</a>
-            <a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+            <a href="https://app.fpx.nz/sign-in">Sign in</a>
+            <a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
           </div>
         </div>
       </details>
@@ -66,7 +66,7 @@ export function Footer(){
     <div className="george-wrap">
       <div className="george-footer-grid">
         <div className="george-footer-brand">
-          <Image src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="FPX" width={96} height={96} sizes="52px"/>
+          <Image src="/images/fpx-logo-horizontal-original.png" alt="FPX" width={160} height={72} sizes="140px"/>
           <p>FPX is how you buy and manage New Zealand timber.</p>
           <p>Supplying New Zealand timber since 1988.</p>
         </div>
