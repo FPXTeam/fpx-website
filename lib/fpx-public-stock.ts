@@ -711,11 +711,10 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }, 2),
     airtable(PRODUCT_TABLE, {
       filterByFormula: "NOT({Hide from Marketplace})",
-      maxRecords: "500",
       pageSize: "100",
       returnFieldsByFieldId: "true",
       "fields[]": PRODUCT_FIELDS,
-    }, 5),
+    }, 20),
   ]);
   if (categoryRecords === null || productRecords === null) return { configured: false, categories: [] };
   const names = new Map<string, string>();
