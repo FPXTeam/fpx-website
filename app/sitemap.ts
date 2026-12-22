@@ -4,14 +4,13 @@ const base = "https://www.fpx.nz";
 
 const pages = [
   { path:"", modified:"2026-12-18", changeFrequency:"weekly" as const, priority:1 },
-  { path:"/fpx-sourcing", modified:"2026-12-18", changeFrequency:"weekly" as const, priority:.9 },
+  { path:"/how-fpx-works", modified:"2026-12-22", changeFrequency:"weekly" as const, priority:.9 },
+  { path:"/products", modified:"2026-12-22", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/make-a-request", modified:"2026-12-19", changeFrequency:"weekly" as const, priority:.9 },
-  { path:"/timber", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/manufacturing", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/building-construction", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/outdoor-landscaping", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/dunnage", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
-  { path:"/how-fpx-works", modified:"2026-10-29", changeFrequency:"monthly" as const, priority:.8 },
   { path:"/our-customers", modified:"2026-10-29", changeFrequency:"monthly" as const, priority:.7 },
   { path:"/about-us", modified:"2026-10-29", changeFrequency:"monthly" as const, priority:.7 },
   { path:"/contact-us", modified:"2026-10-29", changeFrequency:"monthly" as const, priority:.7 },

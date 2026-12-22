@@ -121,6 +121,8 @@ if (home.includes("Export Buyers") || home.includes("Sample lines") || home.incl
 if (!home.includes(">Price<") || !home.includes(">Speed<") || !home.includes(">Ease<") || !home.includes(">Trust<") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="home-request"') || !home.includes("+ Add product") || !home.includes('id="week-status"')) fail("Homepage request list or live stock widget missing");
+if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX works to /fpx-sourcing");
+if (!home.includes('href="/how-fpx-works"')) fail("Homepage How FPX works link missing");
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
 if (!home.includes("The FPX portal at fpx.nz")) fail("Homepage FPX portal copy missing");
 const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");
@@ -138,6 +140,8 @@ if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreate
 if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");
 if (requestPage.includes("Latest acceptable delivery date") || requestPage.includes("Required delivery date")) fail("Make a Request still has split delivery dates");
 if (requestPage.includes("mailto:")) fail("Make a Request must not use a mailto fallback");
+if (requestPage.includes("Timber Range") || requestPage.includes('href="/timber"') || requestPage.includes('href="/fpx-sourcing"')) fail("Make a Request still uses Timber Range or the old How FPX works link");
+if (!requestPage.includes('href="/products">Products') || !requestPage.includes('href="/how-fpx-works"')) fail("Make a Request footer links missing");
 if (!home.includes("<footer") || !home.includes('href="https://app.fpx.nz/sign-in"')) fail("Homepage footer or Login link missing");
 for (const legacy of ["george-polish.css", "george-mobile-pass.css", "george-mobile-nav.css", "george-mobile-experience.css", "george-header-sticky.css", "george-enhancements.js", "source-flow-fix.css"]) {
   if (home.includes(legacy)) fail(`Homepage still references ${legacy}`);

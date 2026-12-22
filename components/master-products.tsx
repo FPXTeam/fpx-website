@@ -223,7 +223,7 @@ export function ProductGroupPage({slug}:{slug:string}){
     "manufacturing":[
       ["RADIATA PINE","How growth and environment shape Radiata Pine","/timber-growth-rings"],
       ["KILN DRYING","Moisture content and kiln-drying methods","/the-science-of-kiln-drying"],
-      ["SOURCING","How to source a specific timber requirement","/fpx-sourcing"]
+      ["SOURCING","How to source a specific timber requirement","/how-fpx-works"]
     ],
     "building-construction":[
       ["KILN DRYING","Moisture content and kiln-drying methods","/the-science-of-kiln-drying"],
@@ -232,11 +232,11 @@ export function ProductGroupPage({slug}:{slug:string}){
     ],
     "outdoor-landscaping":[
       ["RADIATA PINE","Understand Radiata Pine characteristics","/timber-growth-rings"],
-      ["SOURCING","How to source timber through FPX","/fpx-sourcing"],
+      ["SOURCING","How to source timber through FPX","/how-fpx-works"],
       ["QUESTIONS","Answers about requests, offers and orders","/frequently-asked-questions"]
     ],
     "dunnage":[
-      ["SOURCING","How to source a specific dunnage requirement","/fpx-sourcing"],
+      ["SOURCING","How to source a specific dunnage requirement","/how-fpx-works"],
       ["QUESTIONS","Answers about FPX sourcing and requests","/frequently-asked-questions"],
       ["TIMBER RANGE","Explore all FPX timber range","/timber"]
     ]

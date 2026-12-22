@@ -19,7 +19,7 @@ export function Header(){
         <Image src="/images/fpx-logo-horizontal-original.png" alt="FPX" width={160} height={72} sizes="(max-width: 600px) 96px, 109px"/>
       </a>
       <nav className="george-links" aria-label="Primary navigation">
-        <Link href="/fpx-sourcing">How FPX works</Link>
+        <Link href="/how-fpx-works">How FPX works</Link>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
         <a href="/make-a-request">Make a Request</a>
         <Link href="/products">Products</Link>
@@ -41,7 +41,7 @@ export function Header(){
         <summary aria-label="Open navigation"><span className="george-hamburger"><i/><i/><i/></span></summary>
         <div className="george-mobile-panel">
           <nav aria-label="Mobile navigation">
-            <Link href="/fpx-sourcing">How FPX works</Link>
+            <Link href="/how-fpx-works">How FPX works</Link>
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/make-a-request">Make a Request</a>
             <Link href="/products">Products</Link>
@@ -70,7 +70,7 @@ export function Footer(){
           <p>FPX is how you buy and manage New Zealand timber.</p>
           <p>Supplying New Zealand timber since 1988.</p>
         </div>
-        <div className="george-footer-col"><h2>FPX</h2><Link href="/fpx-sourcing">How FPX works</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/products">Products</Link></div>
+        <div className="george-footer-col"><h2>FPX</h2><Link href="/how-fpx-works">How FPX works</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/products">Products</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>
         <div className="george-footer-col"><h2>COMPANY</h2><Link href="/about-us">About Us</Link><Link href="/contact-us">Contact</Link><a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a href="https://app.fpx.nz/sign-in">Login</a></div>
       </div>

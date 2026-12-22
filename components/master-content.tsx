@@ -81,7 +81,7 @@ export function ResourcesPage(){
 
 const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[]>={
   "What is FPX?":[
-    {label:"How FPX works",href:"/fpx-sourcing"},
+    {label:"How FPX works",href:"/how-fpx-works"},
     {label:"How FPX works",href:"/how-fpx-works"}
   ],
   "Do I need an FPX account to explore timber?":[
@@ -105,7 +105,7 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
-    {label:"How FPX works",href:"/fpx-sourcing"},
+    {label:"How FPX works",href:"/how-fpx-works"},
     {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
   ],
   "What does Sign up for a trade account do?":[
@@ -309,7 +309,7 @@ function RadiataPineArticle(){
         <span>06 · SOURCING</span>
         <h2>Sourcing Radiata Pine<br/><em>in a Digital Market</em></h2>
       </div>
-      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/fpx-sourcing">Explore FPX</Link></div>
+      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/how-fpx-works">Explore FPX</Link></div>
     </section>
 
     <section id="radiata-conclusion" className="ria-conclusion">
@@ -325,7 +325,7 @@ function RadiataPineArticle(){
     </section>
 
     <section className="ria-next">
-      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/timber">Explore timber range</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/fpx-sourcing">How FPX works</Link></nav></div>
+      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/products">Products</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/how-fpx-works">How FPX works</Link></nav></div>
       <Link href="/the-science-of-kiln-drying">Read next</Link>
     </section>
   </article>;

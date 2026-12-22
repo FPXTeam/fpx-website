@@ -17,7 +17,8 @@
 .fpi-news-grid::-webkit-scrollbar{display:none}
 .fpi-news-card{flex:0 0 calc((100% - 20px) / 2);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:0;overflow:hidden;background:#f6f7f3;border:1px solid #dce4dd;border-radius:18px;text-decoration:none;color:#183326;padding:0;transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
 .fpi-news-cover{width:100%;aspect-ratio:16/9;background:#eef2ee;overflow:hidden;border-bottom:1px solid #dce4dd}
-.fpi-news-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.fpi-news-cover img{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+.fpi-news-card-text{min-height:220px}
 .fpi-news-card-content{display:flex;flex-direction:column;justify-content:space-between;gap:30px;flex:1;padding:28px 30px 30px;min-height:300px}
 .fpi-news-card:hover,.fpi-news-card:focus-visible{transform:translateY(-3px);border-color:#3d984d;box-shadow:0 16px 40px rgba(12,42,22,.10)}
 .fpi-card-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#517c61}

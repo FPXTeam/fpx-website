@@ -61,7 +61,7 @@ function PlatformStory(){
       <Eyebrow>FPX SOURCING</Eyebrow>
       <h2>Two ways to source.<br/><span className="headline-accent">One place to start.</span></h2>
       <p>Browse timber already available through FPX, or submit a requirement when the product, specification or quantity you need is not listed. New visitors can start without registering first.</p>
-      <Link href="/fpx-sourcing">See how FPX sourcing works</Link>
+      <Link href="/how-fpx-works">See how FPX sourcing works</Link>
     </div>
     <div className="fpx-route-showcase" aria-label="Ways to source timber through FPX">
       {routes.map((route,i)=><a href={route[2]} key={route[0]} className="fpx-route-card">

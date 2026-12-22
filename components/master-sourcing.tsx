@@ -77,7 +77,7 @@ export function SourceTimberPage(){return <>
         <h2>Tell us what you need.</h2>
         <p>Submit a specific timber requirement when the product, specification or quantity you need is not listed or currently available.</p>
         <div className="pst-route-points">
-          <div><h3>From the timber range</h3><p>Start with a known product or application and provide the specification and quantity required.</p></div>
+          <div><h3>From the product list</h3><p>Start with a known product and provide the specification and quantity required.</p></div>
           <div><h3>Specific requirement</h3><p>Submit the detail you know, including delivery requirements and timing where relevant.</p></div>
         </div>
       </div>

@@ -60,13 +60,13 @@ const articleCitations:Record<string,string[]> = {
 };
 
 const pageMeta: Record<MasterPage, PageMeta> = {
-  timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
+  timber: { title: "Products for New Zealand Trade Buyers", description: "Browse FPX products and check current listings, or submit a specific grade or product requirement for FPX to source.", canonical: "/products" },
   products: { title: "Products for New Zealand Trade Buyers", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
-  "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/fpx-sourcing" },
+  "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
   "how-fpx-works": { title: "How FPX Timber Sourcing Works", description: "Browse current timber listings or send FPX a request without an account. Approved customers can use the FPX portal for quotes and orders." },
   "our-customers": { title: "Who Uses FPX | Commercial Timber Buyers", description: "See how FPX helps wood processors plan supply, timber merchants fill gaps and commercial buyers source timber for projects." },
   "saw-point": { title: "Saw Point | New Zealand Timber Updates", description: "Read Saw Point by George Harman for selected timber industry developments and subscribe for updates from FPX." },
@@ -260,7 +260,7 @@ function pageSchema(slug: string) {
 }
 
 const legacyRedirects: Record<string,string> = {
-  "source-timber": "/fpx-sourcing",
+  "source-timber": "/how-fpx-works",
   "timber": "/products",
   "industry-resources": "/industry-insights",
   "faq": "/frequently-asked-questions",

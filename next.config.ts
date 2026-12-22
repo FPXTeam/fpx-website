@@ -3,7 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   trailingSlash: false,
   outputFileTracingIncludes: {
-    "/fpx-sourcing": ["./content/redesign/fpx-sourcing.html"],
     "/make-a-request": ["./content/redesign/make-a-request.html"],
   },
   images: {
@@ -19,6 +18,8 @@ const nextConfig: NextConfig = {
       { source: "/insights", destination: "/industry-insights", statusCode: 301 },
       { source: "/timber-range", destination: "/products", statusCode: 301 },
       { source: "/timber", destination: "/products", statusCode: 301 },
+      { source: "/fpx-sourcing", destination: "/how-fpx-works", statusCode: 301 },
+      { source: "/about", destination: "/about-us", statusCode: 301 },
       { source: "/george-seamless.html", destination: "/", permanent: true },
       { source: "/george-mockup.html", destination: "/", permanent: true },
       { source: "/faq", destination: "/frequently-asked-questions", permanent: true },
@@ -27,8 +28,8 @@ const nextConfig: NextConfig = {
       { source: "/inventory-management-system", destination: "/our-customers", permanent: true },
       { source: "/pruned-and-unpruned-radiata-pine", destination: "/timber-growth-rings", permanent: true },
       { source: "/about-us-3", destination: "/about-us", permanent: true },
-      { source: "/our-services", destination: "/fpx-sourcing", permanent: true },
-      { source: "/our-services-3", destination: "/fpx-sourcing", permanent: true },
+      { source: "/our-services", destination: "/how-fpx-works", permanent: true },
+      { source: "/our-services-3", destination: "/how-fpx-works", permanent: true },
       { source: "/contact-us-3", destination: "/contact-us", permanent: true },
       { source: "/our-customers-3", destination: "/our-customers", permanent: true },
       { source: "/timber-buyers-and-contractors", destination: "/our-customers", permanent: true },
@@ -38,7 +39,7 @@ const nextConfig: NextConfig = {
       { source: "/other-timber-businesses", destination: "/our-customers", permanent: true },
       { source: "/sawmills-and-primary-processors", destination: "/our-customers", permanent: true },
       { source: "/fpx-operations", destination: "/how-fpx-works", permanent: true },
-      { source: "/marketplace", destination: "/fpx-sourcing", permanent: true },
+      { source: "/marketplace", destination: "/how-fpx-works", permanent: true },
       { source: "/request-a-demo", destination: "/contact-us", permanent: true },
       { source: "/special-reports/the-science-of-kiln-drying-radiata-pine", destination: "/the-science-of-kiln-drying", permanent: true },
     ];

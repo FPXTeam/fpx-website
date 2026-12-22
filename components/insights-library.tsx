@@ -112,10 +112,10 @@ export function InsightsLibrary() {
           </div>
         </div>
         <div className="fpi-news-grid" role="region" aria-roledescription="carousel" aria-label="Saw Point Timber News" ref={newsTrack} onScroll={updateNewsPosition}>
-          {filteredNews.map(issue => <Link className="fpi-news-card" href={issue.href} target={issue.external?"_blank":undefined} rel={issue.external?"noopener noreferrer":undefined} key={issue.issue} role="group" aria-roledescription="slide" aria-label={`Saw Point Issue ${issue.issue}`}>
-            <div className="fpi-news-cover">
-              <Image src={issue.coverImage} alt={issue.coverAlt} width={1280} height={720} sizes="(max-width: 720px) 88vw, 48vw" unoptimized/>
-            </div>
+          {filteredNews.map(issue => <Link className={issue.coverImage ? "fpi-news-card" : "fpi-news-card fpi-news-card-text"} href={issue.href} target={issue.external?"_blank":undefined} rel={issue.external?"noopener noreferrer":undefined} key={issue.issue} role="group" aria-roledescription="slide" aria-label={`Saw Point Issue ${issue.issue}`}>
+            {issue.coverImage ? <div className="fpi-news-cover">
+              <Image src={issue.coverImage} alt={issue.coverAlt || `Saw Point Issue ${issue.issue} cover`} width={1280} height={720} sizes="(max-width: 720px) 88vw, 48vw" unoptimized/>
+            </div> : null}
             <div className="fpi-news-card-content">
               <div className="fpi-card-top"><span>SAW POINT · ISSUE {issue.issue}</span><span>{issue.month.toUpperCase()} {issue.year}</span></div>
               <div className="fpi-news-card-body">
