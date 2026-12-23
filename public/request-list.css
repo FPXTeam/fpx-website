@@ -11,6 +11,15 @@
 .request-sheet-head h2{margin:6px 48px 10px 0;font:800 28px/1.15 Montserrat,sans-serif;color:#0f172a}
 .request-modal-close{position:absolute;top:16px;right:16px;width:40px;height:40px;border:1px solid #cbd5e1;border-radius:999px;background:#fff;color:#0f172a;font-size:22px;line-height:1;cursor:pointer}
 .request-steps{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:0;list-style:none}
+.step-short{display:none}
+.phone-row{display:flex;gap:8px;align-items:stretch}
+.phone-row input[name="phoneCode"]{width:72px;min-width:72px;flex:0 0 72px;text-align:center}
+a.trade-legal{color:#14532d;text-decoration:underline;font-weight:700}
+body.page-v3 a.trade-legal{color:#14532d;text-decoration:underline}
+.request-modal input[type="radio"],.request-modal input[type="checkbox"],.trade-form input[type="radio"],.trade-form input[type="checkbox"]{accent-color:#14532d}
+.trade-checks label{align-items:flex-start}
+.trade-checks input{margin-top:3px}
+.request-size-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .request-steps button{border:0;background:transparent;padding:6px 0;min-height:44px;font:700 13px/1.2 Open Sans,sans-serif;color:#475569;cursor:pointer;white-space:nowrap}
 .request-steps button.is-active{color:#0f172a;box-shadow:inset 0 -2px 0 #14532d}
 .request-steps button.is-done{color:#14532d}
@@ -94,9 +103,14 @@
   .request-modal-panel{width:min(640px,100%);height:min(92dvh,900px);border-radius:16px}
 }
 @media (max-width:640px){
-  .request-sheet-head{padding:12px 16px 8px}
-  .request-sheet-head h2{font-size:24px;margin-bottom:6px}
-  .request-steps button{min-height:36px}
+  .request-sheet-head{padding:10px 14px 8px}
+  .request-sheet-head h2{font-size:22px;margin:4px 44px 6px 0}
+  .request-steps{flex-wrap:nowrap;gap:8px;margin-bottom:6px}
+  .request-steps button{min-height:32px;padding:2px 0;font-size:12px}
+  .step-full{display:none}
+  .step-short{display:inline}
+  .request-account-bar{gap:6px;font-size:12px}
+  .request-account-bar a{min-height:32px;padding:0 10px}
   .request-sheet.is-done .request-sheet-head{position:static;padding:12px 16px 8px}
   .request-sheet.is-done .request-sheet-head h2{font-size:22px;margin-bottom:6px}
   .request-sheet.is-done .request-steps{margin-bottom:4px}

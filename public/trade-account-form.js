@@ -41,7 +41,7 @@
       field('firstName', 'First name', 'text', true, prefill.firstName) +
       field('lastName', 'Last name', 'text', true, prefill.lastName) +
       field('email', 'Business email', 'email', true, prefill.email) +
-      '<div class="request-field"><label for="ta-phone">Phone</label><div style="display:flex;gap:8px"><span class="request-chip" style="min-height:44px;align-items:center">+64</span><input id="ta-phone" name="phone" type="tel" value="' + String(prefill.phone || '').replace(/^\+64\s*/, '').replace(/"/g, '&quot;') + '"></div></div>' +
+      '<div class="request-field"><label for="ta-phone">Phone</label><div class="phone-row"><input id="ta-phone-code" name="phoneCode" value="+64" aria-label="Country code" inputmode="tel"><input id="ta-phone" name="phone" type="tel" value="' + String(prefill.phone || '').replace(/^\+\d+\s*/, '').replace(/"/g, '&quot;') + '"></div></div>' +
       '</section>' +
       '<section class="trade-section"><h3><span class="trade-num">02</span>Your business</h3>' +
       field('businessName', 'Business name', 'text', true, prefill.businessName) +
@@ -81,7 +81,7 @@
       '</section>' +
       '<section class="trade-section"><h3><span class="trade-num">06</span>Terms and request access</h3>' +
       '<div class="trade-checks">' +
-      '<label><input type="checkbox" name="agreeTerms"> <span>I agree to the FPX <a href="/terms-and-conditions">terms</a> and <a href="/privacy-policy">privacy policy</a>.</span></label>' +
+      '<label><input type="checkbox" name="agreeTerms"> <span>I agree to the FPX <a class="trade-legal" href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">terms</a> and <a class="trade-legal" href="/privacy-policy" target="_blank" rel="noopener noreferrer">privacy policy</a>.</span></label>' +
       '<p class="request-error" data-error-for="agreeTerms" hidden></p>' +
       '<label><input type="checkbox" name="agreeMarketing"> <span>Send me occasional FPX updates.</span></label>' +
       '</div>' +
@@ -130,7 +130,7 @@
         firstName: String(data.get('firstName') || '').trim(),
         lastName: String(data.get('lastName') || '').trim(),
         email: String(data.get('email') || '').trim(),
-        phone: String(data.get('phone') || '').trim() ? '+64 ' + String(data.get('phone') || '').trim() : '',
+        phone: String(data.get('phone') || '').trim() ? String(data.get('phoneCode') || '+64').trim() + ' ' + String(data.get('phone') || '').trim() : '',
         businessName: String(data.get('businessName') || '').trim(),
         companyWebsite: String(data.get('companyWebsite') || '').trim(),
         businessAddress: String(data.get('businessAddress') || '').trim(),

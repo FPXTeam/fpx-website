@@ -24,6 +24,12 @@ test("step 3 hides the empty sticky footer and keeps the confirmation in the scr
   assert.match(tradeJs, /fpx-trade-account-submitted/);
 });
 
+test("continue can save an open spec instead of failing silently", () => {
+  assert.match(requestJs, /builderOpen && builderMode === 'spec' && !commitSpec\(\)/);
+  assert.match(requestJs, /Width \(mm\)/);
+  assert.match(requestJs, /treated-fields/);
+});
+
 test("domestic delivery does not prefill an export port", () => {
   assert.equal(requestJs.includes("destinationPort || 'Shanghai, China'"), false);
   assert.equal(requestJs.includes("saved.destinationPort || 'Shanghai, China'"), false);

@@ -11,7 +11,7 @@
   var selected = null;
   var editing = -1;
   var result = null;
-  var details = { supplyRoute: 'New Zealand delivery', location: '', destinationPort: '', requestedDate: '', truckAccess: 'Truck and trailer', forklift: '', firstName: '', lastName: '', business: '', email: '', phone: '', notes: '' };
+  var details = { supplyRoute: 'New Zealand delivery', location: '', destinationPort: '', requestedDate: '', truckAccess: 'Truck and trailer', forklift: '', firstName: '', lastName: '', business: '', email: '', phoneCode: '+64', phone: '', notes: '' };
   var ports = ['Shanghai, China','Qingdao, China','Ningbo, China','Tianjin, China','Shenzhen, China','Guangzhou, China','Xiamen, China','Dalian, China','Busan, South Korea','Tokyo, Japan','Singapore','Port Klang, Malaysia','Ho Chi Minh City, Vietnam','Jebel Ali, United Arab Emirates','Sydney, Australia','Melbourne, Australia','Los Angeles, United States','Rotterdam, Netherlands'];
 
   var title = document.getElementById('mar-title');
@@ -25,8 +25,28 @@
     });
   }
   function countLabel(n) { return n === 1 ? '1 item' : n + ' items'; }
+  function parseSize(size) {
+    var match = String(size || '').trim().match(/^(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)/i);
+    return { width: match ? match[1] : '', thickness: match ? match[2] : '' };
+  }
+  function formatTreatment(choice, type, preservative) {
+    if (choice === 'Untreated') return 'Untreated';
+    if (choice !== 'Treated') return 'Not sure yet';
+    var hazard = type && type !== 'Not sure' ? type : '';
+    var finish = preservative && preservative !== 'Not sure' ? preservative : '';
+    return [hazard, finish].filter(Boolean).join(' ') || 'Treated';
+  }
+  function unitLabel(unit, quantity) {
+    var one = Number(quantity) === 1;
+    if (unit === 'Packets') return one ? 'Packet' : 'Packets';
+    if (unit === 'Pieces') return one ? 'Piece' : 'Pieces';
+    if (unit === 'Loads') return one ? 'Load' : 'Loads';
+    if (unit === 'LM' || unit === 'Lengths' || unit === 'Length') return one ? 'Length' : 'Lengths';
+    return unit;
+  }
   function specLine(item) {
-    return [item.profile, item.grade, item.treatment, item.length].filter(Boolean).join(' · ');
+    var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
+    return [item.profile, grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', item.length && item.length !== 'Random lengths' ? item.length : ''].filter(Boolean).join(' · ');
   }
   function formatQuantity(quantity, unit) {
     var amount = String(quantity || '').trim();
@@ -38,7 +58,9 @@
     return amount ? amount + ' ' + label : label;
   }
   function receiptLine(item) {
-    var parts = [item.name, item.profile, item.grade, item.treatment, item.length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
+    var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
+    var length = item.length && item.length !== 'Random lengths' ? item.length : '';
+    var parts = [item.name, item.profile, grade, item.treatment, length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
     return parts.filter(function (part, index) { return part !== parts[index - 1]; }).join(' · ');
   }
   function thumb(item) {
@@ -54,8 +76,15 @@
         name: item.name || item.productType || item.profile || 'Timber',
         productType: item.productType || item.name || 'Timber',
         profile: item.profile || '',
+        width: item.width || parseSize(item.profile || '').width,
+        thickness: item.thickness || parseSize(item.profile || '').thickness,
         grade: item.grade || '',
         treatment: item.treatment || '',
+        treatmentChoice: item.treatmentChoice || '',
+        treatmentType: item.treatmentType || '',
+        preservative: item.preservative || '',
+        dryness: item.dryness || '',
+        finish: item.finish || '',
         length: item.length || item.lengths || '',
         quantity: item.quantity || '1',
         unit: item.unit || 'Packets',
@@ -80,6 +109,7 @@
       lastName: data.get('lastName') || '',
       business: data.get('business') || '',
       email: data.get('email') || '',
+      phoneCode: data.get('phoneCode') || '+64',
       phone: data.get('phone') || '',
       notes: data.get('notes') || ''
     };
@@ -96,7 +126,7 @@
       var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!raw) return;
       items = migrate(raw);
-      ['supplyRoute','location','destinationPort','requestedDate','truckAccess','forklift','firstName','lastName','business','email','phone','notes'].forEach(function (name) {
+      ['supplyRoute','location','destinationPort','requestedDate','truckAccess','forklift','firstName','lastName','business','email','phoneCode','phone','notes'].forEach(function (name) {
         if (raw[name] != null && raw[name] !== '') details[name] = raw[name];
       });
       if (!details.firstName && raw.name) {
@@ -131,8 +161,8 @@
       return '<div class="request-item" data-index="' + index + '">' + thumb(item) +
         '<div class="request-item-main"><b>' + esc(item.name) + '</b><div>' + esc(specLine(item)) + '</div><span class="request-chip">' + (item.kind === 'product' ? 'FPX product' : 'Custom spec') + '</span>' +
         '<div class="request-item-controls"><input aria-label="Quantity for ' + esc(item.name) + '" data-qty="' + index + '" type="number" min="1" value="' + esc(item.quantity) + '"><select aria-label="Unit for ' + esc(item.name) + '" data-unit="' + index + '">' +
-        ['Packets','m³','LM','Pieces','Loads'].map(function (unit) { return '<option' + (item.unit === unit ? ' selected' : '') + '>' + unit + '</option>'; }).join('') +
-        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + '</div>' +
+        ['Packets','m³','LM','Pieces','Loads'].map(function (unit) { return '<option value="' + unit + '"' + (item.unit === unit ? ' selected' : '') + '>' + unitLabel(unit, item.quantity) + '</option>'; }).join('') +
+        '</select></div>' + (item.notes ? '<div>' + esc(item.notes) + '</div>' : '') +
         '<div class="request-item-actions"><button type="button" class="request-edit" data-edit="' + index + '">Edit</button><button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div></div></div>';
     }).join('');
   }
@@ -146,15 +176,88 @@
     return '<div class="request-card"><div class="request-seg" role="tablist"><button type="button" data-mode="search" aria-selected="' + (builderMode === 'search') + '">Search or describe</button><button type="button" data-mode="spec" aria-selected="' + (builderMode === 'spec') + '">Build a spec</button></div>' +
       (builderMode === 'search'
         ? '<label for="mar-search">Search NZ standard specs</label><input class="request-search" id="mar-search" placeholder="Search the catalogue or describe what you need." autocomplete="off"><ul class="request-results" id="mar-cat-picks"></ul>' + selectedHtml
-        : '<div class="request-field"><label for="mar-profile">Size*</label><input id="mar-profile" placeholder="e.g. 90x45"></div><div class="request-field"><label for="mar-grade">Grade</label><input id="mar-grade"></div><div class="request-field"><label for="mar-treatment">Treatment</label><select id="mar-treatment"><option>Not sure yet</option><option>Untreated</option><option>H1.2 Boron</option><option>H3.2 CCA</option><option>H3.2 MCA</option><option>H4</option><option>H5</option><option>H6</option></select></div>' + qtyFields('spec') + '<div style="display:flex;gap:8px"><button type="button" class="request-secondary" id="clear-builder">Clear</button><button type="button" class="request-dark" id="add-spec">+ Add to request</button></div>') +
+        : specFormHtml(editing >= 0 ? items[editing] : null) + '<p class="request-error" id="spec-error" hidden></p><div style="display:flex;gap:8px"><button type="button" class="request-secondary" id="clear-builder">Clear</button><button type="button" class="request-dark" id="add-spec">+ Add to request</button></div>') +
       '</div>';
   }
 
+  function optionList(values, selected) {
+    return values.map(function (value) { return '<option' + (selected === value ? ' selected' : '') + '>' + value + '</option>'; }).join('');
+  }
+  function specFormHtml(item) {
+    var draft = item || {};
+    var size = parseSize(draft.profile || '');
+    var width = draft.width || size.width;
+    var thickness = draft.thickness || size.thickness;
+    var choice = draft.treatmentChoice || (draft.treatment === 'Untreated' ? 'Untreated' : (draft.treatment && draft.treatment !== 'Not sure yet' ? 'Treated' : 'Not sure yet'));
+    var treatedHidden = choice === 'Treated' ? '' : ' hidden';
+    var grade = draft.grade || 'Not sure yet';
+    var knownGrades = ['Not sure yet', 'SG8', 'SG10', 'Merch', 'Box', 'No.1 / Cuttings', 'Clears', 'Seconds', 'Other'];
+    var gradeChoice = knownGrades.indexOf(grade) === -1 && grade ? 'Other' : grade;
+    return '<div class="request-size-row"><div class="request-field"><label for="mar-width">Width (mm)*</label><input id="mar-width" inputmode="numeric" value="' + esc(width) + '"><p class="request-error" id="width-error" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-thickness">Thickness (mm)*</label><input id="mar-thickness" inputmode="numeric" value="' + esc(thickness) + '"><p class="request-error" id="thickness-error" hidden></p></div></div>' +
+      '<div class="request-field"><label for="mar-treatment">Treatment</label><select id="mar-treatment">' + optionList(['Not sure yet', 'Untreated', 'Treated'], choice) + '</select></div>' +
+      '<div id="treated-fields"' + treatedHidden + '><div class="request-field"><label for="mar-treatment-type">Treatment type</label><select id="mar-treatment-type">' + optionList(['Not sure', 'H1.2', 'H3.1', 'H3.2', 'H4', 'H5', 'H6'], draft.treatmentType || 'Not sure') + '</select></div>' +
+      '<div class="request-field"><label for="mar-preservative">Preservative or colour</label><select id="mar-preservative">' + optionList(['Not sure', 'CCA', 'LOSP', 'Clear', 'MicroPro', 'ACQ', 'Boron'], draft.preservative || 'Not sure') + '</select></div></div>' +
+      '<div class="request-field"><label for="mar-grade">Grade</label><select id="mar-grade">' + optionList(knownGrades, gradeChoice) + '</select></div>' +
+      '<div class="request-field" id="grade-other-wrap"' + (gradeChoice === 'Other' ? '' : ' hidden') + '><label for="mar-grade-other">Other grade</label><input id="mar-grade-other" value="' + esc(gradeChoice === 'Other' ? grade : '') + '"></div>' +
+      '<div class="request-field"><label for="mar-dryness">Dryness</label><select id="mar-dryness">' + optionList(['Not sure yet', 'Kiln dried', 'Wet / Green'], draft.dryness || 'Not sure yet') + '</select></div>' +
+      '<div class="request-field"><label for="mar-finish">Finish / Profile</label><select id="mar-finish">' + optionList(['Not sure yet', 'Rough sawn', 'Gauged / Dressed', 'Other'], draft.finish || 'Not sure yet') + '</select></div>' +
+      '<div class="request-field"><label>Length (m)</label><div class="request-tiles"><label><input type="radio" name="lengthMode" value="random"' + (!draft.length || draft.length === 'Random lengths' ? ' checked' : '') + '> Not sure / Random</label><label><input type="radio" name="lengthMode" value="specific"' + (draft.length && draft.length !== 'Random lengths' ? ' checked' : '') + '> Specific length</label></div></div>' +
+      '<div class="request-field" id="length-specific-wrap"' + (draft.length && draft.length !== 'Random lengths' ? '' : ' hidden') + '><label for="spec-length">Length</label><input id="spec-length" inputmode="decimal" value="' + esc(draft.length && draft.length !== 'Random lengths' ? String(draft.length).replace(/\s*m$/i, '') : '') + '" placeholder="e.g. 4.8"></div>' +
+      '<div class="request-field"><label>Quantity</label><input id="spec-qty" type="number" min="1" value="' + esc(draft.quantity || '1') + '"></div>' +
+      '<div class="request-field"><label>Unit</label><select id="spec-unit">' + ['Packets', 'm³', 'LM', 'Pieces', 'Loads'].map(function (unit) { return '<option value="' + unit + '"' + ((draft.unit || 'Packets') === unit ? ' selected' : '') + '>' + unitLabel(unit, draft.quantity || 1) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="request-field"><label>Notes</label><input id="spec-notes" value="' + esc(draft.notes || '') + '" placeholder="Optional"></div>';
+  }
   function qtyFields(prefix) {
     return '<div class="request-field"><label>Quantity</label><input id="' + prefix + '-qty" type="number" min="1" value="1"></div>' +
       '<div class="request-field"><label>Unit</label><select id="' + prefix + '-unit"><option>Packets</option><option>m³</option><option>LM</option><option>Pieces</option><option>Loads</option></select></div>' +
       '<div class="request-field"><label>Length preference</label><input id="' + prefix + '-length" placeholder="e.g. 4.8 m, random lengths"></div>' +
       '<div class="request-field"><label>Notes</label><input id="' + prefix + '-notes" placeholder="Optional"></div>';
+  }
+  function fieldValue(id) {
+    var el = document.getElementById(id);
+    return el ? String(el.value || '').trim() : '';
+  }
+  function commitSpec() {
+    var width = fieldValue('mar-width');
+    var thickness = fieldValue('mar-thickness');
+    var widthError = document.getElementById('width-error');
+    var thicknessError = document.getElementById('thickness-error');
+    if (widthError) { widthError.hidden = Boolean(width); widthError.textContent = width ? '' : 'Enter the width in mm.'; }
+    if (thicknessError) { thicknessError.hidden = Boolean(thickness); thicknessError.textContent = thickness ? '' : 'Enter the thickness in mm.'; }
+    if (!width || !thickness) {
+      showBanner('Enter width and thickness before adding this spec.');
+      var focus = document.getElementById(width ? 'mar-thickness' : 'mar-width');
+      if (focus) focus.scrollIntoView({ block: 'center' });
+      return false;
+    }
+    var choice = fieldValue('mar-treatment') || 'Not sure yet';
+    var gradeChoice = fieldValue('mar-grade') || 'Not sure yet';
+    var grade = gradeChoice === 'Other' ? (fieldValue('mar-grade-other') || 'Other') : gradeChoice;
+    var lengthMode = (document.querySelector('input[name="lengthMode"]:checked') || {}).value;
+    var length = lengthMode === 'specific' && fieldValue('spec-length') ? fieldValue('spec-length') + ' m' : 'Random lengths';
+    var size = width + 'x' + thickness;
+    addItem({
+      productId: '',
+      name: size,
+      productType: size,
+      profile: size,
+      width: width,
+      thickness: thickness,
+      grade: grade,
+      treatmentChoice: choice,
+      treatmentType: choice === 'Treated' ? fieldValue('mar-treatment-type') : '',
+      preservative: choice === 'Treated' ? fieldValue('mar-preservative') : '',
+      treatment: formatTreatment(choice, fieldValue('mar-treatment-type'), fieldValue('mar-preservative')),
+      dryness: fieldValue('mar-dryness'),
+      finish: fieldValue('mar-finish'),
+      quantity: fieldValue('spec-qty') || '1',
+      unit: fieldValue('spec-unit') || 'Packets',
+      length: length,
+      notes: fieldValue('spec-notes'),
+      kind: 'custom'
+    });
+    return true;
   }
 
   function renderProducts() {
@@ -163,8 +266,9 @@
       renderItems() + '</section>' +
       '<section class="request-card request-addbar"><div><b>' + (items.length ? 'Add another product' : 'Add a product') + '</b><p>Search the catalogue or describe what you need.</p></div><button type="button" class="request-dark" id="open-builder">+ Add product</button></section>' +
       builderHtml();
-    footer.innerHTML = '<button class="request-primary" type="button" id="mar-next"' + (items.length ? '' : ' aria-disabled="true" disabled') + '>Continue to delivery</button>' +
-      (items.length ? '' : '<p class="helper">Add at least one product to continue.</p>');
+    var canContinue = items.length > 0 || builderOpen;
+    footer.innerHTML = '<button class="request-primary" type="button" id="mar-next"' + (canContinue ? '' : ' aria-disabled="true" disabled') + '>Continue to delivery</button>' +
+      (items.length || builderOpen ? '' : '<p class="helper">Add at least one product to continue.</p>');
     bindProducts();
   }
 
@@ -189,7 +293,28 @@
     var open = document.getElementById('open-builder');
     var specCard = document.getElementById('open-spec-card');
     if (open) open.addEventListener('click', function () { builderOpen = true; builderMode = 'search'; render(); var search = document.getElementById('mar-search'); if (search) { search.focus(); search.scrollIntoView({ block: 'center' }); } });
-    if (specCard) specCard.addEventListener('click', function () { builderOpen = true; builderMode = 'spec'; render(); var size = document.getElementById('mar-profile'); if (size) size.scrollIntoView({ block: 'center' }); });
+    if (specCard) specCard.addEventListener('click', function () { builderOpen = true; builderMode = 'spec'; render(); var size = document.getElementById('mar-width'); if (size) size.scrollIntoView({ block: 'center' }); });
+    var treatment = document.getElementById('mar-treatment');
+    if (treatment) treatment.addEventListener('change', function () {
+      var treated = document.getElementById('treated-fields');
+      if (treated) treated.hidden = treatment.value !== 'Treated';
+    });
+    var grade = document.getElementById('mar-grade');
+    if (grade) grade.addEventListener('change', function () {
+      var other = document.getElementById('grade-other-wrap');
+      if (other) other.hidden = grade.value !== 'Other';
+    });
+    body.querySelectorAll('input[name="lengthMode"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var wrap = document.getElementById('length-specific-wrap');
+        if (wrap) wrap.hidden = input.value !== 'specific' || !input.checked;
+      });
+    });
+    var specQty = document.getElementById('spec-qty');
+    var specUnit = document.getElementById('spec-unit');
+    if (specQty && specUnit) specQty.addEventListener('input', function () {
+      Array.prototype.forEach.call(specUnit.options, function (option) { option.textContent = unitLabel(option.value, specQty.value); });
+    });
     body.querySelectorAll('[data-mode]').forEach(function (button) {
       button.addEventListener('click', function () { builderMode = button.getAttribute('data-mode'); selected = null; render(); });
     });
@@ -207,7 +332,12 @@
       });
     });
     body.querySelectorAll('[data-qty]').forEach(function (input) {
-      input.addEventListener('change', function () { items[Number(input.getAttribute('data-qty'))].quantity = input.value || '1'; persist(); });
+      input.addEventListener('change', function () {
+        var index = Number(input.getAttribute('data-qty'));
+        items[index].quantity = input.value || '1';
+        persist();
+        render();
+      });
     });
     body.querySelectorAll('[data-unit]').forEach(function (input) {
       input.addEventListener('change', function () { items[Number(input.getAttribute('data-unit'))].unit = input.value; persist(); });
@@ -238,25 +368,10 @@
       }));
     });
     var addSpec = document.getElementById('add-spec');
-    if (addSpec) addSpec.addEventListener('click', function () {
-      var size = (document.getElementById('mar-profile') || {}).value || '';
-      if (!size.trim()) { showBanner('Add a size before adding this spec to the request list.'); return; }
-      addItem({
-        productId: '',
-        name: size.trim(),
-        productType: size.trim(),
-        profile: size.trim(),
-        grade: (document.getElementById('mar-grade') || {}).value || '',
-        treatment: (document.getElementById('mar-treatment') || {}).value || '',
-        quantity: (document.getElementById('spec-qty') || {}).value || '1',
-        unit: (document.getElementById('spec-unit') || {}).value || 'Packets',
-        length: (document.getElementById('spec-length') || {}).value || '',
-        notes: (document.getElementById('spec-notes') || {}).value || '',
-        kind: 'custom'
-      });
-    });
+    if (addSpec) addSpec.addEventListener('click', function () { commitSpec(); });
     var next = document.getElementById('mar-next');
     if (next) next.addEventListener('click', function () {
+      if (builderOpen && builderMode === 'spec' && !commitSpec()) return;
       if (!items.length) { showBanner('Add at least one product to continue.'); return; }
       step = 'delivery'; persist(); render();
     });
@@ -302,7 +417,7 @@
       '<div class="request-field"><label for="mar-last">Last name*</label><input id="mar-last" name="lastName" value="' + esc(saved.lastName) + '" autocomplete="family-name"><p class="request-error" data-error-for="lastName" hidden></p></div>' +
       '<div class="request-field"><label for="mar-business">Business*</label><input id="mar-business" name="business" value="' + esc(saved.business) + '" autocomplete="organization"><p class="request-error" data-error-for="business" hidden></p></div>' +
       '<div class="request-field"><label for="mar-email">Email*</label><input id="mar-email" name="email" type="email" value="' + esc(saved.email) + '" autocomplete="email"><p class="request-error" data-error-for="email" hidden></p></div>' +
-      '<div class="request-field"><label for="mar-phone">Phone</label><div style="display:flex;gap:8px"><span class="request-chip" style="min-height:44px;align-items:center">+64</span><input id="mar-phone" name="phone" value="' + esc(saved.phone) + '" autocomplete="tel"></div></div></section>';
+      '<div class="request-field"><label for="mar-phone">Phone</label><div class="phone-row"><input id="mar-phone-code" name="phoneCode" value="' + esc(saved.phoneCode || '+64') + '" aria-label="Country code" inputmode="tel"><input id="mar-phone" name="phone" value="' + esc(saved.phone) + '" autocomplete="tel"></div></div></section>';
     footer.innerHTML = '<div class="request-footer-row"><button class="request-secondary" type="button" id="mar-back">Back to products</button><button class="request-primary" type="submit">Submit request</button></div>';
     bindDelivery();
   }
@@ -471,7 +586,7 @@
       name: data.firstName + ' ' + data.lastName,
       business: data.business,
       email: data.email,
-      phone: data.phone ? '+64 ' + data.phone.replace(/^\+64\s*/, '') : '',
+      phone: data.phone ? ((data.phoneCode || '+64') + ' ' + data.phone.replace(/^\+\d+\s*/, '')) : '',
       supplyRoute: data.supplyRoute,
       location: data.location,
       destinationPort: data.supplyRoute === 'Export' ? data.destinationPort : '',
