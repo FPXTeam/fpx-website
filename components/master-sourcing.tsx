@@ -103,7 +103,7 @@ export function HowPage(){
     [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
     [Truck, "Freight", "Freight arranged to your yard or site in New Zealand, or for export."],
     [Handshake, "Your yard or site", "Clear timber grades and specifications arrive with the load."],
-    [RefreshCw, "Reorder", "Order history, deliveries, and saved specs stay in one place."],
+    [RefreshCw, "Fast reorder", "Order history, deliveries, and saved specs stay in one place."],
   ] as const;
   return <>
 <section className="phw-supply">
