@@ -1137,14 +1137,16 @@ export async function debugCategoryPhotoCoverage() {
   const lengthlessRows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
   const lengthlessHits = (lengthlessRows || []).flatMap((record) => {
     const text = JSON.stringify(record.fields || {}).toLowerCase();
-    if (!/fascia|roundwood|balustrade|trellis|weatherboard|mould/.test(text)) return [];
+    if (!/fascia|roundwood|round wood|balustrade|trellis/.test(text)) return [];
     const fields = record.fields || {};
     return [{
-      keys: Object.keys(fields).slice(0, 12),
-      photos: categoryAttachments(fields[LENGTHLESS_PHOTOS_FIELD]).length + categoryAttachments(fields["Lengthless Product Photos"]).length,
-      post: categoryAttachments(fields[LENGTHLESS_POST_EDIT]).length + categoryAttachments(fields["Post Edit Photos"]).length,
-      label: String(fields.Name || fields["Product Description"] || fields["Lengthless Product"] || "").slice(0, 80),
+      label: String(fields.Name || "").slice(0, 80),
+      approved: categoryAttachments(fields["Approved Photos"]).length,
+      post: categoryAttachments(fields["Photos (post edit)"]).length,
+      lengthless: categoryAttachments(fields["Lengthless Product Photos"]).length,
+      pre: categoryAttachments(fields["Photos (pre edit)"]).length,
+      linked: Array.isArray(fields["FPX Products"]) ? fields["FPX Products"].length : 0,
     }];
-  }).slice(0, 12);
+  });
   return { configured: true, categoryNames: [...categoryNames.values()], categories, products, hiddenHits, lengthlessRows: lengthlessRows?.length || 0, lengthlessHits };
 }
