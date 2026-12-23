@@ -35,6 +35,7 @@ test("continue can save an open spec instead of failing silently", () => {
   assert.match(requestJs, /clearProfileFields/);
   assert.match(requestJs, /Finished size \(mm\)/);
   assert.match(requestJs, /For T&amp;G, enter cover width\./);
+  assert.equal(requestJs.includes("Optional. Leave blank if you are not sure.</p>"), false);
 });
 
 test("domestic delivery does not prefill an export port", () => {

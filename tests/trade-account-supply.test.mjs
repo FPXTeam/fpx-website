@@ -32,8 +32,8 @@ async function fillRequired(page, extras = {}) {
   await page.fill('input[name="lastName"]', "Buyer");
   await page.fill('input[name="email"]', "buyer@example.test");
   await page.fill('input[name="businessName"]', "Test Timber Co");
-  await page.check('input[name="businessType"][value="Timber or building merchant"]');
-  await page.check('input[name="categories"][value="Structural / Framing"]');
+  await page.check('input[name="businessType"][value="Merchant"]');
+  await page.check('input[name="categories"][value="recBZUeJBcYJVJd4d"]');
   if (extras.forklift) await page.check(`input[name="forklift"][value="${extras.forklift}"]`);
   if (extras.truckAccess) await page.check(`input[name="truckAccess"][value="${extras.truckAccess}"]`);
   if (extras.port) await page.fill('input[name="port"]', extras.port);
@@ -60,7 +60,7 @@ test("standalone supply route hides export or domestic fields and export submits
     assert.equal(await page.locator("[data-port-field]").isHidden(), true);
 
     await page.check('input[name="forklift"][value="Yes"]');
-    await page.check('input[name="truckAccess"][value="Truck and Trailer"]');
+    await page.check('input[name="truckAccess"][value="Truck and trailer"]');
     await page.check('input[name="supplyRoute"][value="Export"]');
     assert.equal(await page.locator("[data-domestic-fields]").isHidden(), true);
     assert.equal(await page.locator('input[name="forklift"]:checked').count(), 0);
@@ -88,7 +88,7 @@ test("standalone supply route hides export or domestic fields and export submits
     assert.equal(await page.locator('input[name="port"]').inputValue(), "");
     assert.equal(await page.locator("[data-domestic-fields]").isVisible(), true);
     await page.check('input[name="forklift"][value="No"]');
-    assert.equal(await page.locator('[data-truck-option="Truck and Trailer"]').isHidden(), true);
+    assert.equal(await page.locator('[data-truck-option="Truck and trailer"]').isHidden(), true);
     assert.equal(await page.locator('[data-truck-option="Truck (rigid)"]').isHidden(), true);
     assert.equal(await page.locator('[data-truck-option="HIAB"]').isVisible(), true);
     assert.equal(await page.locator('[data-truck-option="Collection"]').isVisible(), true);
@@ -133,7 +133,7 @@ test("standalone supply route hides export or domestic fields and export submits
     await drawer.waitForSelector("#request-signup-host input[name=supplyRoute]");
     const host = drawer.locator("#request-signup-host");
     await host.locator('input[name="forklift"][value="Yes"]').check();
-    await host.locator('input[name="truckAccess"][value="Truck and Trailer"]').check();
+    await host.locator('input[name="truckAccess"][value="Truck and trailer"]').check();
     await host.locator('input[name="supplyRoute"][value="Export"]').check();
     assert.equal(await host.locator("[data-domestic-fields]").isHidden(), true);
     assert.equal(await host.locator('input[name="forklift"]:checked').count(), 0);
@@ -146,7 +146,7 @@ test("standalone supply route hides export or domestic fields and export submits
     await host.locator('input[name="forklift"][value="No"]').check();
     assert.equal(await host.locator('input[name="truckAccess"][value="HIAB"]').isChecked(), true);
     assert.equal(await host.locator('[data-truck-option="Collection"]').isVisible(), true);
-    assert.equal(await host.locator('[data-truck-option="Truck and Trailer"]').isHidden(), true);
+    assert.equal(await host.locator('[data-truck-option="Truck and trailer"]').isHidden(), true);
   } finally {
     await browser.close();
     server.kill("SIGTERM");

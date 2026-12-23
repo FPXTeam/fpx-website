@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { airtableCreate, airtablePatch, requestReferenceFromId } from "@/lib/airtable-write";
 import { formatRequestLine } from "@/lib/request-line-format";
-import { websiteWritesAllowed } from "@/lib/website-write-guard";
+import { internalNotificationRecipients, websiteWritesAllowed } from "@/lib/website-write-guard";
 
 type RequestLine = {
   productId?: string;
@@ -205,22 +205,24 @@ export async function POST(request: Request) {
       requestRecordId: "",
       dryRun: true,
       buyerConfirmationSent: false,
+      airtableWriteOk: false,
     });
   }
 
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  const to = process.env.CONTACT_TO_EMAIL;
-  if (!key || !from || !to) {
+  const staffTo = internalNotificationRecipients();
+  if (!key || !from || !staffTo.length) {
     return NextResponse.json({ error: "The request form is not configured yet." }, { status: 500 });
   }
 
   const requestRecordId = await writeEnquiry(body, items, name, email);
   const reference = requestRecordId ? requestReferenceFromId(requestRecordId) : "REQ-PENDING";
+  const airtableWriteOk = Boolean(requestRecordId);
 
   const leadSent = await sendResend(key, {
     from: "FPX Website <" + from + ">",
-    to: [to],
+    to: staffTo,
     reply_to: email,
     subject: `FPX website timber request ${reference}`,
     text: [
@@ -241,10 +243,10 @@ export async function POST(request: Request) {
   const buyerConfirmationSent = await sendResend(key, {
     from: "FPX <" + from + ">",
     to: [email],
-    reply_to: to,
+    reply_to: staffTo[0],
     subject: `We have received your FPX timber request ${reference}`,
     text: buildBuyerConfirmation(body, items, name, reference),
   });
 
-  return NextResponse.json({ ok: true, reference, requestRecordId, dryRun: false, buyerConfirmationSent });
+  return NextResponse.json({ ok: true, reference, requestRecordId, dryRun: false, buyerConfirmationSent, airtableWriteOk });
 }

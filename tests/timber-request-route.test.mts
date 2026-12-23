@@ -66,6 +66,7 @@ test("preview dry run validates and writes nothing", async () => {
     requestRecordId: "",
     dryRun: true,
     buyerConfirmationSent: false,
+    airtableWriteOk: false,
   });
   assert.equal(calls.length, 0);
 });
@@ -80,6 +81,7 @@ test("production writes the enquiry and sends both emails", async () => {
   assert.match(json.reference, /^REQ-[A-Z0-9]{6}$/);
   assert.equal(json.requestRecordId, "recTEST12AB34");
   assert.equal(json.buyerConfirmationSent, true);
+  assert.equal(json.airtableWriteOk, true);
   assert.ok(calls.some((call) => call.url.includes("Enquiries")));
   assert.equal(calls.filter((call) => call.url.startsWith("https://api.resend.com/")).length, 2);
   const emails = calls.filter((call) => call.url.startsWith("https://api.resend.com/"));
@@ -100,6 +102,18 @@ test("validation rejects incomplete payloads without network calls", async () =>
     assert.equal((await res.json()).error, error);
   }
   assert.equal(calls.length, 0);
+});
+
+test("preview live internal email goes to test recipients only", async () => {
+  process.env.VERCEL_ENV = "preview";
+  process.env.FPX_WEBSITE_PREVIEW_LIVE = "true";
+  process.env.FPX_WEBSITE_TEST_RECIPIENTS = "buyer@example.test";
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  const emails = calls.filter((call) => call.url.startsWith("https://api.resend.com/"));
+  assert.equal(emails.length, 2);
+  assert.deepEqual(emails[0].body.to, ["buyer@example.test"]);
+  assert.equal(JSON.stringify(emails).includes("fpx-inbox@example.test"), false);
 });
 
 test("honeypot returns ok without network calls", async () => {

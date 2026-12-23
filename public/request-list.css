@@ -107,6 +107,8 @@ body.page-v3 a.trade-legal{color:#14532d;text-decoration:underline}
 .request-done-actions .request-signin a{white-space:nowrap}
 .request-hint{margin:4px 0 0;color:#475569;font:600 12px Open Sans,sans-serif}
 .request-finished-heading{margin:0 0 4px;font:700 13px Open Sans,sans-serif}
+.request-finished-heading + .request-hint{margin:0 0 8px}
+.trade-cats-empty{margin:0;color:#475569;font:600 14px/1.4 Open Sans,sans-serif}
 .trade-page{background:#F7F4EA;padding:32px 0 64px}
 .trade-page .trade-wrap{width:min(760px,calc(100% - 32px));margin:0 auto}
 .trade-page h1{font:800 36px/1.15 Montserrat,sans-serif;margin:0 0 8px}

@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { airtableCreate, airtableFindByFormula } from "@/lib/airtable-write";
 import { businessRecordFields, peopleRecordFields } from "@/lib/trade-account-fields";
-import { websiteWritesAllowed } from "@/lib/website-write-guard";
+import { categoryIdsFromValues } from "@/lib/trade-categories";
+import { internalNotificationRecipients, websiteWritesAllowed } from "@/lib/website-write-guard";
 
 const hits = new Map<string, number[]>();
 
@@ -42,8 +43,8 @@ async function sendResend(key: string, payload: Record<string, unknown>): Promis
   }
 }
 
-function publicSuccess(reference: string, dryRun: boolean) {
-  return NextResponse.json({ ok: true, reference, dryRun });
+function publicSuccess(reference: string, dryRun: boolean, businessCreated = false, personCreated = false) {
+  return NextResponse.json({ ok: true, reference, dryRun, businessCreated, personCreated });
 }
 
 export async function POST(request: Request) {
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
   const businessName = clean(body.businessName);
   const businessType = clean(body.businessType);
   const supplyRoute = clean(body.supplyRoute);
+  const skipCategories = body.skipCategories === true || body.skipCategories === "true" || body.skipCategories === "on";
+  const categoryIds = categoryIdsFromValues(Array.isArray(body.categoryIds) && body.categoryIds.length ? body.categoryIds : body.categories);
   const categories = Array.isArray(body.categories) ? body.categories.map((item) => clean(item)).filter(Boolean) : [];
   const agreeTerms = body.agreeTerms === true || body.agreeTerms === "true" || body.agreeTerms === "on";
 
@@ -69,7 +72,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
   }
   if (!businessType) return NextResponse.json({ error: "Please choose a company type." }, { status: 400 });
-  if (!categories.length) return NextResponse.json({ error: "Please choose at least one timber category." }, { status: 400 });
+  if (!skipCategories && !categoryIds.length && !categories.length) return NextResponse.json({ error: "Please choose at least one timber category." }, { status: 400 });
   if (!supplyRoute) return NextResponse.json({ error: "Please choose a supply route." }, { status: 400 });
   if (!agreeTerms) return NextResponse.json({ error: "Please agree to the FPX terms and privacy policy." }, { status: 400 });
   const domestic = supplyRoute === "New Zealand delivery" || supplyRoute === "Both";
@@ -112,16 +115,18 @@ export async function POST(request: Request) {
   ].filter(Boolean).join("\n");
 
   const business = await airtableCreate("Businesses", businessRecordFields(body));
-  await airtableCreate("People", peopleRecordFields(body, business?.id || "", notes));
+  const person = await airtableCreate("People", peopleRecordFields({ ...body, categoryIds }, business?.id || "", notes));
+  const businessCreated = Boolean(business?.id);
+  const personCreated = Boolean(person?.id);
 
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
-  const to = process.env.CONTACT_TO_EMAIL;
+  const staffTo = internalNotificationRecipients();
   if (key && from) {
     await sendResend(key, {
       from: "FPX <" + from + ">",
       to: [email],
-      reply_to: to || "support@fpx.nz",
+      reply_to: staffTo[0] || "support@fpx.nz",
       subject: "We have your FPX trade account application",
       text: [
         `Hi ${firstName},`,
@@ -134,10 +139,10 @@ export async function POST(request: Request) {
         "https://www.fpx.nz",
       ].join("\n"),
     });
-    if (to) {
+    if (staffTo.length) {
       await sendResend(key, {
         from: "FPX Website <" + from + ">",
-        to: [to],
+        to: staffTo,
         reply_to: email,
         subject: "FPX website trade account application",
         text: [
@@ -152,5 +157,5 @@ export async function POST(request: Request) {
     }
   }
 
-  return publicSuccess("APP-RECEIVED", false);
+  return publicSuccess("APP-RECEIVED", false, businessCreated, personCreated);
 }

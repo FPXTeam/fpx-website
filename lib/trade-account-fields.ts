@@ -8,7 +8,7 @@ export function businessRecordFields(body: Record<string, unknown>): Record<stri
   return {
     "Business Name": clean(body.businessName),
     "Business Category": clean(body.businessType),
-    "Business User Role": "Sourcing",
+    "Business User Role": ["Buyer"],
     "FPX Business User Type": "Buyer",
     "Account Type": "Buyer",
     ...(clean(body.companyWebsite) ? { Website: clean(body.companyWebsite) } : {}),
@@ -36,5 +36,8 @@ export function peopleRecordFields(body: Record<string, unknown>, businessId: st
     ...(clean(body.supplyRoute) !== "Export" && clean(body.forklift) ? { "Forklift on site? (sign up)": clean(body.forklift) } : {}),
     ...(clean(body.supplyRoute) !== "Export" && clean(body.truckAccess) ? { "Truck access (sign up)": clean(body.truckAccess) } : {}),
     ...(clean(body.supplyRoute) !== "New Zealand delivery" && clean(body.port) ? { "Port of Discharge": clean(body.port) } : {}),
+    ...(Array.isArray(body.categoryIds) && body.categoryIds.length
+      ? { "Favorites (Categories)": body.categoryIds.map((value) => clean(value)).filter((value) => value.startsWith("rec")) }
+      : {}),
   };
 }

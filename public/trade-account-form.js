@@ -1,34 +1,55 @@
 (function () {
   'use strict';
+  var MANUFACTURING_ID = 'recUXfW8kDqplQfGX';
   var CATEGORIES = [
-    'Structural / Framing',
-    'Decking & Landscaping',
-    'Outdoor & Retaining',
-    'Posts & Poles',
-    'Cladding & Fascia',
-    'Rough Sawn / Industrial',
-    'Dressed / Finishing',
-    'Plywood & Panels'
+    { id: 'recUXfW8kDqplQfGX', name: 'Manufacturing Grades' },
+    { id: 'recBZUeJBcYJVJd4d', name: 'Structural (Stress Graded)' },
+    { id: 'recRkQGH44OakERvd', name: 'Retaining' },
+    { id: 'recP2TX1Y3nrqx5wX', name: 'Posts' },
+    { id: 'recR0Rtm3bul50Clo', name: 'Decking' },
+    { id: 'rec64FMiy69Ki8x5s', name: 'Rails' },
+    { id: 'recWHi3OzsBKVru42', name: 'Palings' },
+    { id: 'recooQcbCktBh8rJA', name: 'Fencing' },
+    { id: 'recm7ueQOjxxQbM3F', name: 'Pegs' },
+    { id: 'recQQ4dWwJ3dKKQgn', name: 'Ceiling Batten' },
+    { id: 'reco8HmOCVynmQtdP', name: 'Dunnage' },
+    { id: 'recEs4prXbBP8FQs4', name: 'House Piles' },
+    { id: 'recLrpuwdxsB83SmU', name: 'Roundwood' },
+    { id: 'rec7uV8ogo92OTqQB', name: 'Sleepers, Squares and Beams' },
+    { id: 'rec7UIVl2Nlssktk9', name: 'Balustrades' },
+    { id: 'recW5w8HilkoOMDsY', name: 'Screening' },
+    { id: 'recgi4KQgqvXDyp01', name: 'Trellis Batten' },
+    { id: 'rec2LbnxenJ7yddnY', name: 'Mouldings' },
+    { id: 'recM0PN6NQfDJvQlf', name: 'Fascia' },
+    { id: 'recQB5PDtMiVB9QLV', name: 'Weatherboard' },
+    { id: 'recnOUIy2AOU7E1LE', name: 'Kickboards' }
   ];
   var TYPES = [
-    'Timber or building merchant',
-    'Builder, contractor or end user',
-    'Processor or manufacturer',
-    'Export buyer',
+    'Wood Processor',
+    'Frame & Truss',
+    'Merchant',
     'Importer',
-    'Other'
+    'End User'
   ];
-  var FULL_TRUCK_OPTIONS = ['Truck and Trailer', 'Truck (rigid)', 'HIAB', 'Collection', 'Not sure'];
+  var FULL_TRUCK_OPTIONS = ['Truck and trailer', 'Truck (rigid)', 'HIAB', 'Collection', 'Not sure'];
   var NO_FORKLIFT_TRUCK_OPTIONS = ['HIAB', 'Collection'];
 
   function isExportBuyer(type) {
     return type === 'Export buyer' || type === 'Importer';
   }
   function normalizeTruck(value) {
-    if (value === 'Truck and trailer' || value === 'Standard delivery') return value === 'Standard delivery' ? 'Truck (rigid)' : 'Truck and Trailer';
-    if (value === 'Truck') return 'Truck (rigid)';
+    if (value === 'Truck and Trailer' || value === 'Truck and trailer') return 'Truck and trailer';
+    if (value === 'Standard delivery' || value === 'Truck') return 'Truck (rigid)';
     if (value === 'Hiab' || value === 'HIAB' || value === 'HIAB delivery') return 'HIAB';
     return value || '';
+  }
+  function visibleCategories(types) {
+    if (!types.length) return [];
+    var hasProcessor = types.indexOf('Wood Processor') !== -1;
+    var hasOther = types.some(function (type) { return type !== 'Wood Processor' && type !== 'Importer'; });
+    if (hasProcessor && !hasOther) return CATEGORIES.filter(function (category) { return category.id === MANUFACTURING_ID; });
+    if (hasProcessor) return CATEGORIES;
+    return CATEGORIES.filter(function (category) { return category.id !== MANUFACTURING_ID; });
   }
   function truckOptionsFor(forklift) {
     return forklift === 'No' ? NO_FORKLIFT_TRUCK_OPTIONS : FULL_TRUCK_OPTIONS;
@@ -48,7 +69,7 @@
     var badge = variant === 'after-request' && reference
       ? '<p class="trade-prefill">Pre-filled from your request ' + reference + '</p>'
       : '';
-    var typeDefault = prefill.businessType || (prefill.supplyRoute === 'Export' ? 'Export buyer' : '');
+    var typeDefault = prefill.businessType || (prefill.supplyRoute === 'Export' ? 'Importer' : '');
     var routeDefault = prefill.supplyRoute || (isExportBuyer(typeDefault) ? 'Export' : 'New Zealand delivery');
     var truckDefault = normalizeTruck(prefill.truckAccess);
     target.innerHTML = '<form class="trade-form" novalidate>' +
@@ -66,16 +87,16 @@
       field('companyWebsite', 'Website', 'url', false, prefill.companyWebsite) +
       field('businessAddress', 'Business address', 'text', false, prefill.businessAddress || prefill.deliveryLocation) +
       '</section>' +
-      '<section class="trade-section"><h3><span class="trade-num">03</span>Company type</h3><div class="request-tiles">' +
+      '<section class="trade-section"><h3><span class="trade-num">03</span>Company type</h3><p class="request-hint">Select all that apply.</p><div class="request-tiles">' +
       TYPES.map(function (type) {
-        return '<label><input type="radio" name="businessType" value="' + type + '"' + (typeDefault === type ? ' checked' : '') + '> ' + type + '</label>';
+        return '<label><input type="checkbox" name="businessType" value="' + type + '"' + (typeDefault === type ? ' checked' : '') + '> ' + type + '</label>';
       }).join('') +
       '</div><p class="request-error" data-error-for="businessType" hidden></p></section>' +
-      '<section class="trade-section"><h3><span class="trade-num">04</span>Timber categories</h3><div class="trade-cats">' +
-      CATEGORIES.map(function (cat) {
-        return '<label><input type="checkbox" name="categories" value="' + cat + '"> ' + cat + '</label>';
-      }).join('') +
-      '</div><p class="request-error" data-error-for="categories" hidden></p></section>' +
+      '<section class="trade-section"><h3><span class="trade-num">04</span>Timber categories</h3>' +
+      '<p class="trade-cats-empty" data-cats-empty>Choose what fits your company above and FPX will tailor the categories shown here.</p>' +
+      '<div class="trade-cats" data-cats-list hidden></div>' +
+      '<label class="request-profile-toggle"><input type="checkbox" name="skipCategories"> Skip for now. Choose later in Notification Centre.</label>' +
+      '<p class="request-error" data-error-for="categories" hidden></p></section>' +
       '<section class="trade-section"><h3><span class="trade-num">05</span>Supply and delivery</h3>' +
       '<div class="request-field"><label>Supply route</label><div class="request-tiles" data-supply-route>' +
       ['New Zealand delivery', 'Export', 'Both'].map(function (route) {
@@ -156,9 +177,27 @@
     form.querySelectorAll('input[name="forklift"]').forEach(function (input) {
       input.addEventListener('change', renderTruckOptions);
     });
+    function selectedTypes() {
+      return Array.prototype.map.call(form.querySelectorAll('input[name="businessType"]:checked'), function (input) { return input.value; });
+    }
+    function renderCategories() {
+      var types = selectedTypes();
+      var empty = form.querySelector('[data-cats-empty]');
+      var list = form.querySelector('[data-cats-list]');
+      var visible = visibleCategories(types);
+      if (empty) empty.hidden = types.length > 0;
+      if (!list) return;
+      list.hidden = !types.length;
+      var previous = Array.prototype.map.call(list.querySelectorAll('input[name="categories"]:checked'), function (input) { return input.value; });
+      list.innerHTML = visible.map(function (category) {
+        var checked = previous.indexOf(category.id) !== -1 || (types.indexOf('Wood Processor') !== -1 && category.id === MANUFACTURING_ID);
+        return '<label><input type="checkbox" name="categories" value="' + category.id + '" data-category-name="' + category.name + '"' + (checked ? ' checked' : '') + '> ' + category.name + '</label>';
+      }).join('');
+    }
     form.querySelectorAll('input[name="businessType"]').forEach(function (input) {
       input.addEventListener('change', function () {
-        if (!isExportBuyer(input.value)) return;
+        renderCategories();
+        if (!isExportBuyer(input.value) || !input.checked) return;
         var exportRoute = form.querySelector('input[name="supplyRoute"][value="Export"]');
         if (exportRoute && currentRoute() === 'New Zealand delivery') {
           exportRoute.checked = true;
@@ -166,6 +205,7 @@
         }
       });
     });
+    renderCategories();
     syncSupply();
 
     function setError(name, text) {
@@ -180,15 +220,15 @@
       setError('lastName', payload.lastName ? '' : 'Enter your last name.');
       setError('email', /^\S+@\S+\.\S+$/.test(payload.email) ? '' : 'Enter a valid business email.');
       setError('businessName', payload.businessName ? '' : 'Enter your business name.');
-      setError('businessType', payload.businessType ? '' : 'Choose a company type.');
-      setError('categories', payload.categories.length ? '' : 'Choose at least one timber category.');
+      setError('businessType', payload.businessTypes.length ? '' : 'Choose a company type.');
+      setError('categories', payload.skipCategories || payload.categories.length ? '' : 'Choose at least one timber category.');
       var domestic = payload.supplyRoute === 'New Zealand delivery' || payload.supplyRoute === 'Both';
       var exportRoute = payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both';
       setError('forklift', domestic && !payload.forklift ? 'Confirm whether a forklift is available.' : '');
       setError('truckAccess', domestic && !payload.truckAccess ? 'Choose a truck access option.' : '');
       setError('port', exportRoute && !payload.port ? 'Add a port of discharge.' : '');
       setError('agreeTerms', payload.agreeTerms ? '' : 'Agree to the FPX terms and privacy policy.');
-      if (!payload.firstName || !payload.lastName || !/^\S+@\S+\.\S+$/.test(payload.email) || !payload.businessName || !payload.businessType || !payload.categories.length || !payload.agreeTerms) ok = false;
+      if (!payload.firstName || !payload.lastName || !/^\S+@\S+\.\S+$/.test(payload.email) || !payload.businessName || !payload.businessTypes.length || (!payload.skipCategories && !payload.categories.length) || !payload.agreeTerms) ok = false;
       if (domestic && (!payload.forklift || !payload.truckAccess)) ok = false;
       if (domestic && payload.forklift === 'No' && NO_FORKLIFT_TRUCK_OPTIONS.indexOf(payload.truckAccess) === -1) {
         setError('truckAccess', 'No forklift: HIAB delivery or collection is required.');
@@ -210,8 +250,11 @@
         businessName: String(data.get('businessName') || '').trim(),
         companyWebsite: String(data.get('companyWebsite') || '').trim(),
         businessAddress: String(data.get('businessAddress') || '').trim(),
-        businessType: String(data.get('businessType') || ''),
-        categories: data.getAll('categories'),
+        businessTypes: data.getAll('businessType'),
+        businessType: data.getAll('businessType').join(', '),
+        categories: Array.prototype.map.call(form.querySelectorAll('input[name="categories"]:checked'), function (input) { return input.getAttribute('data-category-name') || input.value; }),
+        categoryIds: data.getAll('categories'),
+        skipCategories: data.get('skipCategories') === 'on',
         supplyRoute: String(data.get('supplyRoute') || ''),
         forklift: (String(data.get('supplyRoute') || '') === 'Export') ? '' : String(data.get('forklift') || ''),
         truckAccess: (String(data.get('supplyRoute') || '') === 'Export') ? '' : String(data.get('truckAccess') || ''),
