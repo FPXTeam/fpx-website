@@ -112,22 +112,33 @@ async function cropWhiteCorner(buffer: Buffer): Promise<Buffer> {
 export async function GET(request: Request) {
   const src = new URL(request.url).searchParams.get("src") || "";
   if (!src.startsWith("https://v5.airtableusercontent.com/")) {
-    return NextResponse.json({ error: "Photo unavailable." }, { status: 400 });
+    return NextResponse.json({ error: "Photo unavailable." }, { status: 400, headers: { "Cache-Control": "no-store" } });
   }
-  const response = await fetch(src);
-  if (!response.ok) return NextResponse.json({ error: "Photo unavailable." }, { status: 404 });
-  const input = Buffer.from(await response.arrayBuffer());
-  const image = sharp(input);
-  const meta = await image.metadata();
-  const width = meta.width || 0;
-  const height = meta.height || 0;
-  const stamped = width > 40 && height > 40 ? await cornerStamp(input) : false;
-  let pipeline = sharp(input);
-  if (stamped && width > 40 && height > 40) {
-    pipeline = sharp(input).extract({ left: 0, top: 0, width: Math.floor(width * 0.78), height: Math.floor(height * 0.82) });
+  let response: Response;
+  try {
+    response = await fetch(src);
+  } catch {
+    return NextResponse.json({ error: "Photo unavailable." }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
-  const prepared = await pipeline.jpeg({ quality: 82 }).toBuffer();
-  const output = await cropWhiteCorner(prepared);
+  if (!response.ok) return NextResponse.json({ error: "Photo unavailable." }, { status: 404, headers: { "Cache-Control": "no-store" } });
+  let output: Buffer;
+  try {
+    const input = Buffer.from(await response.arrayBuffer());
+    const image = sharp(input);
+    const meta = await image.metadata();
+    const width = meta.width || 0;
+    const height = meta.height || 0;
+    const stamped = width > 40 && height > 40 ? await cornerStamp(input) : false;
+    let pipeline = sharp(input);
+    if (stamped && width > 40 && height > 40) {
+      pipeline = sharp(input).extract({ left: 0, top: 0, width: Math.floor(width * 0.78), height: Math.floor(height * 0.82) });
+    }
+    const prepared = await pipeline.jpeg({ quality: 82 }).toBuffer();
+    output = await cropWhiteCorner(prepared);
+  } catch {
+    // Never return a cacheable or non-image body that a phone could keep showing as a broken icon.
+    return NextResponse.json({ error: "Photo unavailable." }, { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
   return new NextResponse(new Uint8Array(output), {
     headers: {
       "Content-Type": "image/jpeg",

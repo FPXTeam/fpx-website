@@ -385,6 +385,11 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .range-overview{grid-template-columns:minmax(0,1fr)}
   body.page-v3 .category-scroll-arrow{display:none}
   body.page-v3 .category-scroll-wrap{grid-template-columns:minmax(0,1fr)}
+  /* WEB-11: narrower mobile cards so the next card and its full label stay readable at 375 px. */
+  body.page-v3 .category-scroll{gap:12px}
+  body.page-v3 .category-chip{flex-basis:150px}
+  body.page-v3 .category-chip img,body.page-v3 .category-photo-placeholder{height:104px}
+  body.page-v3 .category-chip b{padding:10px 10px 12px;font-size:13.5px;line-height:1.3;overflow-wrap:normal;word-break:normal;hyphens:manual}
   body.page-v3 .request-launch{flex-direction:column;align-items:stretch;padding:22px}
   body.page-v3 .route,body.page-v3 .backed > div{padding:24px 20px}
   body.page-v3 .quick-row,body.page-v3 .range-board,body.page-v3 .segs{grid-template-columns:minmax(0,1fr)}

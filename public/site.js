@@ -892,8 +892,47 @@
         row.scrollBy({ left: Number(button.getAttribute('data-scroll-dir') || '1') * 280, behavior: 'smooth' });
       });
     });
+    /* WEB-11: keep the original static /images/... photo so a failed Airtable photo falls back cleanly. */
+    var prepareCategoryImage = function (img) {
+      if (!img || img.getAttribute('data-category-fallback-bound') === '1') return;
+      var original = img.getAttribute('src') || '';
+      if (!img.getAttribute('data-fallback-src') && original.indexOf('/images/') === 0) {
+        img.setAttribute('data-fallback-src', original);
+      }
+      img.setAttribute('data-category-fallback-bound', '1');
+      img.addEventListener('error', function () { restoreCategoryImage(img); });
+    };
+    var restoreCategoryImage = function (img) {
+      if (!img) return;
+      var fallback = img.getAttribute('data-fallback-src') || '';
+      var current = img.getAttribute('src') || '';
+      if (!fallback || current === fallback || img.getAttribute('data-fallback-applied') === '1') return;
+      img.setAttribute('data-fallback-applied', '1');
+      img.removeAttribute('srcset');
+      img.src = fallback;
+    };
+    var categoryImageBroken = function (img) {
+      return !!img && img.complete && img.naturalWidth === 0 && !!(img.getAttribute('src') || '');
+    };
+    var checkCategoryImage = function (img) {
+      if (!img) return;
+      if (categoryImageBroken(img)) { restoreCategoryImage(img); return; }
+      if (typeof img.decode === 'function' && (img.getAttribute('src') || '').indexOf('/api/') === 0) {
+        var requested = img.getAttribute('src');
+        img.decode().catch(function () {
+          if (img.getAttribute('src') === requested) restoreCategoryImage(img);
+        });
+      }
+    };
+    document.querySelectorAll('[data-category-photo] img').forEach(function (img) {
+      prepareCategoryImage(img);
+      checkCategoryImage(img);
+    });
     fetch('/api/fpx-category-photos')
-      .then(function (response) { return response.json(); })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Category photos unavailable');
+        return response.json();
+      })
       .then(function (data) {
         var photos = Array.isArray(data.categories) ? data.categories : [];
         var byCategory = {};
@@ -903,9 +942,15 @@
         document.querySelectorAll('[data-category-photo]').forEach(function (card) {
           var img = card.querySelector('img');
           if (!img) return;
+          prepareCategoryImage(img);
           var photo = byCategory[card.getAttribute('data-category-photo') || ''];
-          if (photo) img.src = photo;
-          else if (data.configured) {
+          if (photo) {
+            if (img.getAttribute('src') !== photo) {
+              img.removeAttribute('data-fallback-applied');
+              img.src = photo;
+            }
+            checkCategoryImage(img);
+          } else if (data.configured) {
             var placeholder = document.createElement('span');
             placeholder.className = 'category-photo-placeholder';
             placeholder.setAttribute('aria-hidden', 'true');
@@ -919,7 +964,9 @@
           }
         });
       })
-      .catch(function () {});
+      .catch(function () {
+        document.querySelectorAll('[data-category-photo] img').forEach(function (img) { checkCategoryImage(img); });
+      });
 
     var requestModal = document.getElementById('request-modal');
     var openRequest = function (category) {
