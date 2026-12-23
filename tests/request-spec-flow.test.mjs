@@ -54,6 +54,7 @@ test("build a spec continue, treatment reset, and no duplicate line", async (t) 
     await page.evaluate(() => localStorage.removeItem("fpx-make-a-request"));
     await page.reload({ waitUntil: "networkidle" });
     await page.click("#open-spec-card");
+    assert.equal(await page.locator(".helper").innerText(), "Enter a width and thickness to continue.");
     await page.click("#mar-next");
     assert.equal(await page.locator(".helper").innerText(), "Enter a width and thickness to continue.");
     assert.equal(await page.locator("#mar-title").innerText(), "Add products");

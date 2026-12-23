@@ -18,8 +18,8 @@
     'Importer',
     'Other'
   ];
-  var FULL_TRUCK_OPTIONS = ['Truck and Trailer', 'Truck (rigid)', 'Hiab', 'Collection', 'Not sure'];
-  var NO_FORKLIFT_TRUCK_OPTIONS = ['Hiab', 'Collection'];
+  var FULL_TRUCK_OPTIONS = ['Truck and Trailer', 'Truck (rigid)', 'HIAB', 'Collection', 'Not sure'];
+  var NO_FORKLIFT_TRUCK_OPTIONS = ['HIAB', 'Collection'];
 
   function isExportBuyer(type) {
     return type === 'Export buyer' || type === 'Importer';
@@ -27,7 +27,7 @@
   function normalizeTruck(value) {
     if (value === 'Truck and trailer' || value === 'Standard delivery') return value === 'Standard delivery' ? 'Truck (rigid)' : 'Truck and Trailer';
     if (value === 'Truck') return 'Truck (rigid)';
-    if (value === 'HIAB' || value === 'HIAB delivery') return 'Hiab';
+    if (value === 'Hiab' || value === 'HIAB' || value === 'HIAB delivery') return 'HIAB';
     return value || '';
   }
   function truckOptionsFor(forklift) {
@@ -77,7 +77,7 @@
       }).join('') +
       '</div><p class="request-error" data-error-for="categories" hidden></p></section>' +
       '<section class="trade-section"><h3><span class="trade-num">05</span>Supply and delivery</h3>' +
-      '<div class="request-field"><label>Supply route</label><div class="request-tiles">' +
+      '<div class="request-field"><label>Supply route</label><div class="request-tiles" data-supply-route>' +
       ['New Zealand delivery', 'Export', 'Both'].map(function (route) {
         return '<label><input type="radio" name="supplyRoute" value="' + route + '"' + (routeDefault === route ? ' checked' : '') + '> ' + route + '</label>';
       }).join('') +
@@ -90,7 +90,7 @@
       '</div><p class="request-error" data-error-for="forklift" hidden></p></div>' +
       '<div class="request-field"><label>Truck access</label><div class="request-tiles" data-truck-options>' +
       FULL_TRUCK_OPTIONS.map(function (value) {
-        return '<label data-truck-option="' + value + '"><input type="radio" name="truckAccess" value="' + value + '"' + (truckDefault === value ? ' checked' : '') + '> ' + value + '</label>';
+        return '<label data-truck-option="' + value + '"><input type="radio" name="truckAccess" value="' + value + '"' + (truckDefault === value ? ' checked' : '') + '> ' + (value === 'HIAB' ? 'HIAB delivery' : value) + '</label>';
       }).join('') +
       '</div><p class="request-hint" data-no-forklift-note hidden>No forklift: HIAB delivery or collection is required.</p><p class="request-error" data-error-for="truckAccess" hidden></p></div></div>' +
       '<div class="request-field" data-port-field hidden><label for="ta-port">Port of discharge</label><input id="ta-port" name="port" value="' + String((routeDefault === 'Export' || routeDefault === 'Both') ? (prefill.port || '') : '').replace(/"/g, '&quot;') + '" placeholder="Search a port or country"><p class="request-hint" data-export-note>FPX will review container, shipping and documentation requirements with you.</p><p class="request-error" data-error-for="port" hidden></p></div>' +
@@ -127,6 +127,10 @@
         if (input && !show) input.checked = false;
       });
       if (selected && allowed.indexOf(selected) === -1) clearRadios('truckAccess');
+      if (currentForklift() === 'No' && !(form.querySelector('input[name="truckAccess"]:checked'))) {
+        var hiab = form.querySelector('input[name="truckAccess"][value="HIAB"]');
+        if (hiab) hiab.checked = true;
+      }
       var note = form.querySelector('[data-no-forklift-note]');
       if (note) note.hidden = currentForklift() !== 'No';
     }

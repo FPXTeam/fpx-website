@@ -33,6 +33,8 @@ test("continue can save an open spec instead of failing silently", () => {
   assert.match(requestJs, /Add profile/);
   assert.match(requestJs, /Tongue and groove \(T&G\)/);
   assert.match(requestJs, /clearProfileFields/);
+  assert.match(requestJs, /Finished size \(mm\)/);
+  assert.match(requestJs, /For T&amp;G, enter cover width\./);
 });
 
 test("domestic delivery does not prefill an export port", () => {

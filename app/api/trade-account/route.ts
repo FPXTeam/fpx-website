@@ -80,7 +80,7 @@ export async function POST(request: Request) {
   if (domestic && !clean(body.truckAccess)) {
     return NextResponse.json({ error: "Please choose a truck access option." }, { status: 400 });
   }
-  if (domestic && clean(body.forklift) === "No" && !["Hiab", "Collection"].includes(clean(body.truckAccess))) {
+  if (domestic && clean(body.forklift) === "No" && !["HIAB", "Hiab", "Collection"].includes(clean(body.truckAccess))) {
     return NextResponse.json({ error: "No forklift: HIAB delivery or collection is required." }, { status: 400 });
   }
   if (exportRoute && !clean(body.port)) {

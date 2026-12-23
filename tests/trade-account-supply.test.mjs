@@ -67,9 +67,22 @@ test("standalone supply route hides export or domestic fields and export submits
     assert.equal(await page.locator('input[name="truckAccess"]:checked').count(), 0);
     assert.equal(await page.locator("[data-port-field]").isVisible(), true);
     assert.match(await page.locator("[data-export-note]").innerText(), /container, shipping and documentation/);
-    const radioColor = await page.locator('input[name="supplyRoute"][value="Export"]').evaluate((el) => getComputedStyle(el, ":checked").borderColor || getComputedStyle(el).accentColor);
-    assert.match(String(radioColor), /26,\s*92,\s*56|#1a5c38/i);
+    const radioBox = await page.locator('input[name="supplyRoute"][value="Export"]').evaluate((el) => {
+      const style = getComputedStyle(el);
+      const rect = el.getBoundingClientRect();
+      return { width: Math.round(rect.width), height: Math.round(rect.height), border: style.borderColor, padding: style.padding };
+    });
+    assert.equal(radioBox.width, radioBox.height);
+    assert.equal(radioBox.width, 20);
+    assert.match(String(radioBox.border), /20,\s*83,\s*45|#14532d/i);
+    const badgeBox = await page.locator(".trade-num").nth(5).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: Math.round(rect.width), height: Math.round(rect.height) };
+    });
+    assert.equal(badgeBox.width, badgeBox.height);
+    assert.equal(badgeBox.width, 36);
 
+    await page.fill('input[name="port"]', "Shanghai, China");
     await page.check('input[name="supplyRoute"][value="New Zealand delivery"]');
     assert.equal(await page.locator("[data-port-field]").isHidden(), true);
     assert.equal(await page.locator('input[name="port"]').inputValue(), "");
@@ -77,9 +90,15 @@ test("standalone supply route hides export or domestic fields and export submits
     await page.check('input[name="forklift"][value="No"]');
     assert.equal(await page.locator('[data-truck-option="Truck and Trailer"]').isHidden(), true);
     assert.equal(await page.locator('[data-truck-option="Truck (rigid)"]').isHidden(), true);
-    assert.equal(await page.locator('[data-truck-option="Hiab"]').isVisible(), true);
+    assert.equal(await page.locator('[data-truck-option="HIAB"]').isVisible(), true);
     assert.equal(await page.locator('[data-truck-option="Collection"]').isVisible(), true);
+    assert.equal(await page.locator('input[name="truckAccess"][value="HIAB"]').isChecked(), true);
+    assert.match(await page.locator('[data-truck-option="HIAB"]').innerText(), /HIAB delivery/);
     assert.equal(await page.locator("[data-no-forklift-note]").isVisible(), true);
+
+    await page.check('input[name="supplyRoute"][value="Both"]');
+    assert.equal(await page.locator("[data-domestic-fields]").isVisible(), true);
+    assert.equal(await page.locator("[data-port-field]").isVisible(), true);
 
     await page.check('input[name="supplyRoute"][value="Export"]');
     await fillRequired(page, { port: "Shanghai, China" });
@@ -93,6 +112,41 @@ test("standalone supply route hides export or domestic fields and export submits
     assert.equal(payload.domesticUser, "No");
     await page.waitForSelector("text=APP-PREVIEW");
     assert.match(await page.locator("#trade-account-form").innerText(), /Preview: not sent/);
+
+    const drawer = await browser.newPage({ viewport: { width: 375, height: 812 } });
+    await drawer.goto(base + "/?request=1", { waitUntil: "domcontentloaded" });
+    await drawer.getByRole("button", { name: "Necessary only" }).click().catch(() => {});
+    await drawer.evaluate(() => localStorage.removeItem("fpx-make-a-request"));
+    await drawer.reload({ waitUntil: "domcontentloaded" });
+    await drawer.getByRole("button", { name: "Necessary only" }).click().catch(() => {});
+    await drawer.click("#open-spec-card");
+    await drawer.fill("#mar-width", "100");
+    await drawer.fill("#mar-thickness", "50");
+    await drawer.click("#add-spec");
+    await drawer.click("#mar-next");
+    await drawer.fill("#mar-location", "Hamilton");
+    await drawer.fill("#mar-first", "Test");
+    await drawer.fill("#mar-last", "Buyer");
+    await drawer.fill("#mar-business", "Test Timber Co");
+    await drawer.fill("#mar-email", "buyer@example.test");
+    await drawer.click("#request-list-form button[type=submit]");
+    await drawer.waitForSelector("#request-signup-host input[name=supplyRoute]");
+    const host = drawer.locator("#request-signup-host");
+    await host.locator('input[name="forklift"][value="Yes"]').check();
+    await host.locator('input[name="truckAccess"][value="Truck and Trailer"]').check();
+    await host.locator('input[name="supplyRoute"][value="Export"]').check();
+    assert.equal(await host.locator("[data-domestic-fields]").isHidden(), true);
+    assert.equal(await host.locator('input[name="forklift"]:checked').count(), 0);
+    assert.equal(await host.locator('input[name="truckAccess"]:checked').count(), 0);
+    await host.locator('input[name="port"]').fill("Suva, Fiji");
+    await host.locator('input[name="supplyRoute"][value="New Zealand delivery"]').check();
+    assert.equal(await host.locator("[data-port-field]").isHidden(), true);
+    assert.equal(await host.locator('input[name="port"]').inputValue(), "");
+    assert.equal(await host.locator("[data-domestic-fields]").isVisible(), true);
+    await host.locator('input[name="forklift"][value="No"]').check();
+    assert.equal(await host.locator('input[name="truckAccess"][value="HIAB"]').isChecked(), true);
+    assert.equal(await host.locator('[data-truck-option="Collection"]').isVisible(), true);
+    assert.equal(await host.locator('[data-truck-option="Truck and Trailer"]').isHidden(), true);
   } finally {
     await browser.close();
     server.kill("SIGTERM");
