@@ -578,6 +578,34 @@
       });
     });
     renderCatalogue('');
+    (function addIncomingProduct() {
+      var params = new URLSearchParams(window.location.search);
+      var productTitle = String(params.get('product') || '').trim();
+      if (!productTitle) return;
+      var incoming = {
+        productId: String(params.get('productId') || '').trim(),
+        productType: productTitle,
+        profile: String(params.get('size') || productTitle).trim() || productTitle,
+        grade: String(params.get('grade') || '').trim(),
+        treatment: String(params.get('treatment') || '').trim(),
+        lengths: '',
+        quantity: 'To confirm',
+        notes: productTitle
+      };
+      try {
+        var existing = {};
+        var raw = window.localStorage.getItem(REQUEST_KEY);
+        if (raw) existing = JSON.parse(raw) || {};
+        var stored = Array.isArray(existing.items) ? existing.items : [];
+        var already = stored.some(function (item) {
+          return item && ((incoming.productId && item.productId === incoming.productId) || (item.productType === incoming.productType && item.profile === incoming.profile && item.grade === incoming.grade && item.treatment === incoming.treatment));
+        });
+        if (!already) stored.push(incoming);
+        existing.items = stored;
+        existing.step = 'products';
+        window.localStorage.setItem(REQUEST_KEY, JSON.stringify(existing));
+      } catch (storageErr) { void storageErr; }
+    })();
     restore();
     syncRoute();
     persist();

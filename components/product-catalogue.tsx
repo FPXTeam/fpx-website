@@ -20,6 +20,18 @@ function normalise(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 
+function requestHref(product: CatalogueProduct) {
+  const params = new URLSearchParams({
+    request: "1",
+    productId: product.id,
+    product: product.title,
+    size: product.size || product.title,
+    grade: product.grade || "",
+    treatment: product.treatment || "",
+  });
+  return `/?${params.toString()}`;
+}
+
 function rememberRequest(product: CatalogueProduct) {
   try {
     const raw = window.localStorage.getItem("fpx-make-a-request");
@@ -157,7 +169,7 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
               <p>{[product.category, product.size, product.grade, product.treatment].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="fpx-catalogue-actions">
-              <Link className="ap-button ap-button-green" href="/?request=1" onClick={() => rememberRequest(product)}>Make a request</Link>
+              <Link className="ap-button ap-button-green" href={requestHref(product)} onClick={() => rememberRequest(product)}>Make a request</Link>
               <a className="ap-button ap-button-line" href="https://app.fpx.nz/sign-in">Sign in for account pricing</a>
             </div>
           </article>
