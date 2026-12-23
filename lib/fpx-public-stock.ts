@@ -960,6 +960,55 @@ function lengthlessScore(photo: CategoryAttachment): number {
   return landscape + resolution + faceStrip;
 }
 
+async function hasRejectionMark(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return false;
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const { data, info } = await sharp(buffer).resize(80, 60, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let green = 0;
+    for (let y = 42; y < info.height; y += 1) {
+      for (let x = 56; x < info.width; x += 1) {
+        const index = (y * info.width + x) * info.channels;
+        const red = data[index];
+        const value = data[index + 1];
+        const blue = data[index + 2];
+        if (value > 110 && value > red + 35 && value > blue + 35) green += 1;
+      }
+    }
+    return green >= 4;
+  } catch {
+    return false;
+  }
+}
+
+async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<string, CategoryAttachment[]>> {
+  const photos = new Map<string, CategoryAttachment[]>();
+  const linkIds = [...new Set(records.flatMap((record) => linkedIds(record.fields?.[LENGTHLESS_LINK])))];
+  if (!linkIds.length) return photos;
+  const byLink = new Map<string, CategoryAttachment[]>();
+  for (let offset = 0; offset < linkIds.length; offset += 40) {
+    const slice = linkIds.slice(offset, offset + 40);
+    const rows = await airtable(LENGTHLESS_TABLE, {
+      filterByFormula: `OR(${slice.map((id) => `RECORD_ID()='${id}'`).join(",")})`,
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [LENGTHLESS_POST_EDIT, LENGTHLESS_PHOTOS_FIELD],
+    }, 1);
+    if (!rows) continue;
+    for (const row of rows) {
+      const fields = row.fields || {};
+      const postEdit = categoryAttachments(fields[LENGTHLESS_POST_EDIT]);
+      byLink.set(row.id, postEdit.length ? postEdit : categoryAttachments(fields[LENGTHLESS_PHOTOS_FIELD]));
+    }
+  }
+  for (const record of records) {
+    const linked = linkedIds(record.fields?.[LENGTHLESS_LINK]).flatMap((id) => byLink.get(id) || []);
+    if (linked.length) photos.set(record.id, linked);
+  }
+  return photos;
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
   const [categoryNames, records, categoryRecords] = await Promise.all([
     loadCategoryNames(),
@@ -967,7 +1016,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       filterByFormula: "NOT({Hide from Marketplace})",
       pageSize: "100",
       returnFieldsByFieldId: "true",
-      "fields[]": [PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS],
+      "fields[]": [PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
     }, 20),
     airtable(CATEGORY_TABLE, {
       view: CATEGORY_VIEW,
@@ -978,6 +1027,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }, 10),
   ]);
   if (records === null) return { configured: false, categories: [] };
+  const tablePhotos = await lengthlessTablePhotos(records);
   const pieceKeys = new Set<string>();
   for (const record of records) {
     for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
@@ -993,7 +1043,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   for (const record of records) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const lengthless = categoryAttachments(fields[LENGTHLESS_PHOTOS]);
+    const lengthless = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
     if (!lengthless.length) continue;
     for (const id of linkedIds(fields[PRODUCT_CATEGORIES])) {
       const name = categoryNames.get(id);
@@ -1011,9 +1061,12 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   const categories: CategoryPhoto[] = [];
   for (const [category, photos] of candidates) {
     const ranked = [...photos.values()].sort((left, right) => lengthlessScore(right) - lengthlessScore(left));
-    const choice = ranked[0];
+    const marks = await Promise.all(ranked.map(async (item) => [item.url, await hasRejectionMark(item.url)] as const));
+    const rejected = new Set(marks.filter(([, marked]) => marked).map(([url]) => url));
+    const shown = ranked.filter((item) => !rejected.has(item.url)).slice(0, 12);
+    const choice = shown[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "lengthless" });
+    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
   }
   return { configured: true, categories };
 }
