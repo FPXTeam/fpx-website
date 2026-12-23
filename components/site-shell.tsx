@@ -46,7 +46,7 @@ export function Footer(){
       <div className="george-footer-grid">
         <div className="george-footer-brand">
           <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="140px"/>
-          <p>FPX is the portal for sourcing and managing New Zealand timber. Timber supplied by Sutcliffe Trading, trading since 1988.</p>
+          <p>FPX is the portal for sourcing and managing New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
         </div>
         <div className="george-footer-col"><h2>FPX</h2><Link href="/how-fpx-works">How FPX works</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/products">Products</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>

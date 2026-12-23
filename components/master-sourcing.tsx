@@ -122,4 +122,14 @@ export function HowPage(){const steps=[["01","Verified timber","Timber is checke
     </ol>
   </div>
 </section>
+<section className="phw-aftercare" aria-label="After the order">
+  <article>
+    <h2>Fast Reorder</h2>
+    <p>Order history, deliveries, and saved specs stay in one place.</p>
+  </article>
+  <article>
+    <h2>Trade Support</h2>
+    <p>Our NZ team stays with your order after it is placed, through delivery and any follow-up.</p>
+  </article>
+</section>
 </>}

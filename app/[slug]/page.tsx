@@ -126,6 +126,8 @@ const howToSteps = [
   ["Fast quotes","Send a request when the line is not listed and get a quote back."],
   ["Order management","Follow simple order status, from Ordered to Delivered."],
   ["Documentation","Heat certs and dispatch dockets stay with the order."],
+  ["Fast Reorder","Order history, deliveries, and saved specs stay in one place."],
+  ["Trade Support","Our NZ team stays with your order after it is placed, through delivery and any follow-up."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {

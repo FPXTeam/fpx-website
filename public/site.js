@@ -857,57 +857,17 @@
       } catch (readErr) { void readErr; }
     }
 
-    var requestCats = document.getElementById('request-cats');
-    var syncRequestCats = function () {
-      if (!requestCats) return;
-      var visible = 0;
-      Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
-        if (!chip.hidden) visible += 1;
-      });
-      requestCats.hidden = visible === 0;
-    };
-    var showDunnageCard = function () {
-      var card = document.querySelector('.cat[data-category="Dunnage"]');
-      if (!card) return;
-      var img = card.querySelector('.cat-img');
-      if (img) {
-        img.src = '/images/product-groups/dunnage/dunnage-stamped-stack.png';
-        img.alt = 'Stack of stamped dunnage';
-      }
-      card.hidden = false;
-      var chip = requestCats && requestCats.querySelector('[data-request-category="Dunnage"]');
-      if (chip) chip.hidden = true;
-    };
     fetch('/api/fpx-category-photos')
       .then(function (response) { return response.json(); })
       .then(function (data) {
         var photos = Array.isArray(data.categories) ? data.categories : [];
-        var used = {};
         photos.forEach(function (item) {
-          if (!item || !item.category || !item.photo || used[item.photo]) return;
-          if (item.category === 'Dunnage') return;
-          var card = document.querySelector('.cat[data-category="' + String(item.category).replace(/"/g, '') + '"]');
+          if (!item || !item.category || !item.photo) return;
           var groupCard = document.querySelector('[data-group-photo="' + String(item.category).replace(/"/g, '') + '"] img');
           if (groupCard) groupCard.src = item.photo;
-          if (!card) return;
-          var img = card.querySelector('.cat-img');
-          if (!img) return;
-          used[item.photo] = true;
-          img.src = item.photo;
-          img.alt = item.category;
-          card.hidden = false;
-          var chip = requestCats && requestCats.querySelector('[data-request-category="' + String(item.category).replace(/"/g, '') + '"]');
-          if (chip) chip.hidden = true;
         });
-        showDunnageCard();
-        syncRequestCats();
-        if (typeof applyRangeFilter === 'function') applyRangeFilter((document.querySelector('[data-range-filter][aria-selected="true"]') || { getAttribute: function () { return 'all'; } }).getAttribute('data-range-filter') || 'all');
       })
-      .catch(function () {
-        showDunnageCard();
-        syncRequestCats();
-        if (typeof applyRangeFilter === 'function') applyRangeFilter('all');
-      });
+      .catch(function () {});
 
     var requestModal = document.getElementById('request-modal');
     var openRequest = function (category) {
@@ -943,52 +903,6 @@
       if (event.key === 'Escape') closeRequest();
     });
     if (requestModal && (new URLSearchParams(window.location.search).get('request') === '1' || window.location.hash === '#request')) openRequest();
-
-    var filters = Array.prototype.slice.call(document.querySelectorAll('[data-range-filter]'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.range-group[data-range-group]'));
-    var applyRangeFilter = function (value) {
-      filters.forEach(function (item) { item.setAttribute('aria-selected', item.getAttribute('data-range-filter') === value ? 'true' : 'false'); });
-      var overview = document.getElementById('range-overview');
-      var board = document.querySelector('.range-board');
-      var showingGroups = value === 'all';
-      if (overview) overview.hidden = !showingGroups;
-      if (board) {
-        board.hidden = showingGroups;
-        board.classList.toggle('is-filtered', !showingGroups);
-      }
-      var selected = document.querySelector('[data-range-filter="' + value + '"]');
-      var filterRow = document.querySelector('.range-filters');
-      if (selected && filterRow) {
-        var left = selected.offsetLeft - (filterRow.clientWidth - selected.offsetWidth) / 2;
-        filterRow.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-      }
-      if (requestCats) {
-        Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
-          var photoCard = document.querySelector('.cat[data-category="' + chip.getAttribute('data-request-category') + '"]');
-          var hasPhoto = Boolean(photoCard && !photoCard.hidden);
-          var inFilter = !showingGroups && chip.getAttribute('data-request-group') === value;
-          chip.hidden = hasPhoto || !inFilter;
-        });
-        syncRequestCats();
-      }
-      groups.forEach(function (group) {
-        var inFilter = !showingGroups && group.getAttribute('data-range-group') === value;
-        var hasPhotoCard = Boolean(group.querySelector('.cat[data-category]:not([hidden])'));
-        var hasChip = Boolean(requestCats && requestCats.querySelector('.request-cat[data-request-group="' + group.getAttribute('data-range-group') + '"]:not([hidden])'));
-        group.hidden = !inFilter || (!hasPhotoCard && !hasChip);
-      });
-    };
-    filters.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        applyRangeFilter(btn.getAttribute('data-range-filter') || 'all');
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-open-group]'), function (card) {
-      card.addEventListener('click', function () {
-        applyRangeFilter(card.getAttribute('data-open-group') || 'all');
-      });
-    });
-    applyRangeFilter('all');
 
     var sticky = document.getElementById('sticky-cta');
     var hero = document.querySelector('.hero');

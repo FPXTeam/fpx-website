@@ -18,7 +18,7 @@ type CatalogueProduct = {
 
 const groups = [
   { id: "", label: "All product groups" },
-  { id: "manufacturing", label: "Manufacturing" },
+  { id: "manufacturing", label: "Manufacturing Grades" },
   { id: "building-construction", label: "Building and Construction" },
   { id: "outdoor-landscaping", label: "Outdoor and Landscaping" },
   { id: "dunnage", label: "Dunnage" },
@@ -85,8 +85,8 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
     <section className="fpx-catalogue" aria-labelledby="catalogue-title">
       <div className="fpx-catalogue-head">
         <p className="ap-eyebrow">PRODUCTS</p>
-        <h1 id="catalogue-title">Product catalogue</h1>
-        <p>Browse visible Marketplace products. Prices stay on your trade account.</p>
+        <h1 id="catalogue-title">New Zealand radiata pine.</h1>
+        <p>Browse our range, or send your specs and our team can source the timber. Prices stay on your trade account.</p>
       </div>
       <div className="fpx-catalogue-filters" role="tablist" aria-label="Product groups">
         {groups.map((item) => (
@@ -109,7 +109,7 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
         <input value={query} onChange={(event) => { setLoading(true); setQuery(event.target.value); }} placeholder="Search by product, grade or treatment" />
       </label>
       {loading ? <p className="fpx-catalogue-status">Loading products.</p> : null}
-      {!loading && !products.length ? <p className="fpx-catalogue-status">{configured ? "No products match these filters." : "The product catalogue is unavailable right now. Send a request and the NZ team will come back to you."}</p> : null}
+      {!loading && !products.length ? <p className="fpx-catalogue-status">{configured ? "No products match these filters." : "Products are unavailable right now. Send a request and the NZ team will come back to you."}</p> : null}
       <div className="fpx-catalogue-list">
         {products.map((product) => (
           <article className="fpx-catalogue-row" key={`${product.title}-${product.category}-${product.grade}-${product.treatment}`}>
