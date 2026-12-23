@@ -57,8 +57,8 @@ if (home.includes("range-board") || home.includes("Also available to request") |
 if (home.includes("Appearance Grades")) fail("Homepage still shows hidden Appearance Grades");
 if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");
 if (home.includes("a request from this website")) fail("Homepage still uses request-from-this-website copy");
-const desktopNav = home.match(/<nav class="links"[\s\S]*?<\/nav>/)?.[0] || "";
-if (!desktopNav.includes("Products") || !desktopNav.includes("Who we supply") || !desktopNav.includes("How FPX works")) fail("Homepage V3 navigation missing");
+const desktopNav = home.match(/<nav class="george-links"[\s\S]*?<\/nav>/)?.[0] || "";
+if (!desktopNav.includes("Products") || !desktopNav.includes("Who we supply") || !desktopNav.includes("How FPX works") || !desktopNav.includes("About")) fail("Homepage V3 navigation missing");
 if (!home.includes("since 1988")) fail("Homepage is missing the remaining since 1988 mention");
 if (!home.includes("Sutcliffe Trading")) fail("Homepage is missing Sutcliffe Trading");
 if (home.includes("app.fpx.nz/stock") || home.includes("explore-fpx-sourcing")) fail("Homepage still links to a guest app route");
@@ -118,7 +118,7 @@ if (!home.includes("Approved by our NZ team.")) fail("Homepage trade account app
 if (/within one business day|one business day/i.test(home)) fail("Homepage still states an approval timeframe");
 if (!home.includes("merchants-two-trucks-treated-yard.webp")) fail("Homepage Merchants photo missing");
 const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");
-if (!homeCss.includes("body.page-v3 .footer-col{display:flex;flex-direction:column")) fail("Homepage footer columns must stack links");
+if (!home.includes("george-footer") || !home.includes("Who we supply") || !home.includes("your New Zealand timber trading partner since 1988")) fail("Homepage footer is missing the shared V5 footer");
 if (!homeCss.includes("#040E0E") || !homeCss.includes("#53C396") || !homeCss.includes("#F7F4EA")) fail("Homepage CSS is missing the 2026 brand palette");
 if (/#0E2A1B|#143A26|#1F6B3A|#CDE9A0|#F5F4EC|#0A2115|#16241B/i.test(homeCss)) fail("Homepage CSS still uses off-brand colours");
 if (!homeCss.includes('trust-card[aria-pressed="true"]{background:#040E0E')) fail("Homepage value cards must turn Deep Forest when selected");

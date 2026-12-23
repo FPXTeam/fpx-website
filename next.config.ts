@@ -20,6 +20,7 @@ const nextConfig: NextConfig = {
       { source: "/timber", destination: "/products", statusCode: 301 },
       { source: "/fpx-sourcing", destination: "/how-fpx-works", statusCode: 301 },
       { source: "/about", destination: "/about-us", statusCode: 301 },
+      { source: "/who-we-supply", destination: "/our-customers", permanent: true },
       { source: "/george-seamless.html", destination: "/", permanent: true },
       { source: "/george-mockup.html", destination: "/", permanent: true },
       { source: "/faq", destination: "/frequently-asked-questions", permanent: true },

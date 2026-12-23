@@ -33,36 +33,41 @@
 <link rel="preload" as="image" href="/images/fpx-hero-timber-yard.webp" fetchpriority="high">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home-v3.css">
+<link rel="stylesheet" href="/george-site-shell.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fpx.nz/#organization","name":"Forest Products Exchange Limited","alternateName":"FPX","url":"https://www.fpx.nz/","logo":"https://www.fpx.nz/images/fpx-logo-horizontal-original.png"},{"@type":"WebSite","@id":"https://www.fpx.nz/#website","url":"https://www.fpx.nz/","name":"FPX","publisher":{"@id":"https://www.fpx.nz/#organization"},"inLanguage":"en-NZ"}]}</script>
 </head>
 <body class="page-home page-v3">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="/" aria-label="FPX, Forest Products Exchange, home">
-      <img src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width="638" height="288">
+<header class="george-header">
+  <div class="george-wrap george-nav">
+    <a class="george-brand" href="/" aria-label="FPX home">
+      <img src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width="160" height="72">
     </a>
-    <nav class="links" aria-label="Primary navigation">
+    <nav class="george-links" aria-label="Primary navigation">
       <a href="/products">Products</a>
       <a href="/our-customers">Who we supply</a>
       <a href="/how-fpx-works">How FPX works</a>
+      <a href="/about-us">About</a>
     </nav>
-    <div class="nav-actions">
-      <a class="nav-login" href="https://app.fpx.nz/sign-in">Sign in</a>
-      <a class="nav-access" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+    <div class="george-nav-actions">
+      <a class="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
+      <a class="george-access" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
     </div>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
-  </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <nav aria-label="Mobile navigation">
-      <a href="/products">Products</a>
-      <a href="/our-customers">Who we supply</a>
-      <a href="/how-fpx-works">How FPX works</a>
-      <a href="https://app.fpx.nz/sign-in">Sign in</a>
-    </nav>
-    <div class="mobile-actions">
-      <a class="btn btn-lime" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-    </div>
+    <details class="george-mobile-menu">
+      <summary aria-label="Open navigation"><span class="george-hamburger"><i></i><i></i><i></i></span></summary>
+      <div class="george-mobile-panel">
+        <nav aria-label="Mobile navigation">
+          <a href="/products">Products</a>
+          <a href="/our-customers">Who we supply</a>
+          <a href="/how-fpx-works">How FPX works</a>
+          <a href="/about-us">About</a>
+        </nav>
+        <div class="george-mobile-actions">
+          <a href="https://app.fpx.nz/sign-in">Sign in</a>
+          <a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+        </div>
+      </div>
+    </details>
   </div>
 </header>
 <main id="main-content">
@@ -289,32 +294,31 @@
   </div>
 </section>
 </main>
-<footer class="site-footer">
-  <div class="wrap">
-    <div class="footer-grid">
-      <div class="footer-brand">
+<footer class="george-footer">
+  <div class="george-wrap">
+    <div class="george-footer-grid">
+      <div class="george-footer-brand">
         <img src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width="160" height="72" loading="lazy">
         <p>FPX is the portal for sourcing and managing New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
-        <p><a href="mailto:support@fpx.nz">support@fpx.nz</a><br>fpx.nz</p>
       </div>
-      <div class="footer-col"><h2>Buy</h2><a href="/products">Products</a><a href="/make-a-request" data-request-open>Make a Request</a><a href="/how-fpx-works">How FPX works</a><a href="/our-customers">Who we supply</a></div>
-      <div class="footer-col"><h2>Resources</h2><a href="/industry-insights">Insights</a><a href="/saw-point">Saw Point</a><a href="/frequently-asked-questions">FAQ</a></div>
-      <div class="footer-col"><h2>Account</h2><a href="https://app.fpx.nz/sign-in">Sign in</a><a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><a href="/about-us">About us</a><a href="/contact-us">Contact</a></div>
+      <div class="george-footer-col"><h2>Buy</h2><a href="/products">Products</a><a href="/make-a-request" data-request-open>Make a Request</a><a href="/how-fpx-works">How FPX works</a><a href="/our-customers">Who we supply</a></div>
+      <div class="george-footer-col"><h2>Resources</h2><a href="/industry-insights">Insights</a><a href="/saw-point">Saw Point</a><a href="/frequently-asked-questions">FAQ</a></div>
+      <div class="george-footer-col"><h2>Account</h2><a href="https://app.fpx.nz/sign-in">Sign in</a><a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><a href="/about-us">About</a><a href="/contact-us">Contact</a></div>
     </div>
-    <div class="footer-sub" data-nosnippet>
-      <div class="footer-sub-copy"><span>SAW POINT</span> <b>Monthly NZ timber updates.</b></div>
-      <form class="footer-form" aria-label="Subscribe to Saw Point">
+    <div class="footer-saw-point" data-nosnippet>
+      <div class="footer-saw-copy"><span>SAW POINT</span> <b>Monthly NZ timber updates.</b></div>
+      <form aria-label="Subscribe to Saw Point">
         <input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <input type="hidden" name="source" value="FPX website footer">
         <input name="name" autocomplete="name" placeholder="Name" aria-label="Name" required>
         <input name="email" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required>
         <button type="submit">Subscribe</button>
       </form>
-      <small class="footer-status" aria-live="polite">Unsubscribe any time. See our <a href="/privacy-policy">Privacy Policy</a>.</small>
+      <small aria-live="polite">Unsubscribe any time. See our <a href="/privacy-policy">Privacy Policy</a>.</small>
     </div>
-    <div class="footer-bottom" data-nosnippet>
-      <span>&copy; 2026 Forest Products Exchange. Supplied by Sutcliffe Trading.</span>
-      <nav class="legal" aria-label="Legal links"><a href="/privacy-policy">Privacy Policy</a><a href="/terms-and-conditions">Terms and Conditions</a><a href="/cookie-policy">Cookie Policy</a><a href="/cookie-settings">Cookie Settings</a></nav>
+    <div class="george-footer-bottom" data-nosnippet>
+      <span>&copy; 2026 Forest Products Exchange Limited</span>
+      <nav aria-label="Legal links"><a href="/terms-and-conditions">Terms &amp; Conditions</a><a href="/privacy-policy">Privacy Policy</a><a href="/cookie-policy">Cookie Policy</a><a href="/cookie-settings">Cookie Settings</a></nav>
     </div>
   </div>
 </footer>

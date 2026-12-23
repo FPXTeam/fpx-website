@@ -6,15 +6,42 @@ import { productCategoryImages } from "@/data/product-category-images";
 import "./product-catalogue.css";
 
 type CatalogueProduct = {
+  id: string;
   title: string;
   size: string;
   grade: string;
   treatment: string;
   category: string;
   group: string;
-  piecePhoto: string;
-  lengthlessPhoto: string;
+  photo: string;
 };
+
+function normalise(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function rememberRequest(product: CatalogueProduct) {
+  try {
+    const raw = window.localStorage.getItem("fpx-make-a-request");
+    const existing = raw ? JSON.parse(raw) as { items?: Array<Record<string, string>> } : {};
+    const items = Array.isArray(existing.items) ? existing.items : [];
+    const item = {
+      productId: product.id,
+      productType: product.title,
+      profile: product.size || product.title,
+      grade: product.grade || "",
+      treatment: product.treatment || "",
+      lengths: "",
+      quantity: "To confirm",
+      notes: product.title,
+    };
+    const already = items.some((entry) => entry.productId === product.id || (entry.productType === item.productType && entry.profile === item.profile && entry.grade === item.grade && entry.treatment === item.treatment));
+    if (!already) items.push(item);
+    window.localStorage.setItem("fpx-make-a-request", JSON.stringify({ ...existing, items, step: "products" }));
+  } catch {
+    // The request list still opens if storage is unavailable.
+  }
+}
 
 const groups = [
   { id: "", label: "All product groups" },
@@ -38,7 +65,6 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
     const params = new URLSearchParams({ list: "1" });
     if (group) params.set("group", group);
     if (category) params.set("category", category);
-    if (query.trim()) params.set("q", query.trim());
     fetch(`/api/fpx-catalogue?${params.toString()}`)
       .then((response) => response.json())
       .then((data: { configured?: boolean; products?: CatalogueProduct[] }) => {
@@ -57,7 +83,7 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
     return () => {
       active = false;
     };
-  }, [group, category, query]);
+  }, [group, category]);
 
   useEffect(() => {
     let active = true;
@@ -80,6 +106,16 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
   const categories = useMemo(() => {
     return productCategoryImages.filter((item) => !group || item.group === group);
   }, [group]);
+
+  const visible = useMemo(() => {
+    const tokens = normalise(query).split(/\s+/).filter(Boolean);
+    if (!tokens.length) return products;
+    return products.filter((product) => {
+      const hay = normalise([product.title, product.size, product.grade, product.treatment, product.category].join(" "));
+      const compact = hay.replace(/\s+/g, "");
+      return tokens.every((token) => hay.includes(token) || compact.includes(token));
+    });
+  }, [products, query]);
 
   return (
     <section className="fpx-catalogue" aria-labelledby="catalogue-title">
@@ -106,23 +142,22 @@ export function ProductCatalogue({ initialGroup = "", initialCategory = "" }: { 
       </div>
       <label className="fpx-catalogue-search">
         <span>Search products</span>
-        <input value={query} onChange={(event) => { setLoading(true); setQuery(event.target.value); }} placeholder="Search by product, grade or treatment" />
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by product, grade or treatment" />
       </label>
       {loading ? <p className="fpx-catalogue-status">Loading products.</p> : null}
-      {!loading && !products.length ? <p className="fpx-catalogue-status">{configured ? "No products match these filters." : "Products are unavailable right now. Send a request and the NZ team will come back to you."}</p> : null}
+      {!loading && !visible.length ? <p className="fpx-catalogue-status">{configured ? "No products match these filters." : "Products are unavailable right now. Send a request and the NZ team will come back to you."}</p> : null}
       <div className="fpx-catalogue-list">
-        {products.map((product) => (
-          <article className="fpx-catalogue-row" key={`${product.title}-${product.category}-${product.grade}-${product.treatment}`}>
+        {visible.map((product) => (
+          <article className="fpx-catalogue-row" key={product.id || `${product.title}-${product.category}-${product.grade}-${product.treatment}`}>
             <div className="fpx-catalogue-photos">
-              {product.piecePhoto ? <img src={product.piecePhoto} alt={`${product.title} piece`} width={96} height={96} /> : <span className="fpx-catalogue-blank" aria-hidden="true" />}
-              {product.lengthlessPhoto ? <img src={product.lengthlessPhoto} alt={`${product.title} lengthless product`} width={96} height={96} /> : null}
+              {product.photo ? <img src={product.photo} alt={product.title} width={96} height={96} /> : <span className="fpx-catalogue-blank" aria-hidden="true" />}
             </div>
             <div className="fpx-catalogue-copy">
               <h2>{product.title}</h2>
               <p>{[product.category, product.size, product.grade, product.treatment].filter(Boolean).join(" · ")}</p>
             </div>
             <div className="fpx-catalogue-actions">
-              <Link className="ap-button ap-button-green" href="/make-a-request">Make a request</Link>
+              <Link className="ap-button ap-button-green" href="/?request=1" onClick={() => rememberRequest(product)}>Make a request</Link>
               <a className="ap-button ap-button-line" href="https://app.fpx.nz/sign-in">Sign in for account pricing</a>
             </div>
           </article>

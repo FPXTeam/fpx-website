@@ -62,14 +62,14 @@ export type PublicProduct = {
 };
 
 export type CatalogueProduct = {
+  id: string;
   title: string;
   size: string;
   grade: string;
   treatment: string;
   category: string;
   group: string;
-  piecePhoto: string;
-  lengthlessPhoto: string;
+  photo: string;
 };
 
 export type CategoryPhoto = {
@@ -807,20 +807,24 @@ export async function publicCatalogue(filters: { q?: string; group?: string; cat
     const piecePhoto = firstPhotoUrl(fields[PIECES_PHOTO]);
     const lengthlessPhoto = firstPhotoUrl(fields[LENGTHLESS_PHOTOS]) || firstPhotoUrl(postEdit.get(record.id));
     const product: CatalogueProduct = {
+      id: record.id,
       title,
       size: customerFacing(clean(fields[PRODUCT_PROFILE])),
       grade: customerFacing(clean(fields[PRODUCT_GRADE])),
       treatment: customerFacing(clean(fields[PRODUCT_TREATMENT])),
       category: websiteCategory || title,
       group: CATEGORY_GROUPS[websiteCategory] || "",
-      piecePhoto,
-      lengthlessPhoto: lengthlessPhoto && lengthlessPhoto !== piecePhoto ? lengthlessPhoto : "",
+      photo: piecePhoto || lengthlessPhoto,
     };
     if (group && product.group !== group) continue;
     if (category && normaliseSearch(product.category) !== normaliseSearch(category)) continue;
     if (query) {
       const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, product.category].join(" "));
-      if (!query.split(/\s+/).filter(Boolean).every((token) => hay.includes(normaliseSearch(token)))) continue;
+      const compact = hay.replace(/\s+/g, "");
+      if (!query.split(/\s+/).filter(Boolean).every((token) => {
+        const needle = normaliseSearch(token);
+        return hay.includes(needle) || compact.includes(needle.replace(/\s+/g, ""));
+      })) continue;
     }
     products.push(product);
   }
