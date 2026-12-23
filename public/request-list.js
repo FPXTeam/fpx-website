@@ -46,7 +46,8 @@
   }
   function specLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
-    return [item.profile, grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', item.length && item.length !== 'Random lengths' ? item.length : ''].filter(Boolean).join(' · ');
+    var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
+    return [item.profile, grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', length].filter(Boolean).join(' · ');
   }
   function formatQuantity(quantity, unit) {
     var amount = String(quantity || '').trim();
@@ -59,7 +60,7 @@
   }
   function receiptLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
-    var length = item.length && item.length !== 'Random lengths' ? item.length : '';
+    var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
     var parts = [item.name, item.profile, grade, item.treatment, length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
     return parts.filter(function (part, index) { return part !== parts[index - 1]; }).join(' · ');
   }
@@ -218,17 +219,44 @@
     var el = document.getElementById(id);
     return el ? String(el.value || '').trim() : '';
   }
-  function commitSpec() {
+  function positiveSize(value) {
+    return Number(value) > 0;
+  }
+  function specSizeReady() {
+    return positiveSize(fieldValue('mar-width')) && positiveSize(fieldValue('mar-thickness'));
+  }
+  function footerHelperText() {
+    if (items.length) return '';
+    if (builderOpen && builderMode === 'spec' && specSizeReady()) return "We'll add this spec to your request.";
+    return 'Add at least one product to continue.';
+  }
+  function syncFooterHelper() {
+    var helper = footer.querySelector('.helper');
+    var text = footerHelperText();
+    if (!text) {
+      if (helper) helper.remove();
+      return;
+    }
+    if (!helper) {
+      helper = document.createElement('p');
+      helper.className = 'helper';
+      footer.appendChild(helper);
+    }
+    helper.textContent = text;
+  }
+  function commitSpec(message) {
     var width = fieldValue('mar-width');
     var thickness = fieldValue('mar-thickness');
+    var widthOk = positiveSize(width);
+    var thicknessOk = positiveSize(thickness);
     var widthError = document.getElementById('width-error');
     var thicknessError = document.getElementById('thickness-error');
-    if (widthError) { widthError.hidden = Boolean(width); widthError.textContent = width ? '' : 'Enter the width in mm.'; }
-    if (thicknessError) { thicknessError.hidden = Boolean(thickness); thicknessError.textContent = thickness ? '' : 'Enter the thickness in mm.'; }
-    if (!width || !thickness) {
-      showBanner('Enter width and thickness before adding this spec.');
-      var focus = document.getElementById(width ? 'mar-thickness' : 'mar-width');
-      if (focus) focus.scrollIntoView({ block: 'center' });
+    if (widthError) { widthError.hidden = widthOk; widthError.textContent = widthOk ? '' : 'Enter the width in mm.'; }
+    if (thicknessError) { thicknessError.hidden = thicknessOk; thicknessError.textContent = thicknessOk ? '' : 'Enter the thickness in mm.'; }
+    if (!widthOk || !thicknessOk) {
+      showBanner(message || 'Enter width and thickness before adding this spec.');
+      var focus = document.getElementById(widthOk ? 'mar-thickness' : 'mar-width');
+      if (focus) { focus.focus({ preventScroll: true }); focus.scrollIntoView({ block: 'center' }); }
       return false;
     }
     var choice = fieldValue('mar-treatment') || 'Not sure yet';
@@ -264,11 +292,13 @@
     body.innerHTML = '<p class="request-banner" id="request-banner" hidden></p>' +
       '<section class="request-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Timber for your quote</h3><span class="request-count" id="request-count">' + countLabel(items.length) + '</span></div>' +
       renderItems() + '</section>' +
-      '<section class="request-card request-addbar"><div><b>' + (items.length ? 'Add another product' : 'Add a product') + '</b><p>Search the catalogue or describe what you need.</p></div><button type="button" class="request-dark" id="open-builder">+ Add product</button></section>' +
+      '<section class="request-card request-addbar"><div><b>' + (items.length ? 'Add another product' : 'Add a product') + '</b><p>Search the catalogue or describe what you need.</p></div>' +
+      (builderOpen ? '' : '<button type="button" class="request-dark" id="open-builder">+ Add product</button>') + '</section>' +
       builderHtml();
     var canContinue = items.length > 0 || builderOpen;
+    var helper = footerHelperText();
     footer.innerHTML = '<button class="request-primary" type="button" id="mar-next"' + (canContinue ? '' : ' aria-disabled="true" disabled') + '>Continue to delivery</button>' +
-      (items.length || builderOpen ? '' : '<p class="helper">Add at least one product to continue.</p>');
+      (helper ? '<p class="helper">' + helper + '</p>' : '');
     bindProducts();
   }
 
@@ -298,6 +328,16 @@
     if (treatment) treatment.addEventListener('change', function () {
       var treated = document.getElementById('treated-fields');
       if (treated) treated.hidden = treatment.value !== 'Treated';
+      if (treatment.value !== 'Treated') {
+        var type = document.getElementById('mar-treatment-type');
+        var preservative = document.getElementById('mar-preservative');
+        if (type) type.value = 'Not sure';
+        if (preservative) preservative.value = 'Not sure';
+      }
+    });
+    ['mar-width', 'mar-thickness'].forEach(function (id) {
+      var input = document.getElementById(id);
+      if (input) input.addEventListener('input', syncFooterHelper);
     });
     var grade = document.getElementById('mar-grade');
     if (grade) grade.addEventListener('change', function () {
@@ -371,7 +411,11 @@
     if (addSpec) addSpec.addEventListener('click', function () { commitSpec(); });
     var next = document.getElementById('mar-next');
     if (next) next.addEventListener('click', function () {
-      if (builderOpen && builderMode === 'spec' && !commitSpec()) return;
+      if (builderOpen && builderMode === 'spec' && !commitSpec('Enter a width and thickness to continue.')) {
+        var helper = footer.querySelector('.helper');
+        if (helper) helper.textContent = 'Enter a width and thickness to continue.';
+        return;
+      }
       if (!items.length) { showBanner('Add at least one product to continue.'); return; }
       step = 'delivery'; persist(); render();
     });

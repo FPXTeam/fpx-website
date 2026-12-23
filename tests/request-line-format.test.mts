@@ -16,4 +16,8 @@ test("receipt lines keep the full product spec", () => {
     formatRequestLine({ name: "150x25", profile: "150x25", treatment: "H3.2 CCA", length: "5.4 m", quantity: 20, unit: "Pieces" }),
     "150x25 | H3.2 CCA | 5.4 m | 20 Pieces",
   );
+  assert.equal(
+    formatRequestLine({ name: "100x50", profile: "100x50", treatment: "Untreated", length: "Random lengths", quantity: 1, unit: "Packets" }),
+    "100x50 | Untreated | Length: not specified | 1 Packet",
+  );
 });

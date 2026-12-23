@@ -25,7 +25,9 @@ test("step 3 hides the empty sticky footer and keeps the confirmation in the scr
 });
 
 test("continue can save an open spec instead of failing silently", () => {
-  assert.match(requestJs, /builderOpen && builderMode === 'spec' && !commitSpec\(\)/);
+  assert.match(requestJs, /builderOpen && builderMode === 'spec' && !commitSpec\(/);
+  assert.match(requestJs, /We'll add this spec to your request\./);
+  assert.match(requestJs, /Enter a width and thickness to continue\./);
   assert.match(requestJs, /Width \(mm\)/);
   assert.match(requestJs, /treated-fields/);
 });
