@@ -40,7 +40,8 @@
   .m-inner-site .pab5-team-head>p{font-size:14px!important;line-height:1.6!important}
   .m-inner-site .pab5-bio{min-width:0!important}
   .m-inner-site .pab5-bio h3{font-size:clamp(27px,8vw,34px)!important;line-height:1.05!important}
-  .m-inner-site .pab5-bio p{font-size:13px!important;line-height:1.6!important}
+  .m-inner-site .pab5-bio p{font-size:16px!important;line-height:1.55!important}
+  .m-inner-site .pab5-bio small{font-size:12px!important}
 
   .m-inner-site .pri-search-wrap,.m-inner-site .pfq-hero aside{width:100%!important;min-width:0!important}
   .m-inner-site .pfq-topic details p,.m-inner-site .pfq-answer nav{padding-left:18px!important;padding-right:18px!important}

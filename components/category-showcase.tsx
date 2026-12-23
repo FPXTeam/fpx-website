@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { productCategoryImages } from "@/data/product-category-images";
 import "./category-showcase.css";
@@ -10,6 +11,10 @@ type Tile = { src: string; label: string };
 function sentenceCase(value: string) {
   const lower = value.toLowerCase();
   return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
+
+function tidyCaption(value: string) {
+  return value.replace(/\buntreated\b/gi, "untreated").replace(/\s+/g, " ").trim();
 }
 
 export function CategoryShowcase({ category = "" }: { category?: string }) {
@@ -29,7 +34,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
           if (item.category && urls.length) {
             next[item.category] = urls.map((src, index) => {
               const label = item.labels?.[index] || item.category || "";
-              return { src, label: label.length > 48 ? `${label.slice(0, 46).trim()}…` : label };
+              return { src, label: tidyCaption(label) };
             });
           }
         }
@@ -51,7 +56,8 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
   }, [selected]);
 
   useEffect(() => {
-    setSelected(category || new URLSearchParams(window.location.search).get("category") || "");
+    const next = category || new URLSearchParams(window.location.search).get("category") || "";
+    queueMicrotask(() => setSelected(next));
   }, [category]);
 
   useEffect(() => {
@@ -83,7 +89,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
                   <div className="fpx-category-placeholder">
                     <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="" width={42} height={42} />
                     <p>Photos coming soon. Ask our NZ team about {sentenceCase(item.title)}.</p>
-                    <a href="/make-a-request">Ask our NZ team</a>
+                    <Link href="/make-a-request">Ask our NZ team</Link>
                   </div>
                 )
               )}
@@ -94,10 +100,10 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
       <div className="fpx-categories-request">
         <div>
           <p className="ap-eyebrow">NOT LISTED?</p>
-          <h2>Need a specific spec?</h2>
+          <h2>Can&apos;t find what you need?</h2>
           <p>Send your specs through and our NZ team will come back to you.</p>
         </div>
-        <a className="ap-button ap-button-green" href="/make-a-request">Make a request</a>
+        <Link className="ap-button ap-button-green" href="/make-a-request">Make a request</Link>
       </div>
     </section>
   );
@@ -106,6 +112,8 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
 function CategoryCarousel({ title, images }: { title: string; images: Tile[] }) {
   const row = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
   useEffect(() => {
     const node = row.current;
@@ -113,9 +121,13 @@ function CategoryCarousel({ title, images }: { title: string; images: Tile[] }) 
     const update = () => {
       if (images.length <= 1) {
         setOverflows(false);
+        setAtStart(true);
+        setAtEnd(true);
         return;
       }
       setOverflows(node.scrollWidth > node.clientWidth + 2);
+      setAtStart(node.scrollLeft <= 2);
+      setAtEnd(node.scrollLeft + node.clientWidth >= node.scrollWidth - 2);
     };
     update();
     const frame = window.requestAnimationFrame(update);
@@ -133,19 +145,22 @@ function CategoryCarousel({ title, images }: { title: string; images: Tile[] }) 
 
   return (
     <div className="fpx-category-carousel-wrap">
-      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos left`} onClick={() => row.current?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button> : null}
+      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos left`} disabled={atStart} onClick={() => row.current?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button> : null}
       <div className="fpx-category-carousel" ref={row} tabIndex={0} aria-label={`${title} photos`}>
         {images.map((tile) => (
           <figure className="fpx-category-tile" key={tile.src}>
             <img src={tile.src} alt="" width={280} height={190} onLoad={() => {
               const node = row.current;
-              if (node) setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
+              if (!node) return;
+              setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
+              setAtStart(node.scrollLeft <= 2);
+              setAtEnd(node.scrollLeft + node.clientWidth >= node.scrollWidth - 2);
             }} />
             <figcaption>{tile.label}</figcaption>
           </figure>
         ))}
       </div>
-      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos right`} onClick={() => row.current?.scrollBy({ left: 320, behavior: "smooth" })}>›</button> : null}
+      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos right`} disabled={atEnd} onClick={() => row.current?.scrollBy({ left: 320, behavior: "smooth" })}>›</button> : null}
     </div>
   );
 }

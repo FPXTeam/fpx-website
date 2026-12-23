@@ -102,7 +102,7 @@ export function HowPage(){
     [PackageCheck, "Check stock or request", "Order priced timber from live stock, or send a request when the line is not listed."],
     [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
     [Truck, "Freight", "Freight arranged to your yard or site in New Zealand, or for export."],
-    [Handshake, "Your yard or site", "Clear timber grades and specifications arrive with the load."],
+    [Handshake, "Your yard or site", "Clear timber grades and specifications arrive with the load. Heat certs and dispatch dockets available in FPX."],
     [RefreshCw, "Fast reorder", "Order history, deliveries, and saved specs stay in one place."],
   ] as const;
   return <>
@@ -118,11 +118,23 @@ export function HowPage(){
         <span className="phw-supply-icon" aria-hidden="true"><Icon size={28} strokeWidth={1.8}/></span>
         <b>{title}</b>
         <small>{copy}</small>
-        {index < steps.length - 1 ? <span className="phw-supply-arrow" aria-hidden="true">→</span> : null}
+        {index < steps.length - 1 ? <span className="phw-supply-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span> : null}
       </li>
     ))}
   </ol>
   <div className="phw-supply-support"><b>Trade support</b> Our NZ team stays with your order after it is placed, through delivery and any follow-up.</div>
+  <div className="phw-supply-cta">
+    <div>
+      <p className="ap-eyebrow">START WITH FPX</p>
+      <h2>Open a trade account.</h2>
+      <p>See live stock and account pricing, or send a request for a line that is not listed.</p>
+    </div>
+    <div className="phw-supply-cta-actions">
+      <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+      <a className="ap-text-link" href="/products">Browse products</a>
+      <a className="ap-text-link" href="/make-a-request">Make a request</a>
+    </div>
+  </div>
 </section>
 </>;
 }

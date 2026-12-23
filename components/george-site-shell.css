@@ -56,7 +56,6 @@ html:has(.george-header){scroll-behavior:auto!important}
   padding:52px 0 23px!important;
   font-family:"Open Sans",Arial,sans-serif;
 }
-.george-footer:before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;left:-220px;bottom:-310px;background:rgba(83,195,150,.055);pointer-events:none}
 .george-footer>.george-wrap{position:relative;z-index:1}
 .george-footer-grid{display:grid;grid-template-columns:1.7fr repeat(3,1fr);gap:42px}
 .george-footer-brand img{display:block;width:140px;height:auto;object-fit:contain;margin-bottom:15px}
