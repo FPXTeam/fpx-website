@@ -13,7 +13,7 @@ body:has(.m-inner-site) .nav-actions a{font-size:12px;font-weight:800;border-rad
 body:has(.m-inner-site) .nav-actions .nav-cta{background:#040e0e;color:#fff}
 body:has(.m-inner-site) footer{background:#F7F4EA;color:#040E0E}
 
-.m-inner-site:has(.ap-hero){background:#fff;color:#040e0e;font-family:"Open Sans",Arial,sans-serif}
+.m-inner-site,.m-inner-site:has(.ap-hero){background:#F7F4EA;color:#040e0e;font-family:"Open Sans",Arial,sans-serif}
 .m-inner-site:has(.ap-hero) *{box-sizing:border-box}
 .m-inner-site:has(.ap-hero) h1,.m-inner-site:has(.ap-hero) h2{font-family:Montserrat,Arial,sans-serif;letter-spacing:-.05em}
 .m-inner-site:has(.ap-hero) h3{font-family:Lato,Arial,sans-serif}
@@ -31,8 +31,8 @@ body:has(.m-inner-site) footer{background:#F7F4EA;color:#040E0E}
 .ap-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
 .ap-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:49px;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:800;text-decoration:none;line-height:1.35;transition:transform .2s ease,background .2s ease}
 .ap-button:hover{transform:translateY(-2px)}
-.ap-button-green{background:#53c396;color:#040e0e}
-.ap-button-light{background:#53c396;color:#040e0e}
+.ap-button-green{background:#40973C;color:#040e0e}
+.ap-button-light{background:#40973C;color:#040e0e}
 .ap-button-outline{border:1px solid #cbdcd3;color:white;background:rgba(4,14,14,.16)}
 .ap-button-line{border:1px solid #a7bcb1;color:#040E0E;background:white}
 .ap-section{padding:68px 0}

@@ -4343,7 +4343,7 @@
   display:block;
   font:700 9px Lato,Arial,sans-serif;
   letter-spacing:.14em;
-  color:var(--pi-green);
+  color:#040E0E;
 }
 .pab5-bio h3{
   font-size:clamp(28px,2.5vw,40px);

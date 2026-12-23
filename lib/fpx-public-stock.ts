@@ -19,6 +19,8 @@ const LENGTHLESS_LINK = "fldeviysKgAnKqWRF";
 const PACKET_PHOTO = "fldbQShFn939HdUr6";
 const CATEGORY_NAME = "fldpu6yOQ4X3f7mmd";
 const CATEGORY_HIDE = "fldnjgsO1UqkmmWZI";
+const CATEGORY_LOOKUP_PHOTOS = "fldzILabYjJIsAvSE";
+const CATEGORY_VIEW = "viwsgVZccnZDVgjln";
 const LENGTHLESS_TABLE = "tblZXa1daGeeZeDkp";
 const LENGTHLESS_POST_EDIT = "flds60Q1m704okhVy";
 const LENGTHLESS_PHOTOS_FIELD = "fldNmSsakbCnXDN2m";
@@ -57,6 +59,17 @@ export type PublicProduct = {
   category: string;
   photo: string;
   photoSource: "pieces" | "lengthless" | "packet" | "";
+};
+
+export type CatalogueProduct = {
+  title: string;
+  size: string;
+  grade: string;
+  treatment: string;
+  category: string;
+  group: string;
+  piecePhoto: string;
+  lengthlessPhoto: string;
 };
 
 export type CategoryPhoto = {
@@ -144,10 +157,6 @@ function attachmentChoices(value: unknown): { url: string; id: string; width: nu
     choices.push({ url, id: String(record.id || url), width, height });
   }
   return choices;
-}
-
-function attachmentChoice(value: unknown): { url: string; id: string; width: number; height: number } {
-  return attachmentChoices(value)[0] || { url: "", id: "", width: 0, height: 0 };
 }
 
 function sharpEnough(choice: { width: number; height: number }): boolean {
@@ -744,74 +753,84 @@ export async function publicProducts(query: string): Promise<{ configured: boole
   return { configured: true, products: products.slice(0, 24) };
 }
 
-const CATEGORY_TITLE_RULES: Record<string, RegExp> = {
-  "Manufacturing Grades": /merch|industrial|\bclear\b|dressing|manufactur|cuttings/,
-  "Structural (Stress Graded)": /\bsg\s?\d|2frame|structural|framing/,
-  "Ceiling Batten": /ceiling batten|tile batten/,
-  Mouldings: /mould|mold|scotia|architrave|\bquad\b|cornice|eaves mould/,
-  Fascia: /fascia/,
-  Weatherboard: /weatherboard|bevel\s?back|rusticated/,
-  Kickboards: /kickboard/,
-  Retaining: /retaining/,
-  Posts: /\bposts?\b/,
-  Decking: /deck|griptread|grip tread/,
-  Rails: /\brails?\b/,
-  Palings: /paling|picket/,
-  Fencing: /fenc/,
-  Pegs: /\bpegs?\b/,
-  "House Piles": /house pile|\bpiles?\b/,
-  Roundwood: /roundwood|strainer|half round|quarter round|deer post|round post/,
-  "Sleepers, Squares and Beams": /sleeper|\bbeams?\b|squares and beams/,
-  Balustrades: /balustrade/,
-  Screening: /screen/,
-  "Trellis Batten": /trellis/,
-  Dunnage: /dunnage|ispm/,
+const CATEGORY_GROUPS: Record<string, string> = {
+  "Manufacturing Grades": "manufacturing",
+  "Structural (Stress Graded)": "building-construction",
+  "Ceiling Batten": "building-construction",
+  Mouldings: "building-construction",
+  Fascia: "building-construction",
+  Weatherboard: "building-construction",
+  Kickboards: "building-construction",
+  Retaining: "outdoor-landscaping",
+  Posts: "outdoor-landscaping",
+  Decking: "outdoor-landscaping",
+  Rails: "outdoor-landscaping",
+  Palings: "outdoor-landscaping",
+  Fencing: "outdoor-landscaping",
+  Pegs: "outdoor-landscaping",
+  "House Piles": "outdoor-landscaping",
+  Roundwood: "outdoor-landscaping",
+  "Sleepers, Squares and Beams": "outdoor-landscaping",
+  Balustrades: "outdoor-landscaping",
+  Screening: "outdoor-landscaping",
+  "Trellis Batten": "outdoor-landscaping",
+  Dunnage: "dunnage",
 };
+
+function firstPhotoUrl(value: unknown): string {
+  return attachmentChoices(value)[0]?.url || "";
+}
+
+export async function publicCatalogue(filters: { q?: string; group?: string; category?: string } = {}): Promise<{ configured: boolean; products: CatalogueProduct[] }> {
+  const [records, categoryNames] = await Promise.all([
+    airtable(PRODUCT_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": PRODUCT_FIELDS,
+    }, 20),
+    loadCategoryNames(),
+  ]);
+  if (records === null) return { configured: false, products: [] };
+  const postEdit = await postEditPhotos(records);
+  const query = (filters.q || "").trim().toLowerCase();
+  const group = (filters.group || "").trim();
+  const category = (filters.category || "").trim();
+  const products: CatalogueProduct[] = [];
+  for (const record of records) {
+    const fields = { ...(record.fields || {}) };
+    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
+    if (!title) continue;
+    const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
+    const websiteCategory = linked.find((name) => CATEGORY_SEARCH_ALIASES[name]) || linked[0] || "";
+    const piecePhoto = firstPhotoUrl(fields[PIECES_PHOTO]);
+    const lengthlessPhoto = firstPhotoUrl(fields[LENGTHLESS_PHOTOS]) || firstPhotoUrl(postEdit.get(record.id));
+    const product: CatalogueProduct = {
+      title,
+      size: customerFacing(clean(fields[PRODUCT_PROFILE])),
+      grade: customerFacing(clean(fields[PRODUCT_GRADE])),
+      treatment: customerFacing(clean(fields[PRODUCT_TREATMENT])),
+      category: websiteCategory || title,
+      group: CATEGORY_GROUPS[websiteCategory] || "",
+      piecePhoto,
+      lengthlessPhoto: lengthlessPhoto && lengthlessPhoto !== piecePhoto ? lengthlessPhoto : "",
+    };
+    if (group && product.group !== group) continue;
+    if (category && normaliseSearch(product.category) !== normaliseSearch(category)) continue;
+    if (query) {
+      const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, product.category].join(" "));
+      if (!query.split(/\s+/).filter(Boolean).every((token) => hay.includes(normaliseSearch(token)))) continue;
+    }
+    products.push(product);
+  }
+  products.sort((left, right) => left.title.localeCompare(right.title, "en-NZ"));
+  return { configured: true, products };
+}
 
 type PieceVisual = { ok: boolean; hash: string; white: number; components: number };
 
 const pieceVisualCache = new Map<string, Promise<PieceVisual>>();
-
-const CATEGORY_SPECIFICITY = [
-  "Ceiling Batten",
-  "Trellis Batten",
-  "Weatherboard",
-  "Mouldings",
-  "Fascia",
-  "Kickboards",
-  "Dunnage",
-  "Pegs",
-  "House Piles",
-  "Roundwood",
-  "Balustrades",
-  "Screening",
-  "Retaining",
-  "Decking",
-  "Palings",
-  "Rails",
-  "Sleepers, Squares and Beams",
-  "Structural (Stress Graded)",
-  "Posts",
-  "Fencing",
-  "Manufacturing Grades",
-];
-
-function titleFitsCategory(category: string, title: string, linked: boolean): boolean {
-  const hay = title.toLowerCase();
-  const matched = CATEGORY_SPECIFICITY.filter((name) => CATEGORY_TITLE_RULES[name]?.test(hay));
-  if (category === "Mouldings" && linked) return true;
-  if (matched.length) return matched[0] === category;
-  return linked;
-}
-
-function hammingDistance(left: string, right: string): number {
-  const length = Math.min(left.length, right.length);
-  let distance = Math.abs(left.length - right.length);
-  for (let index = 0; index < length; index += 1) {
-    if (left[index] !== right[index]) distance += 1;
-  }
-  return distance;
-}
 
 async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
   const cached = pieceVisualCache.get(url);
@@ -888,74 +907,70 @@ async function inspectPiecePhoto(url: string): Promise<PieceVisual> {
   return pending;
 }
 
+type CategoryAttachment = {
+  url: string;
+  id: string;
+  filename: string;
+  size: number;
+  width: number;
+  height: number;
+};
+
+function categoryAttachments(value: unknown): CategoryAttachment[] {
+  const unique = new Map<string, CategoryAttachment>();
+  for (const file of flattenAttachments(value)) {
+    if (!file || typeof file !== "object") continue;
+    const record = file as { id?: unknown; url?: unknown; filename?: unknown; size?: unknown; width?: unknown; height?: unknown; thumbnails?: { full?: { url?: unknown; width?: unknown; height?: unknown } } };
+    const url = httpsUrl(record.url) || httpsUrl(record.thumbnails?.full?.url);
+    if (!url) continue;
+    const filename = String(record.filename || url.split("/").pop() || url).toLowerCase();
+    const size = Number(record.size || 0);
+    const width = Number(record.width || record.thumbnails?.full?.width || 0);
+    const height = Number(record.height || record.thumbnails?.full?.height || 0);
+    const key = `${filename}|${size}`;
+    const next = { url, id: String(record.id || key), filename, size, width, height };
+    const current = unique.get(key);
+    if (!current || width * height > current.width * current.height) unique.set(key, next);
+  }
+  return [...unique.values()];
+}
+
+function categoryPhotoScore(photo: CategoryAttachment, visual?: PieceVisual): number {
+  const landscape = photo.width > photo.height && photo.width > 0 ? 10_000_000 : 0;
+  const resolution = Math.max(photo.width, 0) * Math.max(photo.height, 0);
+  const clarity = visual?.ok ? 250_000 : 0;
+  return landscape + resolution + clarity;
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
-  const [categoryRecords, productRecords] = await Promise.all([
-    airtable(CATEGORY_TABLE, {
-      filterByFormula: "NOT({Hide from Marketplace})",
-      maxRecords: "100",
-      pageSize: "100",
-      returnFieldsByFieldId: "true",
-      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE],
-    }, 2),
-    airtable(PRODUCT_TABLE, {
-      filterByFormula: "NOT({Hide from Marketplace})",
-      pageSize: "100",
-      returnFieldsByFieldId: "true",
-      "fields[]": PRODUCT_FIELDS,
-    }, 20),
-  ]);
-  if (categoryRecords === null || productRecords === null) return { configured: false, categories: [] };
-  const names = new Map<string, string>();
+  const categoryRecords = await airtable(CATEGORY_TABLE, {
+    view: CATEGORY_VIEW,
+    filterByFormula: "NOT({Hide from Marketplace})",
+    pageSize: "10",
+    returnFieldsByFieldId: "true",
+    "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
+  }, 10);
+  if (categoryRecords === null) return { configured: false, categories: [] };
+  const candidates = new Map<string, CategoryAttachment[]>();
   for (const record of categoryRecords) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[CATEGORY_HIDE])) continue;
     const name = clean(fields[CATEGORY_NAME]);
-    if (name) names.set(record.id, name);
-  }
-  const candidates = new Map<string, PhotoChoice[]>();
-  const addCandidate = (category: string, photo: PhotoChoice) => {
-    if (!photo.photo) return;
-    const list = candidates.get(category) || [];
-    if (!list.some((item) => item.photo === photo.photo || (photo.attachmentId && item.attachmentId === photo.attachmentId))) list.push(photo);
-    candidates.set(category, list);
-  };
-  for (const record of productRecords) {
-    const fields = record.fields || {};
-    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const piece = attachmentChoice(fields[PIECES_PHOTO]);
-    if (!piece.url) continue;
-    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
-    const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => names.get(id)).filter((name): name is string => Boolean(name));
-    for (const category of CATEGORY_SPECIFICITY) {
-      const linkedHere = linked.some((name) => name.toLowerCase() === category.toLowerCase());
-      if (!titleFitsCategory(category, title, linkedHere)) continue;
-      addCandidate(category, { photo: piece.url, photoSource: "pieces", attachmentId: piece.id });
-    }
+    if (!name) continue;
+    const photos = categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS]);
+    if (photos.length) candidates.set(name, photos);
   }
   const visuals = new Map<string, PieceVisual>();
-  const urls = [...new Set([...candidates.values()].flatMap((list) => list.map((item) => item.photo)))];
-  await Promise.all(urls.map(async (url) => {
+  const shortlist = [...candidates.values()].flatMap((list) => [...list].sort((left, right) => categoryPhotoScore(right) - categoryPhotoScore(left)).slice(0, 4));
+  await Promise.all([...new Set(shortlist.map((item) => item.url))].map(async (url) => {
     visuals.set(url, await inspectPiecePhoto(url));
   }));
-  const usedUrls = new Set<string>();
-  const usedAttachmentIds = new Set<string>();
-  const usedHashes: string[] = [];
-  const assigned = new Map<string, CategoryPhoto>();
-  const categories = CATEGORY_SPECIFICITY.filter((category) => candidates.has(category));
-  categories.sort((left, right) => (candidates.get(left)?.length || 0) - (candidates.get(right)?.length || 0));
-  for (const category of categories) {
-    const choice = (candidates.get(category) || []).find((item) => {
-      const visual = visuals.get(item.photo);
-      if (!visual?.ok || !visual.hash) return false;
-      if (usedUrls.has(item.photo) || (item.attachmentId && usedAttachmentIds.has(item.attachmentId))) return false;
-      return usedHashes.every((hash) => hammingDistance(hash, visual.hash) > 8);
-    });
+  const categories: CategoryPhoto[] = [];
+  for (const [category, photos] of candidates) {
+    const ranked = [...photos].sort((left, right) => categoryPhotoScore(right, visuals.get(right.url)) - categoryPhotoScore(left, visuals.get(left.url)));
+    const choice = ranked[0];
     if (!choice) continue;
-    const visual = visuals.get(choice.photo);
-    usedUrls.add(choice.photo);
-    if (choice.attachmentId) usedAttachmentIds.add(choice.attachmentId);
-    if (visual?.hash) usedHashes.push(visual.hash);
-    assigned.set(category, { category, photo: choice.photo, photoSource: "pieces" });
+    categories.push({ category, photo: choice.url, photoSource: "pieces" });
   }
-  return { configured: true, categories: [...assigned.values()] };
+  return { configured: true, categories };
 }

@@ -41,7 +41,7 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("New Zealand timber,") || !home.includes("delivered direct from the mill.")) fail("Homepage headline missing");
+if (!home.includes("New Zealand timber.") || !home.includes("Sourced from multiple mills.")) fail("Homepage headline missing");
 if (/sorted in one place/i.test(home)) fail("Homepage still uses sorted in one place");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
 if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
@@ -118,9 +118,9 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes("Volume pricing and Specials") || !home.includes("Order what you need, we handle the rest") || !home.includes("Live stock or a quick quote") || !home.includes("Backed by Sutcliffe Trading since 1988") || !home.includes("Domestic truck delivery and export containers are arranged for you.") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes("Backed by Sutcliffe Trading since 1988") || !home.includes("Order from live stock or ask for a quote") || !home.includes("Freight arranged with your order") || !home.includes("Volume pricing and specials") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
 if (home.includes(">Price<") || home.includes(">Ease<") || home.includes(">Speed<") || home.includes(">Trust<")) fail("Homepage still uses the old value strip headings");
-if (!home.includes("deliveries across New Zealand and offshore")) fail("Homepage hero subheading missing domestic and export delivery");
+if (!home.includes("manage orders and documents in FPX")) fail("Homepage hero subheading missing order and document copy");
 if (home.includes("Send a request list.") || home.includes("mill-to-site deliveries")) fail("Homepage still shows the removed request banner or mill-to-site copy");
 if (!home.includes("Also available to request") || home.includes("stock-sawn-timber.webp") || home.includes("cca-h3-stack.png")) fail("Homepage products grid still uses local fallback photos or is missing the request chips");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");

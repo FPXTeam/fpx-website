@@ -887,6 +887,8 @@
           if (!item || !item.category || !item.photo || used[item.photo]) return;
           if (item.category === 'Dunnage') return;
           var card = document.querySelector('.cat[data-category="' + String(item.category).replace(/"/g, '') + '"]');
+          var groupCard = document.querySelector('[data-group-photo="' + String(item.category).replace(/"/g, '') + '"] img');
+          if (groupCard) groupCard.src = item.photo;
           if (!card) return;
           var img = card.querySelector('.cat-img');
           if (!img) return;

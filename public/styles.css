@@ -35,7 +35,7 @@ p{margin:0 0 14px}
 .nav-actions{margin-left:auto;display:flex;gap:8px;align-items:center}
 .nav-actions a{font-size:13px;font-weight:800;padding:10px 14px;border-radius:9px;white-space:nowrap}
 .nav-login{border:1px solid var(--line)}
-.nav-access{background:var(--ink);color:#fff;white-space:nowrap}
+.nav-access{background:#40973C;color:#040E0E;white-space:nowrap}
 .menu-toggle{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;padding:11px 10px}
 .menu-toggle span{display:block;height:2px;background:var(--ink);margin:4px 0;transition:.2s}
 .mobile-menu{display:none;border-top:1px solid var(--line);background:#fff;padding:8px 20px 20px}
@@ -47,7 +47,7 @@ p{margin:0 0 14px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 22px;border-radius:10px;font-size:14px;font-weight:800;border:1px solid transparent;cursor:pointer;transition:transform .15s ease,background .15s ease}
 .btn:hover{transform:translateY(-1px)}
 .btn-sm{min-height:42px;padding:0 16px;font-size:13px}
-.btn-primary{background:var(--mint);color:var(--ink)}
+.btn-primary{background:#40973C;color:#040E0E}
 .btn-primary:hover{background:var(--mint-dark)}
 .btn-dark{background:var(--ink);color:#fff}
 .btn-outline{border-color:rgba(255,255,255,.7);color:#fff;background:rgba(4,14,14,.18)}

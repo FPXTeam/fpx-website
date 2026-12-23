@@ -5,11 +5,6 @@ import { CookieConsent } from "./cookie-consent";
 import { FooterSubscribe } from "./footer-subscribe";
 import "./george-site-shell.css";
 
-const resourceLinks = [
-  { href: "/industry-insights", label: "Insights", description: "Timber news, market figures and guides." },
-  { href: "/frequently-asked-questions", label: "FAQ", description: "Answers about using FPX." },
-];
-
 export function Header(){
   return <header className="george-header">
     <div className="george-wrap george-nav">
@@ -19,19 +14,9 @@ export function Header(){
         <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="120px"/>
       </a>
       <nav className="george-links" aria-label="Primary navigation">
-        <Link href="/how-fpx-works">How FPX works</Link>
-        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/make-a-request">Make a Request</a>
         <Link href="/products">Products</Link>
-        <Link href="/our-customers">Our Customers</Link>
-        <div className="george-resources">
-          <button type="button" aria-haspopup="true">Resources</button>
-          <div className="george-resources-menu">
-            {resourceLinks.map(item=><Link href={item.href} key={item.href}><b>{item.label}</b><small>{item.description}</small></Link>)}
-          </div>
-        </div>
-        <Link href="/about-us">About Us</Link>
-        <Link href="/contact-us">Contact</Link>
+        <Link href="/our-customers">Who we supply</Link>
+        <Link href="/how-fpx-works">How FPX works</Link>
       </nav>
       <div className="george-nav-actions">
         <a className="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
@@ -41,15 +26,9 @@ export function Header(){
         <summary aria-label="Open navigation"><span className="george-hamburger"><i/><i/><i/></span></summary>
         <div className="george-mobile-panel">
           <nav aria-label="Mobile navigation">
-            <Link href="/how-fpx-works">How FPX works</Link>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a href="/make-a-request">Make a Request</a>
             <Link href="/products">Products</Link>
-            <Link href="/our-customers">Our Customers</Link>
-            <Link href="/industry-insights">Insights</Link>
-            {resourceLinks.filter(item=>item.href!=="/industry-insights").map(item=><Link href={item.href} key={item.href}>{item.label}</Link>)}
-            <Link href="/about-us">About Us</Link>
-            <Link href="/contact-us">Contact</Link>
+            <Link href="/our-customers">Who we supply</Link>
+            <Link href="/how-fpx-works">How FPX works</Link>
           </nav>
           <div className="george-mobile-actions">
             <a href="https://app.fpx.nz/sign-in">Sign in</a>
@@ -67,8 +46,7 @@ export function Footer(){
       <div className="george-footer-grid">
         <div className="george-footer-brand">
           <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="140px"/>
-          <p>FPX is how you buy and manage New Zealand timber.</p>
-          <p>Supplying New Zealand timber since 1988.</p>
+          <p>FPX is the portal for sourcing and managing New Zealand timber. Timber supplied by Sutcliffe Trading, trading since 1988.</p>
         </div>
         <div className="george-footer-col"><h2>FPX</h2><Link href="/how-fpx-works">How FPX works</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/products">Products</Link></div>
         <div className="george-footer-col"><h2>RESOURCES</h2><Link href="/saw-point">Saw Point</Link><Link href="/industry-insights">Insights</Link><Link href="/frequently-asked-questions">FAQ</Link><Link href="/our-customers">Our Customers</Link></div>
