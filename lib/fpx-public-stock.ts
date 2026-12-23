@@ -1063,7 +1063,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const photos = categoryAttachments(fields[LENGTHLESS_PHOTOS]);
     const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
     const named = categoryFromLengthlessName(title);
-    const categoriesForProduct = named ? [named] : (productCategories.get(record.id) || []);
+    const categoriesForProduct = [...new Set([...(productCategories.get(record.id) || []), named].filter(Boolean))];
     for (const category of categoriesForProduct) {
       for (const photo of photos) {
         if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(photo.filename)) continue;
