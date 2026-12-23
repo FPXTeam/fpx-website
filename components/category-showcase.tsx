@@ -68,7 +68,13 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
               {images.length ? (
                 <CategoryCarousel title={item.title} images={images} />
               ) : (
-                <p className="fpx-categories-status">{loading ? "Loading photos." : "Photos for this category are unavailable right now."}</p>
+                loading ? <p className="fpx-categories-status">Loading photos.</p> : (
+                  <div className="fpx-category-placeholder">
+                    <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="" width={42} height={42} />
+                    <p>Photos coming soon. Ask our NZ team about {item.title}.</p>
+                    <a href="/make-a-request">Ask our NZ team</a>
+                  </div>
+                )
               )}
             </article>
           );

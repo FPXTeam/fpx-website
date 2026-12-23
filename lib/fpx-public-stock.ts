@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import sharp from "sharp";
 
 const BASE = "app5jIfgoCFGgXZHO";
@@ -995,13 +996,28 @@ async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<str
   return photos;
 }
 
-type PhotoLook = { white: number; stamp: boolean };
+type PhotoLook = { white: number; stamp: boolean; sha: string; hash: string };
+
+function photoBaseName(filename: string): string {
+  return filename.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/\s*\(\d+\)\s*$/, "").replace(/[-_ ]+\d+$/, "").trim();
+}
+
+function hashDistance(left: string, right: string): number {
+  if (!left || !right || left.length !== right.length) return 64;
+  let distance = 0;
+  for (let index = 0; index < left.length; index += 1) if (left[index] !== right[index]) distance += 1;
+  return distance;
+}
 
 async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
   try {
     const response = await fetch(url);
-    if (!response.ok) return { white: 0, stamp: false };
+    if (!response.ok) return { white: 0, stamp: false, sha: "", hash: "" };
     const buffer = Buffer.from(await response.arrayBuffer());
+    const sha = createHash("sha256").update(buffer).digest("hex");
+    const grey = await sharp(buffer).resize(8, 8, { fit: "fill" }).greyscale().raw().toBuffer();
+    const average = grey.reduce((sum, value) => sum + value, 0) / grey.length;
+    const hash = [...grey].map((value) => (value >= average ? "1" : "0")).join("");
     const { data, info } = await sharp(buffer).resize(80, 60, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let white = 0;
     let stamp = 0;
@@ -1015,9 +1031,9 @@ async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
         if (x > 56 && y > 42 && green > 120 && green > red + 40 && green > blue + 40) stamp += 1;
       }
     }
-    return { white: white / (info.width * info.height), stamp: stamp >= 4 };
+    return { white: white / (info.width * info.height), stamp: stamp >= 4, sha, hash };
   } catch {
-    return { white: 0, stamp: false };
+    return { white: 0, stamp: false, sha: "", hash: "" };
   }
 }
 
@@ -1106,12 +1122,31 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       if (Math.abs(leftWhite - rightWhite) > 0.08) return leftWhite - rightWhite;
       return lengthlessScore(right) - lengthlessScore(left);
     }).slice(0, 12);
-    if (category === "Weatherboard") {
-      ranked.sort((left, right) => Number(right.height > right.width) - Number(left.height > left.width));
+    const distinct: typeof ranked = [];
+    const seenSha = new Set<string>();
+    const seenBase = new Set<string>();
+    const seenHash: string[] = [];
+    for (const photo of ranked) {
+      const look = lookByUrl.get(photo.url);
+      const base = photoBaseName(photo.filename);
+      if (look?.sha && seenSha.has(look.sha)) continue;
+      if (base && seenBase.has(base)) continue;
+      if (look?.hash && seenHash.some((hash) => hashDistance(hash, look.hash) <= 6)) continue;
+      if (look?.sha) seenSha.add(look.sha);
+      if (base) seenBase.add(base);
+      if (look?.hash) seenHash.push(look.hash);
+      distinct.push(photo);
     }
-    const choice = ranked[0];
+    const shown = distinct.length ? distinct : ranked;
+    if (category === "Weatherboard") {
+      shown.sort((left, right) => Number(right.height > right.width) - Number(left.height > left.width));
+      const stamped = shown.filter((photo) => lookByUrl.get(photo.url)?.stamp);
+      const clean = shown.filter((photo) => !lookByUrl.get(photo.url)?.stamp);
+      shown.splice(0, shown.length, ...(clean.length ? [...clean, ...stamped] : shown));
+    }
+    const choice = shown[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "lengthless" });
+    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
   }
   return { configured: true, categories };
 }

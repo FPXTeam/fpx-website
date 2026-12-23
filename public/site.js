@@ -905,7 +905,18 @@
           if (!img) return;
           var photo = byCategory[card.getAttribute('data-category-photo') || ''];
           if (photo) img.src = photo;
-          else if (data.configured) img.removeAttribute('src');
+          else if (data.configured) {
+            var placeholder = document.createElement('span');
+            placeholder.className = 'category-photo-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            var mark = document.createElement('img');
+            mark.src = '/images/brand-assets/fpx-logo-x-eggshell-white.png';
+            mark.alt = '';
+            mark.width = 42;
+            mark.height = 42;
+            placeholder.appendChild(mark);
+            img.replaceWith(placeholder);
+          }
         });
       })
       .catch(function () {});

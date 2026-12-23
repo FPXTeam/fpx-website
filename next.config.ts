@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
     // Individual LCP imagery can opt into 82; content photography uses 80.
     qualities: [55, 60, 70, 75, 80],
   },
+  async rewrites() {
+    return [{ source: "/", destination: "/george-seamless.html" }];
+  },
   async redirects() {
     return [
       { source: "/beat-my-quote", destination: "/make-a-request", statusCode: 301 },
@@ -21,7 +24,6 @@ const nextConfig: NextConfig = {
       { source: "/fpx-sourcing", destination: "/how-fpx-works", statusCode: 301 },
       { source: "/about", destination: "/about-us", statusCode: 301 },
       { source: "/who-we-supply", destination: "/our-customers", permanent: true },
-      { source: "/george-seamless.html", destination: "/", permanent: true },
       { source: "/george-mockup.html", destination: "/", permanent: true },
       { source: "/faq", destination: "/frequently-asked-questions", permanent: true },
       { source: "/homepage-copy", destination: "/", permanent: true },
@@ -64,7 +66,7 @@ const nextConfig: NextConfig = {
       {
         source: "/",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
+          { key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" },
         ],
       },
       {
@@ -100,7 +102,7 @@ const nextConfig: NextConfig = {
       {
         source: "/george-seamless.html",
         headers: [
-          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },
+          { key: "Cache-Control", value: "public, s-maxage=3600, stale-while-revalidate=86400" },
         ],
       },
       {

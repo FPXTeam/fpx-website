@@ -278,6 +278,7 @@ const contentSlug: Record<string,string> = {
   "industry-insights": "industry-resources",
 };
 
+export const dynamic = "force-static";
 export const revalidate = 300;
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
