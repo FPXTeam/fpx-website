@@ -27,7 +27,10 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
         for (const item of data.categories) {
           const urls = (item.photos?.length ? item.photos : item.photo ? [item.photo] : []).filter(Boolean);
           if (item.category && urls.length) {
-            next[item.category] = urls.map((src, index) => ({ src, label: item.labels?.[index] || item.category || "" }));
+            next[item.category] = urls.map((src, index) => {
+              const label = item.labels?.[index] || item.category || "";
+              return { src, label: label.length > 48 ? `${label.slice(0, 46).trim()}…` : label };
+            });
           }
         }
         setPhotos(next);

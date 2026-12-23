@@ -122,7 +122,7 @@ export function HowPage(){
       </li>
     ))}
   </ol>
-  <p className="phw-supply-support"><b>Trade support</b> Our NZ team stays with your order after it is placed, through delivery and any follow-up.</p>
+  <div className="phw-supply-support"><b>Trade support</b> Our NZ team stays with your order after it is placed, through delivery and any follow-up.</div>
 </section>
 </>;
 }
