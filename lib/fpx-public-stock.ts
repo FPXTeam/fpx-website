@@ -1028,7 +1028,8 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   ]);
   if (records === null) return { configured: false, categories: [] };
   const tablePhotos = await lengthlessTablePhotos(records);
-  console.log("FPX category photos", { products: records.length, linkedLengthless: tablePhotos.size });
+  const sample = [...tablePhotos.values()][0]?.[0];
+  console.log("FPX category photos", { products: records.length, linkedLengthless: tablePhotos.size, sampleMarked: sample ? await hasRejectionMark(sample.url) : null, sampleUrl: sample?.url || "" });
   const pieceKeys = new Set<string>();
   for (const record of records) {
     for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
@@ -1065,6 +1066,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const marks = await Promise.all(ranked.map(async (item) => [item.url, await hasRejectionMark(item.url)] as const));
     const rejected = new Set(marks.filter(([, marked]) => marked).map(([url]) => url));
     const shown = ranked.filter((item) => !rejected.has(item.url)).slice(0, 12);
+    console.log("FPX category photo filter", category, { ranked: ranked.length, rejected: rejected.size, shown: shown.length });
     const choice = shown[0];
     if (!choice) continue;
     categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
