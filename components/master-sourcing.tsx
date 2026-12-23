@@ -98,7 +98,7 @@ export function SourceTimberPage(){return <>
 
 export function HowPage(){
   const steps = [
-    [Trees, "Mills", "Know the grade and spec before you order."],
+    [Trees, "Mills", "Sourced from multiple New Zealand mills to your grade and spec."],
     [PackageCheck, "Check stock or request", "Order priced timber from live stock, or send a request when the line is not listed."],
     [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
     [Truck, "Freight", "Freight arranged to your yard or site in New Zealand, or for export."],

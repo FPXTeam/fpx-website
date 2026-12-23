@@ -32,4 +32,6 @@
   .fpx-category-carousel img{width:220px;min-width:220px;max-width:220px;height:150px}
   .fpx-scroll-arrow{display:none}
   .fpx-categories-request{display:grid}
+  .fpx-category-placeholder{display:grid;justify-items:start;align-items:start;gap:12px}
+  .fpx-category-placeholder a{display:inline-flex;align-items:center;min-height:44px}
 }

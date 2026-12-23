@@ -35,7 +35,7 @@
   .m-inner-site .spx-form input,.m-inner-site .spx-form button{width:100%!important;min-height:48px!important}
   .m-inner-site .spx-archive-tools{gap:10px!important}
 
-  .m-inner-site .pab5-team{overflow:hidden!important}
+  .m-inner-site .pab5-team{overflow:visible!important}
   .m-inner-site .pab5-team-head{padding-left:18px!important;padding-right:18px!important}
   .m-inner-site .pab5-team-head>p{font-size:14px!important;line-height:1.6!important}
   .m-inner-site .pab5-bio{min-width:0!important}
@@ -57,7 +57,7 @@
   .m-inner-site .ap-stock img{height:180px!important}
   .m-inner-site .gtr-media{height:200px!important}
   .m-inner-site .pab5-figures{min-height:300px!important}
-  .m-inner-site .pab5-figure{height:290px!important;max-width:52vw!important}
+  .m-inner-site .pab5-figure{height:auto!important;max-width:100%!important;width:100%!important}
   .m-inner-site .pct2-form{padding:18px 15px!important}
   .m-inner-site .pct2-routes>a{padding:17px!important}
 }

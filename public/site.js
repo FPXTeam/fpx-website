@@ -957,27 +957,29 @@
     if (requestModal && (new URLSearchParams(window.location.search).get('request') === '1' || window.location.hash === '#request')) openRequest();
 
     var sticky = document.getElementById('sticky-cta');
-    var hero = document.querySelector('.hero');
     var requestModalOpen = document.getElementById('request-modal');
-    var heroAway = false;
-    var categoriesInView = false;
+    var visibleAccountCtas = 0;
     var syncSticky = function () {
       var modalOpen = Boolean(requestModalOpen && !requestModalOpen.hidden);
       document.body.classList.toggle('search-open', modalOpen);
-      if (sticky) sticky.classList.toggle('show', heroAway && !categoriesInView && !modalOpen);
+      if (sticky) sticky.classList.toggle('show', visibleAccountCtas === 0 && !modalOpen);
     };
-    if (sticky && hero && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        heroAway = !entries[0].isIntersecting;
+    if (sticky && 'IntersectionObserver' in window) {
+      var accountCtas = document.querySelectorAll('.hero .btn-lime, #accounts .btn-lime, .band .btn-lime, .seg .btn-lime');
+      var stickyObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var wasVisible = entry.target.getAttribute('data-sticky-visible') === '1';
+          if (entry.isIntersecting && !wasVisible) {
+            visibleAccountCtas += 1;
+            entry.target.setAttribute('data-sticky-visible', '1');
+          } else if (!entry.isIntersecting && wasVisible) {
+            visibleAccountCtas = Math.max(0, visibleAccountCtas - 1);
+            entry.target.setAttribute('data-sticky-visible', '0');
+          }
+        });
         syncSticky();
-      }).observe(hero);
-      var categoryRow = document.getElementById('home-categories');
-      if (categoryRow) {
-        new IntersectionObserver(function (entries) {
-          categoriesInView = entries[0].isIntersecting;
-          syncSticky();
-        }, { rootMargin: '0px 0px -72px 0px' }).observe(categoryRow);
-      }
+      }, { threshold: 0.2 });
+      accountCtas.forEach(function (cta) { stickyObserver.observe(cta); });
     }
     if (requestModalOpen && 'MutationObserver' in window) {
       new MutationObserver(syncSticky).observe(requestModalOpen, { attributes: true, attributeFilter: ['hidden'] });

@@ -19,8 +19,8 @@ function Actions({light=false}:{light?:boolean}) {
 function Intro({label,title,copy}:{label:string;title:string;copy:string}) {
   return <div className="ap-intro"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p></div>;
 }
-function Hero({label,title,copy,image,children,short=false,about=false}:{label:string;title:string;copy:string;image:string;children?:React.ReactNode;short?:boolean;about?:boolean}) {
-  return <section className={`${short?"ap-hero ap-hero-short":"ap-hero"}${about?" ap-hero-about":""}`}>
+function Hero({label,title,copy,image,children,short=false,about=false,supply=false}:{label:string;title:string;copy:string;image:string;children?:React.ReactNode;short?:boolean;about?:boolean;supply?:boolean}) {
+  return <section className={`${short?"ap-hero ap-hero-short":"ap-hero"}${about?" ap-hero-about":""}${supply?" ap-hero-supply":""}`}>
     <Image src={image} alt="" fill sizes="100vw" priority className="ap-hero-image"/>
     <div className="ap-container ap-hero-content"><p className="ap-eyebrow">{label}</p><h1>{title}</h1><p className="ap-hero-lead">{copy}</p>{children}</div>
   </section>;
@@ -69,7 +69,7 @@ const audiences=[
 ] as const;
 export function ApprovedCustomers(){
   return <>
-    <Hero short label="WHO WE SUPPLY" title="Built for timber businesses." copy="Wood processors, timber merchants, and commercial contractors in New Zealand and for export." image="/images/merchant-retail-timber-yard.webp"/>
+    <Hero short supply label="WHO WE SUPPLY" title="Built for timber businesses." copy="Wood processors, timber merchants, and commercial contractors in New Zealand and for export." image="/images/merchant-retail-timber-yard.webp"/>
     <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports repeat manufacturing supply, stock top-ups for merchants, and project specifications."/><div className="ap-audiences">{audiences.map(([id,label,title,copy,image,href,cta,supply])=><article className="ap-audience" id={id} key={label}><div className="ap-audience-image"><Image className={id==="timber-merchants"?"ap-merchants-photo":undefined} src={`/images/${image}`} alt={id==="timber-merchants"?"Two white trucks in a timber yard with stacks of treated timber":label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><ul className="ap-supply-badges">{supply.map(item=><li key={item}>{item}</li>)}</ul><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Make a request":"Open a trade account"}</a></div></div></article>)}</div>
     </div></section>
     <Final title="Open a trade account."/>
@@ -85,7 +85,7 @@ export function ApprovedIntelligence(){
 
 const team=[
   {id:"george-harman",name:"George Harman",role:"Managing Director",image:"/images/team/George.png",copy:"George brings hands-on timber industry experience to FPX, with a focus on practical sourcing, commercial relationships and making the buying process easier to navigate."},
-  {id:"gabriela-molloy",name:"Gabriela Molloy",role:"General Manager",image:"/images/team/Gabriela.png",copy:"Gabriela leads the day-to-day delivery of FPX, helping keep the sourcing experience clear, responsive and useful for timber businesses in New Zealand and for export."}
+  {id:"gabriela-molloy",name:"Gabriela Molloy",role:"General Manager",image:"/images/team/Gabriela.png",copy:"Gabriela leads the day-to-day delivery of FPX, helping keep the sourcing experience clear, responsive and useful for timber businesses in New Zealand and for export buyers."}
 ];
 export function ApprovedAbout(){
   return <>

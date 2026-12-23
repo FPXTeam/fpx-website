@@ -12,7 +12,7 @@ export function GeorgeTimberPage({ category = "" }: { group?: string; category?:
         </div>
         <div className="ap-actions">
           <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-          <Link className="ap-button ap-button-outline" href="/make-a-request">Make a request</Link>
+          <Link className="ap-button ap-button-outline" href="/make-a-request" prefetch={false}>Make a request</Link>
         </div>
       </div>
     </section>

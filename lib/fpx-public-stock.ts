@@ -922,6 +922,7 @@ type CategoryAttachment = {
   width: number;
   height: number;
   label?: string;
+  attrs?: string[];
 };
 
 function categoryAttachments(value: unknown): CategoryAttachment[] {
@@ -1075,7 +1076,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const key = photo.id || photoKey(photo);
     const bucket = candidates.get(category) || new Map<string, CategoryAttachment & { preEdit?: boolean }>();
     const current = bucket.get(key) || bucket.get(photoKey(photo));
-    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(key, { ...photo, preEdit, label: label || photo.label || current?.label });
+    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(key, { ...photo, preEdit, label: label || photo.label || current?.label, attrs: photo.attrs || current?.attrs });
     candidates.set(category, bucket);
   };
   for (const record of visible) {
@@ -1102,7 +1103,11 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     for (const category of categoriesForRow) {
       for (const photo of chosen.photos) {
         if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(`${photo.filename} ${clean(fields.Name)}`.toLowerCase())) continue;
-        addPhoto(category, photo, chosen.preEdit, clean(fields.Name) || category);
+        const name = clean(fields.Name) || category;
+        const attrs = ["Grade", "Treatment", "Profile", "Finish", "Surface", "Dressing", "Moisture Content", "Dryness", "Length"]
+          .map((key) => clean(fields[key]))
+          .filter((value) => value && !name.toLowerCase().includes(value.toLowerCase()));
+        addPhoto(category, { ...photo, attrs }, chosen.preEdit, name);
       }
     }
   }
@@ -1151,7 +1156,15 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }
     const choice = shown[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), labels: shown.map((item) => item.label || category), photoSource: "lengthless" });
+    const labels = shown.map((item) => item.label || category);
+    const labelCounts = new Map<string, number>();
+    for (const label of labels) labelCounts.set(label, (labelCounts.get(label) || 0) + 1);
+    const distinctLabels = labels.map((label, index) => {
+      if ((labelCounts.get(label) || 0) < 2) return label;
+      const attrs = (shown[index].attrs || []).filter((attr) => labels.filter((other, otherIndex) => other === label && (shown[otherIndex].attrs || []).includes(attr)).length < (labelCounts.get(label) || 0));
+      return attrs.length ? `${label} ${attrs.join(" ")}` : label;
+    });
+    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), labels: distinctLabels, photoSource: "lengthless" });
   }
   const manufacturing = categories.find((item) => item.category === "Manufacturing Grades");
   const mouldings = categories.find((item) => item.category === "Mouldings");

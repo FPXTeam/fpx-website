@@ -41,7 +41,7 @@ body.page-v3 .btn{
   cursor:pointer;white-space:nowrap;
 }
 body.page-v3 .btn-lime{background:#53C396;color:#0C251A}
-body.page-v3 .btn-lime:hover{background:#40973C;color:#0C251A}
+body.page-v3 .btn-lime:hover{background:#40973C;color:#040E0E}
 body.page-v3 .btn-ghost{border-color:rgba(255,255,255,.7);color:#fff;background:rgba(4,14,14,.18)}
 body.page-v3 .btn-green{background:var(--v3-lime);color:var(--v3-green)}
 body.page-v3 .btn-outline{border-color:var(--v3-green);color:var(--v3-green);background:#fff}
@@ -124,7 +124,8 @@ body.page-v3 .account-how{margin:0;align-self:stretch;display:grid;gap:16px;just
 body.page-v3 .account-how .btn-outline{border-color:#fff;color:#fff;background:transparent}
 body.page-v3 .account-panel .text-link{margin-top:0;align-self:center}
 body.page-v3 .account-how p{margin:0;color:#fff;font-size:18px;line-height:1.45;font-weight:600}
-body.page-v3 .account-panel{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);gap:28px;align-items:center;background:#163628;color:#fff;border-radius:18px;padding:36px}
+body.page-v3 .account-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;background:#163628;color:#fff;border-radius:18px;padding:36px}
+body.page-v3 .account-panel .btn-outline{border-color:#fff;color:#fff;background:transparent}
 body.page-v3 .account-benefits{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 body.page-v3 .account-benefits li{margin:0;padding:14px;border-radius:12px;background:rgba(255,255,255,.06)}
 body.page-v3 .request-launch{display:flex;justify-content:space-between;gap:24px;align-items:center;background:#fff;border:1px solid var(--v3-line);border-radius:18px;padding:28px 32px}
@@ -345,6 +346,10 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .range-board{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.page-v3 .sec-head{grid-template-columns:1fr;gap:14px}
 }
+@media (max-width:760px){
+  body.page-v3 #products .sec-head{grid-template-columns:minmax(0,1fr);gap:12px}
+  body.page-v3 #products .sec-head .btn{justify-self:start}
+}
 @media (max-width:960px){
   body.page-v3 .links,body.page-v3 .nav-actions{display:none}
   body.page-v3 .menu-toggle{display:block;margin-left:auto}
@@ -383,9 +388,11 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .range-filters{flex-wrap:wrap;overflow:visible;padding-bottom:0}
   body.page-v3 .range-filter{flex:1 1 calc(50% - 8px);text-align:center;white-space:normal}
   body.page-v3 .footer-grid{grid-template-columns:1fr 1fr}
-  body.page-v3 .sticky-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(4,14,14,.97);transform:translateY(110%);visibility:hidden}
+  body.page-v3 #products .sec-head{grid-template-columns:minmax(0,1fr);gap:12px}
+  body.page-v3 #products .sec-head .btn{justify-self:start}
+  body.page-v3 .sticky-cta{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0c251a;transform:translateY(110%);visibility:hidden}
   body.page-v3 .sticky-cta.show{transform:none;visibility:visible}
-  body.page-v3 .sticky-cta .btn{flex:1;padding:12px 8px;font-size:13.5px;white-space:normal}
+  body.page-v3 .sticky-cta .btn{flex:1;padding:12px 10px;font-size:13px;white-space:nowrap;text-align:center;justify-content:center}
   body.page-v3{padding-bottom:calc(196px + env(safe-area-inset-bottom));scroll-padding-bottom:calc(196px + env(safe-area-inset-bottom))}
   body.page-v3 .sec,body.page-v3 .account-panel,body.page-v3 .actions,body.page-v3 .account-how{scroll-margin-bottom:calc(196px + env(safe-area-inset-bottom))}
   body.page-v3 #accounts{padding-bottom:calc(120px + env(safe-area-inset-bottom))}

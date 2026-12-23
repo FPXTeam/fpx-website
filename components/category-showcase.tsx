@@ -89,7 +89,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
                   <div className="fpx-category-placeholder">
                     <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="" width={42} height={42} />
                     <p>Photos coming soon. Ask our NZ team about {sentenceCase(item.title)}.</p>
-                    <Link href="/make-a-request">Ask our NZ team</Link>
+                    <Link href="/make-a-request" prefetch={false}>Ask our NZ team</Link>
                   </div>
                 )
               )}
@@ -103,7 +103,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
           <h2>Can&apos;t find what you need?</h2>
           <p>Send your specs through and our NZ team will come back to you.</p>
         </div>
-        <Link className="ap-button ap-button-green" href="/make-a-request">Make a request</Link>
+        <Link className="ap-button ap-button-green" href="/make-a-request" prefetch={false}>Make a request</Link>
       </div>
     </section>
   );
@@ -149,7 +149,7 @@ function CategoryCarousel({ title, images }: { title: string; images: Tile[] }) 
       <div className="fpx-category-carousel" ref={row} tabIndex={0} aria-label={`${title} photos`}>
         {images.map((tile) => (
           <figure className="fpx-category-tile" key={tile.src}>
-            <img src={tile.src} alt="" width={280} height={190} onLoad={() => {
+            <img src={tile.src} alt="" width={280} height={190} loading={images.indexOf(tile) < 4 ? "eager" : "lazy"} fetchPriority={images.indexOf(tile) < 2 ? "high" : "auto"} onLoad={() => {
               const node = row.current;
               if (!node) return;
               setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
