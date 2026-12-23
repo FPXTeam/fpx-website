@@ -1057,3 +1057,62 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   }
   return { configured: true, categories };
 }
+
+export async function debugCategoryPhotoCoverage() {
+  const wanted = ["Fascia", "Roundwood", "Balustrades", "Trellis Batten", "Weatherboard", "Mouldings", "Kickboards"];
+  const [categoryNames, records, categoryRecords] = await Promise.all([
+    loadCategoryNames(),
+    airtable(PRODUCT_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
+    }, 20),
+    airtable(CATEGORY_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
+    }, 2),
+  ]);
+  if (!records) return { configured: false };
+  const tablePhotos = await lengthlessTablePhotos(records);
+  const pieceKeys = new Set<string>();
+  for (const record of records) {
+    for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
+  }
+  const categories = (categoryRecords || []).map((record) => {
+    const fields = record.fields || {};
+    const photos = categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS]);
+    return {
+      name: clean(fields[CATEGORY_NAME]),
+      lookup: photos.length,
+      lookupPiece: photos.filter((photo) => pieceKeys.has(photoKey(photo))).length,
+      sample: photos[0]?.filename || "",
+    };
+  });
+  const products = wanted.map((name) => {
+    const matched = records.filter((record) => {
+      const fields = record.fields || {};
+      const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
+      const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || id);
+      return linked.includes(name) || titleNamesCategory(title, name);
+    });
+    let lengthless = 0;
+    let lengthlessPiece = 0;
+    let pieces = 0;
+    const samples: string[] = [];
+    for (const record of matched) {
+      const fields = record.fields || {};
+      const photos = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
+      pieces += categoryAttachments(fields[PIECES_PHOTO]).length;
+      for (const photo of photos) {
+        lengthless += 1;
+        if (pieceKeys.has(photoKey(photo))) lengthlessPiece += 1;
+        if (samples.length < 3) samples.push(photo.filename);
+      }
+    }
+    return { name, products: matched.length, lengthless, lengthlessPiece, pieces, samples, linkedNames: [...new Set(matched.flatMap((record) => linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "")))].slice(0, 6) };
+  });
+  return { configured: true, categoryNames: [...categoryNames.values()], categories, products };
+}
