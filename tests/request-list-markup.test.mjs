@@ -16,6 +16,14 @@ test("step 3 trade account host sits outside the request list form", () => {
   assert.match(requestJs, /getElementById\('request-signup-host'\)/);
 });
 
+test("step 3 hides the empty sticky footer and keeps the confirmation in the scroll flow", async () => {
+  const css = await readFile(new URL("../public/request-list.css", import.meta.url), "utf8");
+  assert.match(css, /\.request-sheet-footer:empty/);
+  assert.match(requestJs, /footer\.hidden = true/);
+  assert.match(requestJs, /fpx-trade-account-submitted/);
+  assert.match(tradeJs, /fpx-trade-account-submitted/);
+});
+
 test("domestic delivery does not prefill an export port", () => {
   assert.equal(requestJs.includes("destinationPort || 'Shanghai, China'"), false);
   assert.equal(requestJs.includes("saved.destinationPort || 'Shanghai, China'"), false);

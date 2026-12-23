@@ -97,6 +97,8 @@
   function setChrome() {
     var titles = { products: 'Add products', delivery: 'Delivery & contact details', done: 'Request received' };
     if (title) title.textContent = titles[step];
+    var sheet = document.querySelector('.request-sheet');
+    if (sheet) sheet.classList.toggle('is-done', step === 'done');
     if (pills) {
       pills.querySelectorAll('button').forEach(function (button) {
         var id = button.getAttribute('data-step');
@@ -344,9 +346,10 @@
       (saved.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') +
       '<ul>' + items.map(function (item) { return '<li>' + esc(item.name) + ' · ' + esc(item.quantity) + ' ' + esc(item.unit) + '</li>'; }).join('') + '</ul>' +
       '<p>' + (saved.buyerConfirmationSent ? 'A confirmation email is on its way to ' + esc(saved.email) + '.' : 'FPX will follow up using the details you entered.') + '</p></div></section>' +
-      '<section class="request-card"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p>' +
-      '<div class="request-done-actions"><button type="button" class="request-secondary" id="start-another">Start another request</button><button type="button" class="request-secondary" id="not-now">Not now</button><p class="request-signin">Already have a trade account? <a href="https://app.fpx.nz/sign-in">Sign in</a></p></div></section>';
+      '<section class="request-card" id="request-signup-nudge"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p>' +
+      '<div class="request-done-actions" id="request-done-actions"><button type="button" class="request-secondary" id="start-another">Start another request</button><button type="button" class="request-secondary" id="not-now">Not now</button><p class="request-signin">Already have a trade account? <a href="https://app.fpx.nz/sign-in">Sign in</a></p></div></section>';
     footer.innerHTML = '';
+    footer.hidden = true;
     var host = document.getElementById('request-signup-host');
     if (host) host.hidden = false;
     if (window.FPXTradeAccountForm && host) {
@@ -377,8 +380,16 @@
     });
     var later = document.getElementById('not-now');
     if (later) later.addEventListener('click', function () {
+      var nudge = document.getElementById('request-signup-nudge');
+      if (nudge && nudge.hidden) {
+        var close = document.querySelector('#request-modal [data-request-close]');
+        if (close) close.click();
+        return;
+      }
       var mount = document.getElementById('request-signup-host');
       if (mount) mount.hidden = true;
+      nudge = document.getElementById('request-signup-nudge');
+      if (nudge) nudge.hidden = true;
     });
   }
 
@@ -389,10 +400,25 @@
       host.hidden = true;
       host.innerHTML = '';
     }
+    if (step !== 'done') {
+      footer.hidden = false;
+      var openAccount = document.querySelector('.request-account-bar .open-account');
+      if (openAccount) openAccount.hidden = false;
+    }
     if (step === 'delivery') renderDelivery();
     else if (step === 'done') renderDone();
     else renderProducts();
   }
+
+  document.addEventListener('fpx-trade-account-submitted', function () {
+    var nudge = document.getElementById('request-signup-nudge');
+    var actions = document.getElementById('request-done-actions');
+    var host = document.getElementById('request-signup-host');
+    var openAccount = document.querySelector('.request-account-bar .open-account');
+    if (nudge) nudge.hidden = true;
+    if (openAccount) openAccount.hidden = true;
+    if (host && actions) host.appendChild(actions);
+  });
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();

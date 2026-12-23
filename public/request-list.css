@@ -18,6 +18,7 @@
 .request-account-bar a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:700}
 .request-account-bar .sign-in{border:1px solid #cbd5e1;background:#fff;color:#0f172a}
 .request-account-bar .open-account{background:#dcfce7;color:#14532d}
+.request-account-bar .open-account[hidden],.request-card[hidden]{display:none!important}
 .request-sheet-body{flex:1;min-height:0;overflow:auto;overflow-x:hidden;padding:16px 16px 24px}
 .request-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:16px;margin:0 0 12px}
 .request-card h3{margin:0 0 8px;font:800 18px/1.2 Montserrat,sans-serif}
@@ -49,6 +50,10 @@
 .request-modal input[type="radio"],.request-modal input[type="checkbox"],.trade-form input[type="radio"],.trade-form input[type="checkbox"]{width:auto;min-height:0;margin:0}
 .request-remove{min-height:44px;border:1px solid #fecaca;border-radius:12px;background:#fff;color:#991b1b;font:700 12px Open Sans,sans-serif;padding:0 10px;cursor:pointer}
 .request-footer{position:sticky;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.request-sheet-footer:empty,.request-sheet-footer[hidden]{display:none}
+.request-sheet.is-done #request-list-form{flex:0 0 auto}
+.request-sheet.is-done .request-sheet-body{flex:0 0 auto;overflow:visible;padding-bottom:0}
+.request-sheet.is-done #request-signup-host{padding-top:0}
 .request-footer .helper{margin:8px 0 0;color:#475569;font:600 13px Open Sans,sans-serif}
 .request-primary{width:100%;min-height:48px;border:0;border-radius:12px;background:#14532d;color:#fff;font:800 15px Montserrat,sans-serif;cursor:pointer}
 .request-primary[aria-disabled="true"],.request-primary:disabled{background:#86a394;cursor:not-allowed}
@@ -77,6 +82,13 @@
 @media (max-width:1023px){
   .request-modal{justify-content:center;align-items:center;padding:16px}
   .request-modal-panel{width:min(640px,100%);height:min(92dvh,900px);border-radius:16px}
+}
+@media (max-width:640px){
+  .request-sheet.is-done .request-sheet-head{position:static;padding:12px 16px 8px}
+  .request-sheet.is-done .request-sheet-head h2{font-size:22px;margin-bottom:6px}
+  .request-sheet.is-done .request-steps{margin-bottom:4px}
+  .request-sheet.is-done .request-steps button{min-height:32px;padding:2px 0}
+  .request-sheet.is-done .request-account-bar a{min-height:36px}
 }
 @media (max-width:767px){
   .request-modal{align-items:flex-end;padding:0}

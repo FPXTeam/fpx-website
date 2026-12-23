@@ -167,6 +167,7 @@
             (ref ? 'Your request ' + ref + ' will be linked to your account once access is approved.' : 'We will review your application and come back to you.') +
             '</p>' + (result.reference ? '<p>Application reference ' + result.reference + '</p>' : '') +
             (result.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') + '</section>';
+          document.dispatchEvent(new CustomEvent('fpx-trade-account-submitted'));
         });
       }).catch(function (error) {
         if (!errorBox) return;
