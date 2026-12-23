@@ -1110,3 +1110,12 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   }
   return { configured: true, categories };
 }
+
+export async function airtableLengthlessNames() {
+  const rows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
+  return (rows || []).map((row) => {
+    const fields = row.fields || {};
+    const chosen = lengthlessRowPhotos(fields);
+    return { name: clean(fields.Name), photos: chosen.photos.length, preEdit: chosen.preEdit, files: chosen.photos.slice(0, 2).map((photo) => photo.filename) };
+  }).filter((row) => /mould|mold|scotia|architrave|bevel|weather|fascia|balustrade|round|trellis|house pile|pile/i.test(row.name));
+}
