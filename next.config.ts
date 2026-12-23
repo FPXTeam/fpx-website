@@ -68,6 +68,36 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        source: "/products",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/how-fpx-works",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/our-customers",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/about-us",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      {
+        source: "/about",
+        headers: [
+          { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=86400" },
+        ],
+      },
+      {
         source: "/george-seamless.html",
         headers: [
           { key: "Cache-Control", value: "public, s-maxage=300, stale-while-revalidate=600" },

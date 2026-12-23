@@ -949,16 +949,24 @@
     var hero = document.querySelector('.hero');
     var requestModalOpen = document.getElementById('request-modal');
     var heroAway = false;
+    var categoriesInView = false;
     var syncSticky = function () {
       var modalOpen = Boolean(requestModalOpen && !requestModalOpen.hidden);
       document.body.classList.toggle('search-open', modalOpen);
-      if (sticky) sticky.classList.toggle('show', heroAway && !modalOpen);
+      if (sticky) sticky.classList.toggle('show', heroAway && !categoriesInView && !modalOpen);
     };
     if (sticky && hero && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
         heroAway = !entries[0].isIntersecting;
         syncSticky();
       }).observe(hero);
+      var categoryRow = document.getElementById('home-categories');
+      if (categoryRow) {
+        new IntersectionObserver(function (entries) {
+          categoriesInView = entries[0].isIntersecting;
+          syncSticky();
+        }, { rootMargin: '0px 0px -72px 0px' }).observe(categoryRow);
+      }
     }
     if (requestModalOpen && 'MutationObserver' in window) {
       new MutationObserver(syncSticky).observe(requestModalOpen, { attributes: true, attributeFilter: ['hidden'] });

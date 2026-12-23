@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { productCategoryImages } from "@/data/product-category-images";
 import "./category-showcase.css";
 
@@ -66,15 +66,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
                 {selected === item.title ? null : <a href={`/products?category=${encodeURIComponent(item.title)}`}>View category</a>}
               </div>
               {images.length ? (
-                <div className="fpx-category-carousel-wrap">
-                  <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${item.title} photos left`} onClick={(event) => event.currentTarget.parentElement?.querySelector(".fpx-category-carousel")?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button>
-                  <div className="fpx-category-carousel" tabIndex={0} aria-label={`${item.title} photos`}>
-                    {images.map((src) => (
-                      <img key={src} src={src} alt="" width={320} height={220} />
-                    ))}
-                  </div>
-                  <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${item.title} photos right`} onClick={(event) => event.currentTarget.parentElement?.querySelector(".fpx-category-carousel")?.scrollBy({ left: 320, behavior: "smooth" })}>›</button>
-                </div>
+                <CategoryCarousel title={item.title} images={images} />
               ) : (
                 <p className="fpx-categories-status">{loading ? "Loading photos." : "Photos for this category are unavailable right now."}</p>
               )}
@@ -91,5 +83,39 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
         <a className="ap-button ap-button-green" href="/make-a-request">Make a request</a>
       </div>
     </section>
+  );
+}
+
+function CategoryCarousel({ title, images }: { title: string; images: string[] }) {
+  const row = useRef<HTMLDivElement>(null);
+  const [overflows, setOverflows] = useState(false);
+
+  useEffect(() => {
+    const node = row.current;
+    if (!node) return;
+    const update = () => setOverflows(node.scrollWidth > node.clientWidth + 4);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(node);
+    node.addEventListener("scroll", update);
+    return () => {
+      observer.disconnect();
+      node.removeEventListener("scroll", update);
+    };
+  }, [images]);
+
+  return (
+    <div className="fpx-category-carousel-wrap">
+      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos left`} onClick={() => row.current?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button> : null}
+      <div className="fpx-category-carousel" ref={row} tabIndex={0} aria-label={`${title} photos`}>
+        {images.map((src) => (
+          <img key={src} src={src} alt="" width={280} height={190} onLoad={() => {
+            const node = row.current;
+            if (node) setOverflows(node.scrollWidth > node.clientWidth + 4);
+          }} />
+        ))}
+      </div>
+      {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos right`} onClick={() => row.current?.scrollBy({ left: 320, behavior: "smooth" })}>›</button> : null}
+    </div>
   );
 }

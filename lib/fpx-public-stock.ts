@@ -960,26 +960,33 @@ function lengthlessScore(photo: CategoryAttachment): number {
   return landscape + resolution + faceStrip;
 }
 
+function lengthlessRowPhotos(fields: Record<string, unknown>): { photos: CategoryAttachment[]; preEdit: boolean } {
+  const approved = categoryAttachments(fields["Approved Photos"]);
+  if (approved.length) return { photos: approved, preEdit: false };
+  const post = categoryAttachments(fields["Photos (post edit)"] || fields[LENGTHLESS_POST_EDIT]);
+  if (post.length) return { photos: post, preEdit: false };
+  const lengthless = categoryAttachments(fields["Lengthless Product Photos"] || fields[LENGTHLESS_PHOTOS_FIELD]);
+  if (lengthless.length) return { photos: lengthless, preEdit: false };
+  return { photos: categoryAttachments(fields["Photos (pre edit)"]), preEdit: true };
+}
+
+function categoryFromLengthlessName(name: string): string {
+  const hay = normaliseSearch(name);
+  if (!hay) return "";
+  for (const category of Object.keys(CATEGORY_SEARCH_ALIASES)) {
+    if (titleNamesCategory(name, category)) return category;
+  }
+  if (/\bround/.test(hay)) return "Roundwood";
+  const guessed = categoryOf({}, name, "");
+  return CATEGORY_SEARCH_ALIASES[guessed] ? guessed : "";
+}
+
 async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<string, CategoryAttachment[]>> {
   const photos = new Map<string, CategoryAttachment[]>();
-  const linkIds = [...new Set(records.flatMap((record) => linkedIds(record.fields?.[LENGTHLESS_LINK])))];
-  if (!linkIds.length) return photos;
+  const rows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
+  if (!rows) return photos;
   const byLink = new Map<string, CategoryAttachment[]>();
-  for (let offset = 0; offset < linkIds.length; offset += 40) {
-    const slice = linkIds.slice(offset, offset + 40);
-    const rows = await airtable(LENGTHLESS_TABLE, {
-      filterByFormula: `OR(${slice.map((id) => `RECORD_ID()='${id}'`).join(",")})`,
-      pageSize: "100",
-      returnFieldsByFieldId: "true",
-      "fields[]": [LENGTHLESS_POST_EDIT, LENGTHLESS_PHOTOS_FIELD],
-    }, 1);
-    if (!rows) continue;
-    for (const row of rows) {
-      const fields = row.fields || {};
-      const postEdit = categoryAttachments(fields[LENGTHLESS_POST_EDIT]);
-      byLink.set(row.id, postEdit.length ? postEdit : categoryAttachments(fields[LENGTHLESS_PHOTOS_FIELD]));
-    }
-  }
+  for (const row of rows) byLink.set(row.id, lengthlessRowPhotos(row.fields || {}).photos);
   for (const record of records) {
     const linked = linkedIds(record.fields?.[LENGTHLESS_LINK]).flatMap((id) => byLink.get(id) || []);
     if (linked.length) photos.set(record.id, linked);
@@ -987,8 +994,34 @@ async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<str
   return photos;
 }
 
+type PhotoLook = { white: number; stamp: boolean };
+
+async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return { white: 0, stamp: false };
+    const buffer = Buffer.from(await response.arrayBuffer());
+    const { data, info } = await sharp(buffer).resize(80, 60, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+    let white = 0;
+    let stamp = 0;
+    for (let y = 0; y < info.height; y += 1) {
+      for (let x = 0; x < info.width; x += 1) {
+        const index = (y * info.width + x) * info.channels;
+        const red = data[index];
+        const green = data[index + 1];
+        const blue = data[index + 2];
+        if (red > 235 && green > 235 && blue > 235) white += 1;
+        if (x > 56 && y > 42 && green > 120 && green > red + 40 && green > blue + 40) stamp += 1;
+      }
+    }
+    return { white: white / (info.width * info.height), stamp: stamp >= 4 };
+  } catch {
+    return { white: 0, stamp: false };
+  }
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
-  const [categoryNames, records, categoryRecords] = await Promise.all([
+  const [categoryNames, visible, hidden, lengthlessRows] = await Promise.all([
     loadCategoryNames(),
     airtable(PRODUCT_TABLE, {
       filterByFormula: "NOT({Hide from Marketplace})",
@@ -996,157 +1029,75 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       returnFieldsByFieldId: "true",
       "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
     }, 20),
-    airtable(CATEGORY_TABLE, {
-      view: CATEGORY_VIEW,
-      filterByFormula: "NOT({Hide from Marketplace})",
-      pageSize: "10",
+    airtable(PRODUCT_TABLE, {
+      filterByFormula: "{Hide from Marketplace}",
+      pageSize: "100",
       returnFieldsByFieldId: "true",
-      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
-    }, 10),
+      "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
+    }, 20),
+    airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5),
   ]);
-  if (records === null) return { configured: false, categories: [] };
-  const tablePhotos = await lengthlessTablePhotos(records);
-  const pieceKeys = new Set<string>();
+  if (visible === null) return { configured: false, categories: [] };
+  const records = [...visible, ...(hidden || [])];
+  const productCategories = new Map<string, string[]>();
   for (const record of records) {
-    for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
+    const fields = record.fields || {};
+    const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "").filter(Boolean);
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
+    const named = categoryFromLengthlessName(title);
+    productCategories.set(record.id, [...new Set([...linked, named].filter(Boolean))]);
   }
-  const candidates = new Map<string, Map<string, CategoryAttachment>>();
-  const addPhoto = (category: string, photo: CategoryAttachment) => {
-    if (!category || pieceKeys.has(photoKey(photo))) return;
-    const bucket = candidates.get(category) || new Map<string, CategoryAttachment>();
-    const current = bucket.get(photoKey(photo));
-    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(photoKey(photo), photo);
+  const candidates = new Map<string, Map<string, CategoryAttachment & { preEdit?: boolean }>>();
+  const addPhoto = (category: string, photo: CategoryAttachment, preEdit = false) => {
+    if (!category || !CATEGORY_SEARCH_ALIASES[category]) return;
+    const key = photo.id || photoKey(photo);
+    const bucket = candidates.get(category) || new Map<string, CategoryAttachment & { preEdit?: boolean }>();
+    const current = bucket.get(key) || bucket.get(photoKey(photo));
+    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(key, { ...photo, preEdit });
     candidates.set(category, bucket);
   };
-  for (const record of records) {
+  for (const record of visible) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const lengthless = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
-    if (!lengthless.length) continue;
-    for (const id of linkedIds(fields[PRODUCT_CATEGORIES])) {
-      const name = categoryNames.get(id);
-      if (!name) continue;
-      for (const photo of lengthless) addPhoto(name, photo);
+    const photos = categoryAttachments(fields[LENGTHLESS_PHOTOS]);
+    for (const category of productCategories.get(record.id) || []) {
+      for (const photo of photos) addPhoto(category, photo);
     }
   }
-  for (const record of records) {
-    const fields = record.fields || {};
-    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
-    const lengthless = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
-    if (!lengthless.length) continue;
-    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
-    for (const name of Object.keys(CATEGORY_SEARCH_ALIASES)) {
-      if (candidates.has(name) || !titleNamesCategory(title, name)) continue;
-      for (const photo of lengthless) addPhoto(name, photo);
+  for (const row of lengthlessRows || []) {
+    const fields = row.fields || {};
+    const chosen = lengthlessRowPhotos(fields);
+    if (!chosen.photos.length) continue;
+    const linked = linkedIds(fields["FPX Products"]).flatMap((id) => productCategories.get(id) || []);
+    const named = categoryFromLengthlessName(clean(fields.Name));
+    const categoriesForRow = named ? [named] : [...new Set(linked)];
+    for (const category of categoriesForRow) {
+      for (const photo of chosen.photos) addPhoto(category, photo, chosen.preEdit);
     }
-  }
-  for (const record of categoryRecords || []) {
-    const fields = record.fields || {};
-    if (hiddenFlag(fields[CATEGORY_HIDE])) continue;
-    const name = clean(fields[CATEGORY_NAME]);
-    if (!name) continue;
-    for (const photo of categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS])) addPhoto(name, photo);
   }
   const categories: CategoryPhoto[] = [];
   for (const [category, photos] of candidates) {
-    const ranked = [...photos.values()].sort((left, right) => lengthlessScore(right) - lengthlessScore(left)).slice(0, 12);
+    const unique = new Map<string, CategoryAttachment & { preEdit?: boolean }>();
+    for (const photo of photos.values()) {
+      const key = photo.id || photoKey(photo);
+      if (!unique.has(key) && ![...unique.values()].some((item) => photoKey(item) === photoKey(photo))) unique.set(key, photo);
+    }
+    const preferred = [...unique.values()].filter((photo) => !photo.preEdit);
+    const pool = (preferred.length ? preferred : [...unique.values()]).sort((left, right) => lengthlessScore(right) - lengthlessScore(left)).slice(0, 16);
+    const looks = await Promise.all(pool.map(async (photo) => [photo.url, await inspectCategoryPhoto(photo.url)] as const));
+    const lookByUrl = new Map(looks);
+    const usable = pool.filter((photo) => (lookByUrl.get(photo.url)?.white || 0) < 0.62);
+    const ranked = (usable.length ? usable : pool).sort((left, right) => {
+      const leftLook = lookByUrl.get(left.url);
+      const rightLook = lookByUrl.get(right.url);
+      const leftWhite = leftLook?.white || 0;
+      const rightWhite = rightLook?.white || 0;
+      if (Math.abs(leftWhite - rightWhite) > 0.08) return leftWhite - rightWhite;
+      return lengthlessScore(right) - lengthlessScore(left);
+    }).slice(0, 12);
     const choice = ranked[0];
-    const shown = ranked;
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
+    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "lengthless" });
   }
   return { configured: true, categories };
-}
-
-export async function debugCategoryPhotoCoverage() {
-  const wanted = ["Fascia", "Roundwood", "Balustrades", "Trellis Batten", "Weatherboard", "Mouldings", "Kickboards"];
-  const [categoryNames, records, categoryRecords] = await Promise.all([
-    loadCategoryNames(),
-    airtable(PRODUCT_TABLE, {
-      filterByFormula: "NOT({Hide from Marketplace})",
-      pageSize: "100",
-      returnFieldsByFieldId: "true",
-      "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
-    }, 20),
-    airtable(CATEGORY_TABLE, {
-      filterByFormula: "NOT({Hide from Marketplace})",
-      pageSize: "100",
-      returnFieldsByFieldId: "true",
-      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
-    }, 2),
-  ]);
-  if (!records) return { configured: false };
-  const tablePhotos = await lengthlessTablePhotos(records);
-  const pieceKeys = new Set<string>();
-  for (const record of records) {
-    for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
-  }
-  const categories = (categoryRecords || []).map((record) => {
-    const fields = record.fields || {};
-    const photos = categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS]);
-    return {
-      name: clean(fields[CATEGORY_NAME]),
-      lookup: photos.length,
-      lookupPiece: photos.filter((photo) => pieceKeys.has(photoKey(photo))).length,
-      sample: photos[0]?.filename || "",
-    };
-  });
-  const products = wanted.map((name) => {
-    const matched = records.filter((record) => {
-      const fields = record.fields || {};
-      const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
-      const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || id);
-      return linked.includes(name) || titleNamesCategory(title, name);
-    });
-    let lengthless = 0;
-    let lengthlessPiece = 0;
-    let pieces = 0;
-    const samples: string[] = [];
-    for (const record of matched) {
-      const fields = record.fields || {};
-      const photos = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
-      pieces += categoryAttachments(fields[PIECES_PHOTO]).length;
-      for (const photo of photos) {
-        lengthless += 1;
-        if (pieceKeys.has(photoKey(photo))) lengthlessPiece += 1;
-        if (samples.length < 3) samples.push(photo.filename);
-      }
-    }
-    return { name, products: matched.length, lengthless, lengthlessPiece, pieces, samples, linkedNames: [...new Set(matched.flatMap((record) => linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "")))].slice(0, 6) };
-  });
-  const hidden = await airtable(PRODUCT_TABLE, {
-    filterByFormula: "{Hide from Marketplace}",
-    pageSize: "100",
-    returnFieldsByFieldId: "true",
-    "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_CATEGORIES, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
-  }, 20);
-  const hiddenHits = wanted.map((name) => {
-    const matched = (hidden || []).filter((record) => {
-      const title = clean(record.fields?.[PRODUCT_DESCRIPTION]);
-      const linked = linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "");
-      return linked.includes(name) || titleNamesCategory(title, name);
-    });
-    return {
-      name,
-      products: matched.length,
-      lengthless: matched.reduce((sum, record) => sum + categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).length, 0),
-      pieces: matched.reduce((sum, record) => sum + categoryAttachments(record.fields?.[PIECES_PHOTO]).length, 0),
-      links: matched.reduce((sum, record) => sum + linkedIds(record.fields?.[LENGTHLESS_LINK]).length, 0),
-    };
-  });
-  const lengthlessRows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
-  const lengthlessHits = (lengthlessRows || []).flatMap((record) => {
-    const text = JSON.stringify(record.fields || {}).toLowerCase();
-    if (!/fascia|roundwood|round wood|balustrade|trellis/.test(text)) return [];
-    const fields = record.fields || {};
-    return [{
-      label: String(fields.Name || "").slice(0, 80),
-      approved: categoryAttachments(fields["Approved Photos"]).length,
-      post: categoryAttachments(fields["Photos (post edit)"]).length,
-      lengthless: categoryAttachments(fields["Lengthless Product Photos"]).length,
-      pre: categoryAttachments(fields["Photos (pre edit)"]).length,
-      linked: Array.isArray(fields["FPX Products"]) ? fields["FPX Products"].length : 0,
-    }];
-  });
-  return { configured: true, categoryNames: [...categoryNames.values()], categories, products, hiddenHits, lengthlessRows: lengthlessRows?.length || 0, lengthlessHits };
 }
