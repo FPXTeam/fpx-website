@@ -8,18 +8,20 @@ html:has(.george-header){scroll-behavior:auto!important}
   top:0;
   z-index:50;
   min-height:74px;
-  height:auto;
+  height:74px;
+  display:flex;
+  align-items:center;
   background:#0C251A;
   border-bottom:1px solid #163628;
   box-shadow:none;
   color:#F7F4EA;
   font-family:"Open Sans",Arial,sans-serif;
 }
-.george-wrap{max-width:1400px;margin:0 auto;padding:0 42px}
-.george-nav{height:100%;display:flex;align-items:center;gap:18px}
-.george-brand{display:flex;align-items:center;gap:10px;flex:none;color:#F7F4EA}
-.george-brand img{display:block;width:92px;height:auto;object-fit:contain;transition:transform .28s ease,filter .28s ease}
-.george-brand-lockup{display:flex;align-items:center;gap:8px;color:#F7F4EA;font:700 11px/1 Lato,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.george-wrap{max-width:1200px;margin:0 auto;padding:0 28px}
+.george-nav{width:100%;height:74px;display:flex;align-items:center;gap:18px}
+.george-brand{display:flex;align-items:center;gap:10px;flex:none;margin-right:18px;color:#F7F4EA}
+.george-brand img{display:block;width:40px;height:40px;object-fit:contain;transition:transform .28s ease,filter .28s ease}
+.george-brand-lockup{display:flex;align-items:center;gap:8px;color:#FDF8EE;font:700 11px/1 Lato,Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 .george-brand-lockup span{max-width:none}
 .george-brand-lockup i{font-style:normal;opacity:.7}
 .george-brand:hover img{transform:translateY(-1px);filter:drop-shadow(0 5px 10px rgba(4,14,14,.1))}
@@ -111,10 +113,12 @@ html:has(.george-header){scroll-behavior:auto!important}
   .george-footer .footer-saw-point>small{grid-column:1}
 }
 @media(max-width:600px){
-  .george-header{min-height:58px}
-  .george-wrap{padding:0 16px}
-  .george-brand img{width:84px}
-  .george-brand-lockup span,.george-brand-lockup i{display:none}
+  .george-header{min-height:58px;height:58px}
+  .george-nav{height:58px}
+  .george-wrap{padding:0 18px}
+  .george-brand{margin-right:0}
+  .george-brand img{width:36px;height:36px}
+  .george-brand-lockup span:last-child,.george-brand-lockup i{display:none}
   .george-mobile-menu summary{width:38px;height:38px;border-radius:9px}
   .george-footer-grid{grid-template-columns:1fr}
   .george-footer-brand{grid-column:auto}

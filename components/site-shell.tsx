@@ -11,8 +11,8 @@ export function Header(){
       {/* Full HTML documents sit outside the Next layout, so these stay anchors. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a className="george-brand" href="/" aria-label="FPX | Forest Products Exchange home">
-        <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="" width={160} height={72} sizes="120px"/>
-        <span className="george-brand-lockup"><i>|</i><span>Forest Products Exchange</span></span>
+        <Image src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="" width={72} height={72} sizes="40px"/>
+        <span className="george-brand-lockup"><span>FPX</span><i>|</i><span>Forest Products Exchange</span></span>
       </a>
       <nav className="george-links" aria-label="Primary navigation">
         <Link href="/products">Products</Link>

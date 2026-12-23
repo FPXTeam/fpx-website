@@ -77,6 +77,7 @@ export type CategoryPhoto = {
   category: string;
   photo: string;
   photos: string[];
+  labels: string[];
   photoSource: PublicProduct["photoSource"];
 };
 
@@ -920,6 +921,7 @@ type CategoryAttachment = {
   size: number;
   width: number;
   height: number;
+  label?: string;
 };
 
 function categoryAttachments(value: unknown): CategoryAttachment[] {
@@ -1068,12 +1070,12 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     productCategories.set(record.id, [...new Set([...linked, named].filter(Boolean))]);
   }
   const candidates = new Map<string, Map<string, CategoryAttachment & { preEdit?: boolean }>>();
-  const addPhoto = (category: string, photo: CategoryAttachment, preEdit = false) => {
+  const addPhoto = (category: string, photo: CategoryAttachment, preEdit = false, label = "") => {
     if (!category || !CATEGORY_SEARCH_ALIASES[category]) return;
     const key = photo.id || photoKey(photo);
     const bucket = candidates.get(category) || new Map<string, CategoryAttachment & { preEdit?: boolean }>();
     const current = bucket.get(key) || bucket.get(photoKey(photo));
-    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(key, { ...photo, preEdit });
+    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(key, { ...photo, preEdit, label: label || photo.label || current?.label });
     candidates.set(category, bucket);
   };
   for (const record of visible) {
@@ -1086,7 +1088,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     for (const category of categoriesForProduct) {
       for (const photo of photos) {
         if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(photo.filename)) continue;
-        addPhoto(category, photo);
+        addPhoto(category, photo, false, title);
       }
     }
   }
@@ -1100,7 +1102,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     for (const category of categoriesForRow) {
       for (const photo of chosen.photos) {
         if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(`${photo.filename} ${clean(fields.Name)}`.toLowerCase())) continue;
-        addPhoto(category, photo, chosen.preEdit);
+        addPhoto(category, photo, chosen.preEdit, clean(fields.Name) || category);
       }
     }
   }
@@ -1149,7 +1151,23 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }
     const choice = shown[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
+    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), labels: shown.map((item) => item.label || category), photoSource: "lengthless" });
+  }
+  const manufacturing = categories.find((item) => item.category === "Manufacturing Grades");
+  const mouldings = categories.find((item) => item.category === "Mouldings");
+  if (manufacturing && mouldings && manufacturing.photos[1] && mouldings.photo === manufacturing.photos[1]) {
+    const next = mouldings.photos.findIndex((url) => url !== manufacturing.photos[1] && !manufacturing.photos.includes(url));
+    if (next > 0) {
+      const photos = [...mouldings.photos];
+      const labels = [...mouldings.labels];
+      const [photo] = photos.splice(next, 1);
+      const [label] = labels.splice(next, 1);
+      photos.unshift(photo);
+      labels.unshift(label);
+      mouldings.photos = photos;
+      mouldings.labels = labels;
+      mouldings.photo = photo;
+    }
   }
   return { configured: true, categories };
 }

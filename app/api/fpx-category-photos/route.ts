@@ -4,13 +4,13 @@ import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
 export const revalidate = 300;
 
-const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v10"], { revalidate: 300 });
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v11"], { revalidate: 300 });
 
 export async function GET() {
   const result = await cachedCategoryPhotos();
   const categories = result.categories.map((item) => {
-    const photos = item.photos.map((src) => `/api/fpx-category-photo?v=r6&src=${encodeURIComponent(src)}`);
-    return { ...item, photo: photos[0] || "", photos };
+    const photos = item.photos.map((src) => `/api/fpx-category-photo?v=r6b&src=${encodeURIComponent(src)}`);
+    return { ...item, photo: photos[0] || "", photos, labels: item.labels || [] };
   });
   return NextResponse.json({ ...result, categories }, {
     headers: { "Cache-Control": result.configured ? "public, s-maxage=300, stale-while-revalidate=86400" : "no-store" },

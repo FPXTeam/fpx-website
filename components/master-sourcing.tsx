@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import Image from "next/image";
-import { ClipboardList, FileText, PackageCheck, RefreshCw, ShieldCheck, Truck } from "lucide-react";
+import { ClipboardList, Handshake, PackageCheck, RefreshCw, Trees, Truck } from "lucide-react";
 import { Eyebrow, AppButtons } from "./master-shared";
 
 const requestSteps=[
@@ -98,12 +98,12 @@ export function SourceTimberPage(){return <>
 
 export function HowPage(){
   const steps = [
-    [ShieldCheck, "Verified New Zealand supply", "Timber is checked against the specification before it is offered, for domestic and export buyers."],
-    [PackageCheck, "Live stock or request list", "Order priced timber from live stock, or send a request when the line is not listed."],
+    [Trees, "Mills", "Know the grade and spec before you order."],
+    [PackageCheck, "Check stock or request", "Order priced timber from live stock, or send a request when the line is not listed."],
     [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
-    [Truck, "Delivery to yard or site", "Freight is coordinated to your yard or site, in New Zealand or by export."],
-    [RefreshCw, "Fast Reorder", "Order history, deliveries, and saved specs stay in one place."],
-    [FileText, "Trade Support", "The NZ team stays with the order after it is placed, through delivery and any follow-up."],
+    [Truck, "Freight", "Freight arranged to your yard or site in New Zealand, or for export."],
+    [Handshake, "Your yard or site", "Clear timber grades and specifications arrive with the load."],
+    [RefreshCw, "Reorder", "Order history, deliveries, and saved specs stay in one place."],
   ] as const;
   return <>
 <section className="phw-supply">
@@ -112,15 +112,17 @@ export function HowPage(){
     <h1>From New Zealand supply to your yard or site.</h1>
     <p>Check live stock, send a request, order in FPX, and stay supported through delivery and reorder.</p>
   </div>
-  <ol className="phw-supply-grid" aria-label="How FPX works">
-    {steps.map(([Icon, title, copy]) => (
+  <ol className="phw-supply-flow" aria-label="How FPX works">
+    {steps.map(([Icon, title, copy], index) => (
       <li key={title}>
         <span className="phw-supply-icon" aria-hidden="true"><Icon size={28} strokeWidth={1.8}/></span>
         <b>{title}</b>
         <small>{copy}</small>
+        {index < steps.length - 1 ? <span className="phw-supply-arrow" aria-hidden="true">→</span> : null}
       </li>
     ))}
   </ol>
+  <p className="phw-supply-support"><b>Trade support</b> Our NZ team stays with your order after it is placed, through delivery and any follow-up.</p>
 </section>
 </>;
 }

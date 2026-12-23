@@ -4,10 +4,16 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { productCategoryImages } from "@/data/product-category-images";
 import "./category-showcase.css";
 
-type CategoryPhoto = { category?: string; photo?: string; photos?: string[] };
+type CategoryPhoto = { category?: string; photo?: string; photos?: string[]; labels?: string[] };
+type Tile = { src: string; label: string };
+
+function sentenceCase(value: string) {
+  const lower = value.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 export function CategoryShowcase({ category = "" }: { category?: string }) {
-  const [photos, setPhotos] = useState<Record<string, string[]>>({});
+  const [photos, setPhotos] = useState<Record<string, Tile[]>>({});
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(category);
 
@@ -17,10 +23,12 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
       .then((response) => response.json())
       .then((data: { categories?: CategoryPhoto[] }) => {
         if (!active || !Array.isArray(data.categories)) return;
-        const next: Record<string, string[]> = {};
+        const next: Record<string, Tile[]> = {};
         for (const item of data.categories) {
           const urls = (item.photos?.length ? item.photos : item.photo ? [item.photo] : []).filter(Boolean);
-          if (item.category && urls.length) next[item.category] = urls;
+          if (item.category && urls.length) {
+            next[item.category] = urls.map((src, index) => ({ src, label: item.labels?.[index] || item.category || "" }));
+          }
         }
         setPhotos(next);
       })
@@ -53,7 +61,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
       <div className="fpx-categories-head">
         <p className="ap-eyebrow">PRODUCTS</p>
         <h1 id="catalogue-title">New Zealand radiata pine.</h1>
-        <p>Browse by category. Each row shows the timber in that category.</p>
+        <p>Explore our timber range by category.</p>
       </div>
       {loading ? <p className="fpx-categories-status">Loading categories.</p> : null}
       <div className="fpx-category-stack">
@@ -62,16 +70,16 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
           return (
             <article className="fpx-category-block" id={`category-${item.title}`} key={item.title}>
               <div className="fpx-category-block-head">
-                <h2>{item.title}</h2>
+                <h2>{sentenceCase(item.title)}</h2>
                 {selected === item.title ? null : <a href={`/products?category=${encodeURIComponent(item.title)}`}>View category</a>}
               </div>
               {images.length ? (
-                <CategoryCarousel title={item.title} images={images} />
+                <CategoryCarousel title={sentenceCase(item.title)} images={images} />
               ) : (
                 loading ? <p className="fpx-categories-status">Loading photos.</p> : (
                   <div className="fpx-category-placeholder">
                     <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="" width={42} height={42} />
-                    <p>Photos coming soon. Ask our NZ team about {item.title}.</p>
+                    <p>Photos coming soon. Ask our NZ team about {sentenceCase(item.title)}.</p>
                     <a href="/make-a-request">Ask our NZ team</a>
                   </div>
                 )
@@ -92,7 +100,7 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
   );
 }
 
-function CategoryCarousel({ title, images }: { title: string; images: string[] }) {
+function CategoryCarousel({ title, images }: { title: string; images: Tile[] }) {
   const row = useRef<HTMLDivElement>(null);
   const [overflows, setOverflows] = useState(false);
 
@@ -124,11 +132,14 @@ function CategoryCarousel({ title, images }: { title: string; images: string[] }
     <div className="fpx-category-carousel-wrap">
       {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos left`} onClick={() => row.current?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button> : null}
       <div className="fpx-category-carousel" ref={row} tabIndex={0} aria-label={`${title} photos`}>
-        {images.map((src) => (
-          <img key={src} src={src} alt="" width={280} height={190} onLoad={() => {
-            const node = row.current;
-            if (node) setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
-          }} />
+        {images.map((tile) => (
+          <figure className="fpx-category-tile" key={tile.src}>
+            <img src={tile.src} alt="" width={280} height={190} onLoad={() => {
+              const node = row.current;
+              if (node) setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
+            }} />
+            <figcaption>{tile.label}</figcaption>
+          </figure>
         ))}
       </div>
       {overflows ? <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${title} photos right`} onClick={() => row.current?.scrollBy({ left: 320, behavior: "smooth" })}>›</button> : null}

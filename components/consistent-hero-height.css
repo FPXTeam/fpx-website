@@ -3,6 +3,10 @@
   height:620px;
   min-height:620px!important;
 }
+.m-inner-site .ap-hero.ap-hero-short{
+  height:420px;
+  min-height:420px!important;
+}
 
 @media(max-width:900px){
   /* Content may grow beyond the homepage minimum on narrow screens. */
@@ -10,10 +14,17 @@
     height:auto;
     min-height:620px!important;
   }
+  .m-inner-site .ap-hero.ap-hero-short{
+    height:auto;
+    min-height:420px!important;
+  }
 }
 @media(max-width:700px){
   .m-inner-site :is(.ap-hero,.pri-hero,.pfq-hero,.pct2-hero,.spx-hero,.pg-hero,.phw-hero){
     min-height:min(560px,calc(100svh - 58px))!important;
+  }
+  .m-inner-site .ap-hero.ap-hero-short{
+    min-height:360px!important;
   }
 }
 .m-inner-site .phw-hero.phw-hero-flow,

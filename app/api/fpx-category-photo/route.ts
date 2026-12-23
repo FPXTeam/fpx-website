@@ -46,19 +46,23 @@ async function cropWhiteCorner(buffer: Buffer): Promise<Buffer> {
     }
     return count ? white / count : 0;
   };
-  const cornerWhite = (left: number, top: number, right: number, bottom: number) => {
+  const cornerWhite = (x0: number, y0: number, x1: number, y1: number) => {
     let white = 0;
     let count = 0;
-    const maxX = Math.min(left + 12, right);
-    const maxY = Math.min(top + 12, bottom);
-    for (let y = top; y < maxY; y += 1) {
-      for (let x = left; x < maxX; x += 1) {
+    for (let y = y0; y < y1; y += 1) {
+      for (let x = x0; x < x1; x += 1) {
         count += 1;
         if (whiteAt(x, y)) white += 1;
       }
     }
     return count ? white / count : 0;
   };
+  const anyCornerWhite = (left: number, top: number, right: number, bottom: number) => Math.max(
+    cornerWhite(left, top, Math.min(left + 12, right), Math.min(top + 12, bottom)),
+    cornerWhite(Math.max(right - 12, left), top, right, Math.min(top + 12, bottom)),
+    cornerWhite(left, Math.max(bottom - 12, top), Math.min(left + 12, right), bottom),
+    cornerWhite(Math.max(right - 12, left), Math.max(bottom - 12, top), right, bottom),
+  );
   let left = 0;
   let top = 0;
   let right = width;
@@ -78,17 +82,29 @@ async function cropWhiteCorner(buffer: Buffer): Promise<Buffer> {
     }
     return count ? white / count : 0;
   })();
-  if (cornerWhite(0, 0, width, height) < 0.2 || centerWhite > 0.35) return buffer;
+  if (anyCornerWhite(0, 0, width, height) < 0.2 || centerWhite > 0.35) return buffer;
   while (left < right - 40 && columnWhite(left, top, bottom) > 0.55) left += 1;
   while (right > left + 40 && columnWhite(right - 1, top, bottom) > 0.55) right -= 1;
   while (top < bottom - 40 && rowWhite(top, left, right) > 0.55) top += 1;
   while (bottom > top + 40 && rowWhite(bottom - 1, left, right) > 0.55) bottom -= 1;
-  while (cornerWhite(left, top, right, bottom) > 0.02 && left < right - 40 && top < bottom - 40) {
-    if (rowWhite(top, left, right) >= columnWhite(left, top, bottom)) top += 1;
-    else left += 1;
+  for (let step = 0; step < width + height && anyCornerWhite(left, top, right, bottom) > 0.02 && right - left > 40 && bottom - top > 40; step += 1) {
+    const topLeft = cornerWhite(left, top, Math.min(left + 12, right), Math.min(top + 12, bottom));
+    const topRight = cornerWhite(Math.max(right - 12, left), top, right, Math.min(top + 12, bottom));
+    const bottomLeft = cornerWhite(left, Math.max(bottom - 12, top), Math.min(left + 12, right), bottom);
+    const bottomRight = cornerWhite(Math.max(right - 12, left), Math.max(bottom - 12, top), right, bottom);
+    const worst = Math.max(topLeft, topRight, bottomLeft, bottomRight);
+    if (worst === topLeft || worst === topRight) {
+      if (rowWhite(top, left, right) >= Math.max(columnWhite(left, top, bottom), columnWhite(right - 1, top, bottom))) top += 1;
+      else if (topLeft >= topRight) left += 1;
+      else right -= 1;
+    } else if (rowWhite(bottom - 1, left, right) >= Math.max(columnWhite(left, top, bottom), columnWhite(right - 1, top, bottom))) bottom -= 1;
+    else if (bottomLeft >= bottomRight) left += 1;
+    else right -= 1;
   }
   while (left < right - 40 && columnWhite(left, top, bottom) > 0.2) left += 1;
+  while (right > left + 40 && columnWhite(right - 1, top, bottom) > 0.2) right -= 1;
   while (top < bottom - 40 && rowWhite(top, left, right) > 0.2) top += 1;
+  while (bottom > top + 40 && rowWhite(bottom - 1, left, right) > 0.2) bottom -= 1;
   if (left === 0 && top === 0 && right === width && bottom === height) return buffer;
   return sharp(buffer).extract({ left, top, width: right - left, height: bottom - top }).jpeg({ quality: 82 }).toBuffer();
 }

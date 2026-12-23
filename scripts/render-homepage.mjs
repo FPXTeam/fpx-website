@@ -94,7 +94,7 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes("Volume pricing and Specials") || !home.includes("Backed since 1988") || !home.includes("Live stock or a quote") || !home.includes("Freight with your order") || home.includes("instead of a fixed single-packet price list") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes("Volume pricing and Specials") || !home.includes("NZ timber experience since 1988") || !home.includes("Live stock or a quote") || !home.includes("Freight with your order") || home.includes("instead of a fixed single-packet price list") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
 if (home.includes(">Price<") || home.includes(">Ease<") || home.includes(">Speed<") || home.includes(">Trust<")) fail("Homepage still uses the old value strip headings");
 if (!home.includes("across New Zealand or offshore")) fail("Homepage hero subheading missing domestic and export delivery");
 if (home.includes("with NZ trade support from Sutcliffe Trading")) fail("Homepage hero still leads with Sutcliffe Trading");
@@ -116,7 +116,7 @@ if (!home.includes('href="/how-fpx-works"')) fail("Homepage How FPX works link m
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
 if (!home.includes("FPX at fpx.nz")) fail("Homepage FPX copy missing");
 if (/\bportal\b|\bplatform\b/i.test(home)) fail("Homepage still says portal or platform");
-if (!home.includes("Approved by our NZ team.")) fail("Homepage trade account approval copy missing");
+if (!home.includes("Applications reviewed by our NZ team.")) fail("Homepage trade account approval copy missing");
 if (/within one business day|one business day/i.test(home)) fail("Homepage still states an approval timeframe");
 if (!home.includes("merchants-two-trucks-treated-yard.webp")) fail("Homepage Merchants photo missing");
 const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");

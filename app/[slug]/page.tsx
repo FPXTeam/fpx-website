@@ -68,7 +68,7 @@ const pageMeta: Record<MasterPage, PageMeta> = {
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
   "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
   "how-fpx-works": { title: "How FPX Works", description: "See how FPX takes timber from NZ mill supply through live stock or a request list, ordering in FPX, delivery, and reorder." },
-  "our-customers": { title: "Who We Supply | Timber Businesses", description: "See how FPX helps wood processors, timber merchants, and commercial contractors and end users source timber." },
+  "our-customers": { title: "Who We Supply | Timber Businesses", description: "See how FPX helps wood processors, timber merchants, and commercial contractors source timber." },
   "saw-point": { title: "Saw Point | New Zealand Timber Updates", description: "Read Saw Point by George Harman for selected timber industry developments and subscribe for updates from FPX." },
   "industry-insights": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange." },
   "industry-resources": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange.", canonical: "/industry-insights" },
@@ -121,13 +121,13 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["Verified timber","Timber is checked against the specification before it is offered."],
+  ["Verified timber","Know the grade and spec before you order."],
   ["Live stock","See current stock and order the lines that are available."],
   ["Fast quotes","Send a request when the line is not listed and get a quote back."],
   ["Order management","Follow simple order status, from Ordered to Delivered."],
   ["Documentation","Heat certs and dispatch dockets stay with the order."],
-  ["Fast Reorder","Order history, deliveries, and saved specs stay in one place."],
-  ["Trade Support","Our NZ team stays with your order after it is placed, through delivery and any follow-up."],
+  ["Fast reorder","Order history, deliveries, and saved specs stay in one place."],
+  ["Trade support","Our NZ team stays with your order after it is placed, through delivery and any follow-up."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {
