@@ -278,12 +278,13 @@ const contentSlug: Record<string,string> = {
   "industry-insights": "industry-resources",
 };
 
-export default async function Page({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ group?: string; category?: string }> }) {
+export const revalidate = 300;
+
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const query = await searchParams;
   if (!masterPages.includes(slug as MasterPage)) notFound();
   if (legacyRedirects[slug]) permanentRedirect(legacyRedirects[slug]);
   const pageSchemas = pageSchema(slug);
   const schemas = [breadcrumbSchema(slug), ...(Array.isArray(pageSchemas)?pageSchemas:[pageSchemas])];
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug} group={query.group || ""} category={query.category || ""}/></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug} /></>;
 }

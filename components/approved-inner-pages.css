@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap');
 
 /* The approved static homepage uses a 74px white navigation and dark FPX footer. */
 body:has(.m-inner-site) .site-header{height:74px;background:#fff;border-bottom:1px solid #dce5e0;backdrop-filter:none}

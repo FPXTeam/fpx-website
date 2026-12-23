@@ -1,9 +1,14 @@
+import { unstable_cache } from "next/cache";
 import { NextResponse } from "next/server";
 import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
+export const revalidate = 300;
+
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless"], { revalidate: 300 });
+
 export async function GET() {
-  const result = await publicCategoryPhotos();
+  const result = await cachedCategoryPhotos();
   return NextResponse.json(result, {
-    headers: { "Cache-Control": result.configured ? "public, s-maxage=120, stale-while-revalidate=300" : "no-store" },
+    headers: { "Cache-Control": result.configured ? "public, s-maxage=300, stale-while-revalidate=600" : "no-store" },
   });
 }

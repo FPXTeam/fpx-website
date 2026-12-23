@@ -290,7 +290,7 @@ async function airtablePage(table: string, params: Record<string, string | strin
   }
   const response = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
-    next: { revalidate: 120 },
+    next: { revalidate: 300 },
   });
   if (!response.ok) {
     console.error("FPX public stock request failed", response.status);
@@ -949,37 +949,71 @@ function categoryPhotoScore(photo: CategoryAttachment, visual?: PieceVisual): nu
   return landscape + resolution + clarity + paleSheet + specSheet;
 }
 
+function photoKey(photo: CategoryAttachment): string {
+  return `${photo.filename}|${photo.size}`;
+}
+
+function lengthlessScore(photo: CategoryAttachment): number {
+  const landscape = photo.width > photo.height && photo.width > 0 ? 10_000_000 : 0;
+  const resolution = Math.max(photo.width, 0) * Math.max(photo.height, 0);
+  const faceStrip = photo.width > 0 && photo.height > 0 && photo.width / photo.height >= 3.2 ? -8_000_000 : 0;
+  return landscape + resolution + faceStrip;
+}
+
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
-  const categoryRecords = await airtable(CATEGORY_TABLE, {
-    view: CATEGORY_VIEW,
-    filterByFormula: "NOT({Hide from Marketplace})",
-    pageSize: "10",
-    returnFieldsByFieldId: "true",
-    "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
-  }, 10);
-  if (categoryRecords === null) return { configured: false, categories: [] };
-  const candidates = new Map<string, CategoryAttachment[]>();
-  for (const record of categoryRecords) {
+  const [categoryNames, records, categoryRecords] = await Promise.all([
+    loadCategoryNames(),
+    airtable(PRODUCT_TABLE, {
+      filterByFormula: "NOT({Hide from Marketplace})",
+      pageSize: "100",
+      returnFieldsByFieldId: "true",
+      "fields[]": [PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS],
+    }, 20),
+    airtable(CATEGORY_TABLE, {
+      view: CATEGORY_VIEW,
+      filterByFormula: "NOT({Hide from Marketplace})",
+      pageSize: "10",
+      returnFieldsByFieldId: "true",
+      "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_LOOKUP_PHOTOS],
+    }, 10),
+  ]);
+  if (records === null) return { configured: false, categories: [] };
+  const pieceKeys = new Set<string>();
+  for (const record of records) {
+    for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
+  }
+  const candidates = new Map<string, Map<string, CategoryAttachment>>();
+  const addPhoto = (category: string, photo: CategoryAttachment) => {
+    if (!category || pieceKeys.has(photoKey(photo))) return;
+    const bucket = candidates.get(category) || new Map<string, CategoryAttachment>();
+    const current = bucket.get(photoKey(photo));
+    if (!current || photo.width * photo.height > current.width * current.height) bucket.set(photoKey(photo), photo);
+    candidates.set(category, bucket);
+  };
+  for (const record of records) {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
+    const lengthless = categoryAttachments(fields[LENGTHLESS_PHOTOS]);
+    if (!lengthless.length) continue;
+    for (const id of linkedIds(fields[PRODUCT_CATEGORIES])) {
+      const name = categoryNames.get(id);
+      if (!name) continue;
+      for (const photo of lengthless) addPhoto(name, photo);
+    }
+  }
+  for (const record of categoryRecords || []) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[CATEGORY_HIDE])) continue;
     const name = clean(fields[CATEGORY_NAME]);
     if (!name) continue;
-    const photos = categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS]);
-    if (photos.length) candidates.set(name, photos);
+    for (const photo of categoryAttachments(fields[CATEGORY_LOOKUP_PHOTOS])) addPhoto(name, photo);
   }
-  const visuals = new Map<string, PieceVisual>();
-  const photoUrls = [...new Set([...candidates.values()].flatMap((list) => list.map((item) => item.url)))];
-  await Promise.all(photoUrls.map(async (url) => {
-    visuals.set(url, await inspectPiecePhoto(url));
-  }));
   const categories: CategoryPhoto[] = [];
   for (const [category, photos] of candidates) {
-    const ranked = [...photos].sort((left, right) => categoryPhotoScore(right, visuals.get(right.url)) - categoryPhotoScore(left, visuals.get(left.url)));
-    const timberPhotos = ranked.filter((item) => (visuals.get(item.url)?.components || 0) < 4);
-    const shown = timberPhotos.length ? timberPhotos : ranked;
-    const choice = shown[0];
+    const ranked = [...photos.values()].sort((left, right) => lengthlessScore(right) - lengthlessScore(left));
+    const choice = ranked[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "pieces" });
+    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "lengthless" });
   }
   return { configured: true, categories };
 }

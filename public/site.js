@@ -885,6 +885,13 @@
       } catch (readErr) { void readErr; }
     }
 
+    document.querySelectorAll('[data-scroll-target]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var row = document.getElementById(button.getAttribute('data-scroll-target') || '');
+        if (!row) return;
+        row.scrollBy({ left: Number(button.getAttribute('data-scroll-dir') || '1') * 280, behavior: 'smooth' });
+      });
+    });
     fetch('/api/fpx-category-photos')
       .then(function (response) { return response.json(); })
       .then(function (data) {

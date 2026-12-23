@@ -9,6 +9,7 @@ type CategoryPhoto = { category?: string; photo?: string; photos?: string[] };
 export function CategoryShowcase({ category = "" }: { category?: string }) {
   const [photos, setPhotos] = useState<Record<string, string[]>>({});
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState(category);
 
   useEffect(() => {
     let active = true;
@@ -33,15 +34,19 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
   }, []);
 
   const categories = useMemo(() => {
-    if (!category) return productCategoryImages;
-    const match = productCategoryImages.filter((item) => item.title === category);
+    if (!selected) return productCategoryImages;
+    const match = productCategoryImages.filter((item) => item.title === selected);
     return match.length ? match : productCategoryImages;
+  }, [selected]);
+
+  useEffect(() => {
+    setSelected(category || new URLSearchParams(window.location.search).get("category") || "");
   }, [category]);
 
   useEffect(() => {
-    if (!category) return;
-    document.getElementById(`category-${category}`)?.scrollIntoView({ block: "start" });
-  }, [category, loading]);
+    if (!selected) return;
+    document.getElementById(`category-${selected}`)?.scrollIntoView({ block: "start" });
+  }, [selected, loading]);
 
   return (
     <section className="fpx-categories" aria-labelledby="catalogue-title">
@@ -53,18 +58,22 @@ export function CategoryShowcase({ category = "" }: { category?: string }) {
       {loading ? <p className="fpx-categories-status">Loading categories.</p> : null}
       <div className="fpx-category-stack">
         {categories.map((item) => {
-          const images = photos[item.title]?.length ? photos[item.title] : [item.image];
+          const images = photos[item.title] || [];
           return (
             <article className="fpx-category-block" id={`category-${item.title}`} key={item.title}>
               <div className="fpx-category-block-head">
                 <h2>{item.title}</h2>
-                <a href={`/products?category=${encodeURIComponent(item.title)}`}>View category</a>
+                {selected === item.title ? null : <a href={`/products?category=${encodeURIComponent(item.title)}`}>View category</a>}
               </div>
               {images.length ? (
-                <div className="fpx-category-carousel" tabIndex={0} aria-label={`${item.title} photos`}>
-                  {images.map((src) => (
-                    <img key={src} src={src} alt="" width={320} height={220} />
-                  ))}
+                <div className="fpx-category-carousel-wrap">
+                  <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${item.title} photos left`} onClick={(event) => event.currentTarget.parentElement?.querySelector(".fpx-category-carousel")?.scrollBy({ left: -320, behavior: "smooth" })}>‹</button>
+                  <div className="fpx-category-carousel" tabIndex={0} aria-label={`${item.title} photos`}>
+                    {images.map((src) => (
+                      <img key={src} src={src} alt="" width={320} height={220} />
+                    ))}
+                  </div>
+                  <button type="button" className="fpx-scroll-arrow" aria-label={`Scroll ${item.title} photos right`} onClick={(event) => event.currentTarget.parentElement?.querySelector(".fpx-category-carousel")?.scrollBy({ left: 320, behavior: "smooth" })}>›</button>
                 </div>
               ) : (
                 <p className="fpx-categories-status">{loading ? "Loading photos." : "Photos for this category are unavailable right now."}</p>

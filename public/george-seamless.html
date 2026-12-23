@@ -29,7 +29,9 @@
 <link rel="manifest" href="/site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap"></noscript>
 <link rel="preload" as="image" href="/images/fpx-hero-timber-yard.webp" fetchpriority="high">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/home-v3.css">
@@ -134,6 +136,8 @@
       </div>
       <p>Treated and untreated lines, graded for building, landscaping, manufacturing and export packing.</p>
     </div>
+    <div class="category-scroll-wrap">
+      <button type="button" class="category-scroll-arrow" data-scroll-target="home-categories" data-scroll-dir="-1" aria-label="Scroll categories left">‹</button>
     <div class="category-scroll" id="home-categories" aria-label="Timber categories">
       <a class="category-chip" href="/products?category=Manufacturing%20Grades" data-category-photo="Manufacturing Grades"><img src="/images/stock-sawn-timber.webp" alt="" width="220" height="140" loading="lazy"><b>Manufacturing Grades</b></a>
       <a class="category-chip" href="/products?category=Structural%20(Stress%20Graded)" data-category-photo="Structural (Stress Graded)"><img src="/images/stock-structural.webp" alt="" width="220" height="140" loading="lazy"><b>Structural (Stress Graded)</b></a>
@@ -156,6 +160,8 @@
       <a class="category-chip" href="/products?category=Screening" data-category-photo="Screening"><img src="/images/cca-h3-mid-ends.png" alt="" width="220" height="140" loading="lazy"><b>Screening</b></a>
       <a class="category-chip" href="/products?category=Trellis%20Batten" data-category-photo="Trellis Batten"><img src="/images/cca-h3-lower-left.png" alt="" width="220" height="140" loading="lazy"><b>Trellis Batten</b></a>
       <a class="category-chip" href="/products?category=Dunnage" data-category-photo="Dunnage"><img src="/images/product-groups/dunnage/dunnage-stamped-stack.png" alt="" width="220" height="140" loading="lazy"><b>Dunnage</b></a>
+    </div>
+      <button type="button" class="category-scroll-arrow" data-scroll-target="home-categories" data-scroll-dir="1" aria-label="Scroll categories right">›</button>
     </div>
     <div class="cat cat-cta range-cta">
       <p class="eyebrow">Not listed?</p>
