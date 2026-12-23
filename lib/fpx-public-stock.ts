@@ -1028,6 +1028,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   ]);
   if (records === null) return { configured: false, categories: [] };
   const tablePhotos = await lengthlessTablePhotos(records);
+  console.log("FPX category photos", { products: records.length, linkedLengthless: tablePhotos.size });
   const pieceKeys = new Set<string>();
   for (const record of records) {
     for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
