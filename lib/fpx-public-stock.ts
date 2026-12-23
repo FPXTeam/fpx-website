@@ -1106,6 +1106,9 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       if (Math.abs(leftWhite - rightWhite) > 0.08) return leftWhite - rightWhite;
       return lengthlessScore(right) - lengthlessScore(left);
     }).slice(0, 12);
+    if (category === "Weatherboard") {
+      ranked.sort((left, right) => Number(right.height > right.width) - Number(left.height > left.width));
+    }
     const choice = ranked[0];
     if (!choice) continue;
     categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "lengthless" });
@@ -1113,35 +1116,3 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   return { configured: true, categories };
 }
 
-export async function debugRoundwoodPhotos() {
-  const records = await airtable(PRODUCT_TABLE, {
-    filterByFormula: "NOT({Hide from Marketplace})",
-    pageSize: "100",
-    returnFieldsByFieldId: "true",
-    "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_CATEGORIES, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK, PACKET_PHOTO],
-  }, 20);
-  const hidden = await airtable(PRODUCT_TABLE, {
-    filterByFormula: "{Hide from Marketplace}",
-    pageSize: "100",
-    returnFieldsByFieldId: "true",
-    "fields[]": [PRODUCT_DESCRIPTION, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK, PACKET_PHOTO],
-  }, 20);
-  const hits = [...(records || []), ...(hidden || [])].filter((record) => /roundwood|half round|quarter round|bollard|round post/i.test(clean(record.fields?.[PRODUCT_DESCRIPTION])));
-  const withPhoto = hits.filter((record) => categoryAttachments(record.fields?.[PIECES_PHOTO]).length || categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).length || categoryAttachments(record.fields?.[PACKET_PHOTO]).length || linkedIds(record.fields?.[LENGTHLESS_LINK]).length);
-  return { matched: hits.length, withPhoto: withPhoto.length, samples: (withPhoto.length ? withPhoto : hits).slice(0, 4).map((record) => ({
-    title: clean(record.fields?.[PRODUCT_DESCRIPTION]),
-    pieces: categoryAttachments(record.fields?.[PIECES_PHOTO]).map((photo) => photo.filename),
-    lengthless: categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).map((photo) => photo.filename),
-    packet: categoryAttachments(record.fields?.[PACKET_PHOTO]).map((photo) => photo.filename),
-    links: linkedIds(record.fields?.[LENGTHLESS_LINK]).length,
-  }));
-}
-
-export async function airtableLengthlessNames() {
-  const rows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
-  return (rows || []).map((row) => {
-    const fields = row.fields || {};
-    const chosen = lengthlessRowPhotos(fields);
-    return { name: clean(fields.Name), photos: chosen.photos.length, preEdit: chosen.preEdit, files: chosen.photos.slice(0, 2).map((photo) => photo.filename), urls: chosen.photos.slice(0, 2).map((photo) => photo.url) };
-  });
-}
