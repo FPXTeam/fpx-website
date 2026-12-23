@@ -944,7 +944,8 @@ function categoryPhotoScore(photo: CategoryAttachment, visual?: PieceVisual): nu
   const landscape = photo.width > photo.height && photo.width > 0 ? 10_000_000 : 0;
   const resolution = Math.max(photo.width, 0) * Math.max(photo.height, 0);
   const clarity = visual?.ok ? 250_000 : 0;
-  return landscape + resolution + clarity;
+  const paleSheet = visual && visual.white >= 0.72 ? -8_000_000 : 0;
+  return landscape + resolution + clarity + paleSheet;
 }
 
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
@@ -966,7 +967,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     if (photos.length) candidates.set(name, photos);
   }
   const visuals = new Map<string, PieceVisual>();
-  const shortlist = [...candidates.values()].flatMap((list) => [...list].sort((left, right) => categoryPhotoScore(right) - categoryPhotoScore(left)).slice(0, 4));
+  const shortlist = [...candidates.values()].flatMap((list) => [...list].sort((left, right) => categoryPhotoScore(right) - categoryPhotoScore(left)).slice(0, 8));
   await Promise.all([...new Set(shortlist.map((item) => item.url))].map(async (url) => {
     visuals.set(url, await inspectPiecePhoto(url));
   }));
