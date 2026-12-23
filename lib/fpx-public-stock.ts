@@ -1114,5 +1114,37 @@ export async function debugCategoryPhotoCoverage() {
     }
     return { name, products: matched.length, lengthless, lengthlessPiece, pieces, samples, linkedNames: [...new Set(matched.flatMap((record) => linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "")))].slice(0, 6) };
   });
-  return { configured: true, categoryNames: [...categoryNames.values()], categories, products };
+  const hidden = await airtable(PRODUCT_TABLE, {
+    filterByFormula: "{Hide from Marketplace}",
+    pageSize: "100",
+    returnFieldsByFieldId: "true",
+    "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_CATEGORIES, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
+  }, 20);
+  const hiddenHits = wanted.map((name) => {
+    const matched = (hidden || []).filter((record) => {
+      const title = clean(record.fields?.[PRODUCT_DESCRIPTION]);
+      const linked = linkedIds(record.fields?.[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id) || "");
+      return linked.includes(name) || titleNamesCategory(title, name);
+    });
+    return {
+      name,
+      products: matched.length,
+      lengthless: matched.reduce((sum, record) => sum + categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).length, 0),
+      pieces: matched.reduce((sum, record) => sum + categoryAttachments(record.fields?.[PIECES_PHOTO]).length, 0),
+      links: matched.reduce((sum, record) => sum + linkedIds(record.fields?.[LENGTHLESS_LINK]).length, 0),
+    };
+  });
+  const lengthlessRows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
+  const lengthlessHits = (lengthlessRows || []).flatMap((record) => {
+    const text = JSON.stringify(record.fields || {}).toLowerCase();
+    if (!/fascia|roundwood|balustrade|trellis|weatherboard|mould/.test(text)) return [];
+    const fields = record.fields || {};
+    return [{
+      keys: Object.keys(fields).slice(0, 12),
+      photos: categoryAttachments(fields[LENGTHLESS_PHOTOS_FIELD]).length + categoryAttachments(fields["Lengthless Product Photos"]).length,
+      post: categoryAttachments(fields[LENGTHLESS_POST_EDIT]).length + categoryAttachments(fields["Post Edit Photos"]).length,
+      label: String(fields.Name || fields["Product Description"] || fields["Lengthless Product"] || "").slice(0, 80),
+    }];
+  }).slice(0, 12);
+  return { configured: true, categoryNames: [...categoryNames.values()], categories, products, hiddenHits, lengthlessRows: lengthlessRows?.length || 0, lengthlessHits };
 }
