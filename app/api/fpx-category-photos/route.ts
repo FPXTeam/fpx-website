@@ -8,7 +8,10 @@ const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category
 
 export async function GET(request: Request) {
   if (new URL(request.url).searchParams.get("names") === "1") {
-    const { airtableLengthlessNames } = await import("@/lib/fpx-public-stock");
+    const { airtableLengthlessNames, debugRoundwoodPhotos } = await import("@/lib/fpx-public-stock");
+    if (new URL(request.url).searchParams.get("round") === "1") {
+      return NextResponse.json(await debugRoundwoodPhotos(), { headers: { "Cache-Control": "no-store" } });
+    }
     return NextResponse.json(await airtableLengthlessNames(), { headers: { "Cache-Control": "no-store" } });
   }
   const result = await cachedCategoryPhotos();

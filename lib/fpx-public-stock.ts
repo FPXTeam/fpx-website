@@ -1113,6 +1113,23 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   return { configured: true, categories };
 }
 
+export async function debugRoundwoodPhotos() {
+  const records = await airtable(PRODUCT_TABLE, {
+    filterByFormula: "NOT({Hide from Marketplace})",
+    pageSize: "100",
+    returnFieldsByFieldId: "true",
+    "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_CATEGORIES, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK, PACKET_PHOTO],
+  }, 20);
+  const hits = (records || []).filter((record) => /round/i.test(clean(record.fields?.[PRODUCT_DESCRIPTION])));
+  return hits.slice(0, 3).map((record) => ({
+    title: clean(record.fields?.[PRODUCT_DESCRIPTION]),
+    pieces: categoryAttachments(record.fields?.[PIECES_PHOTO]).map((photo) => photo.filename),
+    lengthless: categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).map((photo) => photo.filename),
+    packet: categoryAttachments(record.fields?.[PACKET_PHOTO]).map((photo) => photo.filename),
+    links: linkedIds(record.fields?.[LENGTHLESS_LINK]).length,
+  }));
+}
+
 export async function airtableLengthlessNames() {
   const rows = await airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5);
   return (rows || []).map((row) => {
