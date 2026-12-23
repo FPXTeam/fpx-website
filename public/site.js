@@ -896,10 +896,16 @@
       .then(function (response) { return response.json(); })
       .then(function (data) {
         var photos = Array.isArray(data.categories) ? data.categories : [];
+        var byCategory = {};
         photos.forEach(function (item) {
-          if (!item || !item.category || !item.photo) return;
-          var groupCard = document.querySelector('[data-category-photo="' + String(item.category).replace(/"/g, '') + '"] img');
-          if (groupCard) groupCard.src = item.photo;
+          if (item && item.category && item.photo) byCategory[item.category] = item.photo;
+        });
+        document.querySelectorAll('[data-category-photo]').forEach(function (card) {
+          var img = card.querySelector('img');
+          if (!img) return;
+          var photo = byCategory[card.getAttribute('data-category-photo') || ''];
+          if (photo) img.src = photo;
+          else if (data.configured) img.removeAttribute('src');
         });
       })
       .catch(function () {});
