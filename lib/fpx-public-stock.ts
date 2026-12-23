@@ -1139,10 +1139,9 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     }
     const shown = distinct.length ? distinct : ranked;
     if (category === "Weatherboard") {
-      shown.sort((left, right) => Number(right.height > right.width) - Number(left.height > left.width));
-      const stamped = shown.filter((photo) => lookByUrl.get(photo.url)?.stamp);
-      const clean = shown.filter((photo) => !lookByUrl.get(photo.url)?.stamp);
-      shown.splice(0, shown.length, ...(clean.length ? [...clean, ...stamped] : shown));
+      const packs = shown.filter((photo) => photo.height > photo.width);
+      if (packs.length) shown.splice(0, shown.length, ...packs);
+      else shown.sort((left, right) => Number(right.height > right.width) - Number(left.height > left.width));
     }
     const choice = shown[0];
     if (!choice) continue;
