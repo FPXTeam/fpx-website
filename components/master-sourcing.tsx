@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import Image from "next/image";
+import { ClipboardList, FileText, PackageCheck, RefreshCw, ShieldCheck, Truck } from "lucide-react";
 import { Eyebrow, AppButtons } from "./master-shared";
 
 const requestSteps=[
@@ -31,7 +32,7 @@ export function SourceTimberPage(){return <>
     <div className="pst-positioning-main">
       <Eyebrow>WHAT IS FPX SOURCING?</Eyebrow>
       <h2 id="what-is-fpx-sourcing">A digital way to source commercial timber.</h2>
-      <p>FPX is the customer-facing portal for browsing available timber and pricing, submitting requirements, reviewing quotations and managing orders. Sutcliffe Trading sells and invoices the timber supplied through FPX.</p>
+      <p>FPX is where timber businesses browse available timber and pricing, submit requirements, review quotations and manage orders. Sutcliffe Trading sells and invoices the timber supplied through FPX.</p>
     </div>
     <aside className="pst-access-note" aria-label="Explore FPX before signing up">
       <span className="pst-access-kicker">EXPLORE BEFORE YOU SIGN UP</span>
@@ -95,41 +96,31 @@ export function SourceTimberPage(){return <>
   </section>
 </>}
 
-export function HowPage(){const steps=[["01","Verified timber","Timber is checked against the specification before it is offered."],["02","Live stock","See current stock and order the lines that are available."],["03","Fast quotes","Send a request when the line is not listed and get a quote back."],["04","Order management","Follow simple order status, from Ordered to Delivered."],["05","Documentation","Heat certs and dispatch dockets stay with the order."]];return <>
-<section className="phw-hero phw-hero-flow">
-  <div className="phw-hero-copy">
+export function HowPage(){
+  const steps = [
+    [ShieldCheck, "Verified New Zealand supply", "Timber is checked against the specification before it is offered, for domestic and export buyers."],
+    [PackageCheck, "Live stock or request list", "Order priced timber from live stock, or send a request when the line is not listed."],
+    [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
+    [Truck, "Delivery to yard or site", "Freight is coordinated to your yard or site, in New Zealand or by export."],
+    [RefreshCw, "Fast Reorder", "Order history, deliveries, and saved specs stay in one place."],
+    [FileText, "Trade Support", "The NZ team stays with the order after it is placed, through delivery and any follow-up."],
+  ] as const;
+  return <>
+<section className="phw-supply">
+  <div className="phw-supply-copy">
     <Eyebrow>HOW FPX WORKS</Eyebrow>
-    <h1>Multiple mills.<br/><span className="headline-accent">One place.</span></h1>
-    <p>Less back and forth. One supplier: Sutcliffe Trading.</p>
-    <AppButtons/>
+    <h1>From New Zealand supply to your yard or site.</h1>
+    <p>Check live stock, send a request, order in FPX, and stay supported through delivery and reorder.</p>
   </div>
-  <div className="phw-diagram" aria-label="How FPX works">
-    <svg className="phw-diagram-lines phw-diagram-lines-desktop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <line x1="50" y1="50" x2="16" y2="14"/>
-      <line x1="50" y1="50" x2="84" y2="14"/>
-      <line x1="50" y1="50" x2="16" y2="78"/>
-      <line x1="50" y1="50" x2="84" y2="78"/>
-      <line x1="50" y1="50" x2="50" y2="90"/>
-    </svg>
-    <div className="phw-diagram-core"><img src="/images/brand-assets/fpx-logo-x-green-gradient.png" alt="" width={72} height={72}/></div>
-    <ol>
-      {steps.map(([num,title,copy], index)=>(
-        <li key={num} className={`phw-node phw-node-${index + 1}`}>
-          <b>{title}</b>
-          <small>{copy}</small>
-        </li>
-      ))}
-    </ol>
-  </div>
+  <ol className="phw-supply-grid" aria-label="How FPX works">
+    {steps.map(([Icon, title, copy]) => (
+      <li key={title}>
+        <span className="phw-supply-icon" aria-hidden="true"><Icon size={28} strokeWidth={1.8}/></span>
+        <b>{title}</b>
+        <small>{copy}</small>
+      </li>
+    ))}
+  </ol>
 </section>
-<section className="phw-aftercare" aria-label="After the order">
-  <article>
-    <h2>Fast Reorder</h2>
-    <p>Order history, deliveries, and saved specs stay in one place.</p>
-  </article>
-  <article>
-    <h2>Trade Support</h2>
-    <p>Our NZ team stays with your order after it is placed, through delivery and any follow-up.</p>
-  </article>
-</section>
-</>}
+</>;
+}

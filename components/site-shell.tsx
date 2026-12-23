@@ -10,8 +10,9 @@ export function Header(){
     <div className="george-wrap george-nav">
       {/* Full HTML documents sit outside the Next layout, so these stay anchors. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="george-brand" href="/" aria-label="FPX home">
-        <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="120px"/>
+      <a className="george-brand" href="/" aria-label="FPX | Forest Products Exchange home">
+        <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="" width={160} height={72} sizes="120px"/>
+        <span className="george-brand-lockup"><i>|</i><span>Forest Products Exchange</span></span>
       </a>
       <nav className="george-links" aria-label="Primary navigation">
         <Link href="/products">Products</Link>
@@ -48,7 +49,7 @@ export function Footer(){
       <div className="george-footer-grid">
         <div className="george-footer-brand">
           <Image src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width={160} height={72} sizes="140px"/>
-          <p>FPX is the portal for sourcing and managing New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
+          <p>FPX is where timber businesses source and manage New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
         </div>
         <div className="george-footer-col"><h2>Buy</h2><Link href="/products">Products</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/how-fpx-works">How FPX works</Link><Link href="/our-customers">Who we supply</Link></div>
         <div className="george-footer-col"><h2>Resources</h2><Link href="/industry-insights">Insights</Link><Link href="/saw-point">Saw Point</Link><Link href="/frequently-asked-questions">FAQ</Link></div>

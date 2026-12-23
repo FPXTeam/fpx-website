@@ -75,6 +75,7 @@ export type CatalogueProduct = {
 export type CategoryPhoto = {
   category: string;
   photo: string;
+  photos: string[];
   photoSource: PublicProduct["photoSource"];
 };
 
@@ -974,7 +975,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const ranked = [...photos].sort((left, right) => categoryPhotoScore(right, visuals.get(right.url)) - categoryPhotoScore(left, visuals.get(left.url)));
     const choice = ranked[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photoSource: "pieces" });
+    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "pieces" });
   }
   return { configured: true, categories };
 }

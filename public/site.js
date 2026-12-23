@@ -891,7 +891,7 @@
         var photos = Array.isArray(data.categories) ? data.categories : [];
         photos.forEach(function (item) {
           if (!item || !item.category || !item.photo) return;
-          var groupCard = document.querySelector('[data-group-photo="' + String(item.category).replace(/"/g, '') + '"] img');
+          var groupCard = document.querySelector('[data-category-photo="' + String(item.category).replace(/"/g, '') + '"] img');
           if (groupCard) groupCard.src = item.photo;
         });
       })

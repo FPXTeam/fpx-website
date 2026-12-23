@@ -1,9 +1,8 @@
-import Link from "next/link";
-import { ProductCatalogue } from "./product-catalogue";
+import { CategoryShowcase } from "./category-showcase";
 
-export function GeorgeTimberPage({ group = "", category = "" }: { group?: string; category?: string }) {
+export function GeorgeTimberPage({ category = "" }: { group?: string; category?: string }) {
   return <>
-    <ProductCatalogue initialGroup={group} initialCategory={category} />
+    <CategoryShowcase category={category} />
     <section className="ap-final">
       <div className="ap-container ap-final-inner">
         <div>
@@ -12,7 +11,7 @@ export function GeorgeTimberPage({ group = "", category = "" }: { group?: string
         </div>
         <div className="ap-actions">
           <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
-          <Link className="ap-button ap-button-outline" href="/make-a-request">Make a Request</Link>
+          <a className="ap-button ap-button-outline" href="/make-a-request">Make a Request</a>
         </div>
       </div>
     </section>

@@ -41,7 +41,7 @@ for (const rel of redesignFiles) {
 }
 
 const home = await readFile(resolve(root, "public/george-seamless.html"), "utf8");
-if (!home.includes("New Zealand timber.") || !home.includes("Sourced from multiple mills.")) fail("Homepage headline missing");
+if (!home.includes("New Zealand timber,") || !home.includes("delivered direct from the mill.")) fail("Homepage headline missing");
 if (/sorted in one place/i.test(home)) fail("Homepage still uses sorted in one place");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
 if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
@@ -52,7 +52,7 @@ if (!home.includes("40ft container")) fail("Export delivery copy missing");
 if (!home.includes("CIF") || !home.includes("CFR")) fail("Export incoterm copy missing");
 if (!home.includes("wood processors") && !home.includes("Wood Processors")) fail("Homepage is missing wood processor trade account messaging");
 if (!home.includes("credit application") || !home.includes("terms of trade") || !home.includes("request list")) fail("Homepage onboarding steps missing");
-if (!home.includes("Manufacturing Grades") || !home.includes("Building and Construction") || !home.includes("Outdoor and Landscaping") || !home.includes("Dunnage")) fail("Homepage product group cards missing");
+if (!home.includes("Manufacturing Grades") || !home.includes("Structural (Stress Graded)") || !home.includes("Dunnage") || home.includes("All product groups") || home.includes("range-group-card")) fail("Homepage category row missing");
 if (home.includes("range-board") || home.includes("Also available to request") || home.includes("request-cats")) fail("Homepage still contains the hidden category board or request chips");
 if (home.includes("Appearance Grades")) fail("Homepage still shows hidden Appearance Grades");
 if (home.includes("same categories used in the FPX app")) fail("Homepage still references internal app categories");
@@ -94,11 +94,12 @@ for (const banned of bannedHome) {
 if (/\bFIS\b/.test(home)) fail("Homepage still uses FIS as a delivery term");
 if (home.includes("Construction3.png")) fail("Homepage outdoor cards still use mismatched timber photos");
 if (home.includes("Export Buyers") || home.includes("Sample lines") || home.includes("90 x 45 SG8")) fail("Homepage still shows a removed buyer type or sample stock");
-if (!home.includes("Volume pricing and Specials") || !home.includes("instead of a fixed single-packet price list") || !home.includes("Backed by Sutcliffe Trading since 1988") || !home.includes("Order from live stock or ask for a quote") || !home.includes("get a quote back fast") || !home.includes("Freight arranged with your order") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
+if (!home.includes("Volume pricing and Specials") || !home.includes("Backed since 1988") || !home.includes("Live stock or a quote") || !home.includes("Freight with your order") || home.includes("instead of a fixed single-packet price list") || !home.includes("domestic-truck-sawn-timber.jpg") || !home.includes("export-ocean-freight.jpg")) fail("Homepage value or freight updates missing");
 if (home.includes(">Price<") || home.includes(">Ease<") || home.includes(">Speed<") || home.includes(">Trust<")) fail("Homepage still uses the old value strip headings");
-if (!home.includes("across New Zealand and offshore")) fail("Homepage hero subheading missing domestic and export delivery");
+if (!home.includes("across New Zealand or offshore")) fail("Homepage hero subheading missing domestic and export delivery");
+if (home.includes("with NZ trade support from Sutcliffe Trading")) fail("Homepage hero still leads with Sutcliffe Trading");
 if (home.includes("Send a request list.") || home.includes("mill-to-site deliveries")) fail("Homepage still shows the removed request banner or mill-to-site copy");
-if (home.includes("stock-sawn-timber.webp") || home.includes("cca-h3-stack.png")) fail("Homepage products grid still uses local fallback photos");
+if (!home.includes('id="home-categories"') || !home.includes("data-category-photo")) fail("Homepage category photos are not wired to the category lookup");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product")) fail("Homepage request list missing");
@@ -113,7 +114,8 @@ if (home.includes("cat-placeholder") || home.includes("outdoor-pegs-and-stakes.p
 if (home.includes('href="/fpx-sourcing"')) fail("Homepage still links How FPX works to /fpx-sourcing");
 if (!home.includes('href="/how-fpx-works"')) fail("Homepage How FPX works link missing");
 if (/aftercare/i.test(home)) fail("Homepage still says aftercare");
-if (!home.includes("The FPX portal at fpx.nz")) fail("Homepage FPX portal copy missing");
+if (!home.includes("FPX at fpx.nz")) fail("Homepage FPX copy missing");
+if (/\bportal\b|\bplatform\b/i.test(home)) fail("Homepage still says portal or platform");
 if (!home.includes("Approved by our NZ team.")) fail("Homepage trade account approval copy missing");
 if (/within one business day|one business day/i.test(home)) fail("Homepage still states an approval timeframe");
 if (!home.includes("merchants-two-trucks-treated-yard.webp")) fail("Homepage Merchants photo missing");
@@ -121,7 +123,7 @@ const homeCss = await readFile(resolve(root, "public/home-v3.css"), "utf8");
 if (!home.includes("george-footer") || !home.includes("Who we supply") || !home.includes("your New Zealand timber trading partner since 1988")) fail("Homepage footer is missing the shared V5 footer");
 if (!homeCss.includes("#040E0E") || !homeCss.includes("#53C396") || !homeCss.includes("#F7F4EA")) fail("Homepage CSS is missing the 2026 brand palette");
 if (/#0E2A1B|#143A26|#1F6B3A|#CDE9A0|#F5F4EC|#0A2115|#16241B/i.test(homeCss)) fail("Homepage CSS still uses off-brand colours");
-if (!homeCss.includes('trust-card[aria-pressed="true"]{background:#040E0E')) fail("Homepage value cards must turn Deep Forest when selected");
+if (!homeCss.includes("trust-icon") || !homeCss.includes("#0C251A") || !homeCss.includes("#53C396")) fail("Homepage value cards or forest palette missing");
 const sourcingPage = await readFile(resolve(root, "content/redesign/fpx-sourcing.html"), "utf8");
 if (/two ways to start/i.test(sourcingPage)) fail("FPX sourcing still uses Two ways to start");
 if (/trade and export/i.test(sourcingPage) || /ongoing and export supply/i.test(sourcingPage)) fail("FPX sourcing still splits trade and export");
