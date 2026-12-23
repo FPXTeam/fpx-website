@@ -9,7 +9,11 @@ const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category
 
 export async function GET() {
   const result = await cachedCategoryPhotos();
-  return NextResponse.json(result, {
+  const categories = result.categories.map((item) => {
+    const photos = item.photos.map((src) => `/api/fpx-category-photo?src=${encodeURIComponent(src)}`);
+    return { ...item, photo: photos[0] || "", photos };
+  });
+  return NextResponse.json({ ...result, categories }, {
     headers: { "Cache-Control": result.configured ? "public, s-maxage=300, stale-while-revalidate=600" : "no-store" },
   });
 }

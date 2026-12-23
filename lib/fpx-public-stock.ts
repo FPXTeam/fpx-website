@@ -994,7 +994,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       filterByFormula: "NOT({Hide from Marketplace})",
       pageSize: "100",
       returnFieldsByFieldId: "true",
-      "fields[]": [PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
+      "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
     }, 20),
     airtable(CATEGORY_TABLE, {
       view: CATEGORY_VIEW,
@@ -1026,6 +1026,17 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     for (const id of linkedIds(fields[PRODUCT_CATEGORIES])) {
       const name = categoryNames.get(id);
       if (!name) continue;
+      for (const photo of lengthless) addPhoto(name, photo);
+    }
+  }
+  for (const record of records) {
+    const fields = record.fields || {};
+    if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
+    const lengthless = [...(tablePhotos.get(record.id) || []), ...categoryAttachments(fields[LENGTHLESS_PHOTOS])];
+    if (!lengthless.length) continue;
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
+    for (const name of Object.keys(CATEGORY_SEARCH_ALIASES)) {
+      if (candidates.has(name) || !titleNamesCategory(title, name)) continue;
       for (const photo of lengthless) addPhoto(name, photo);
     }
   }
