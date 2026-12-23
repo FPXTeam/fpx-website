@@ -1120,8 +1120,15 @@ export async function debugRoundwoodPhotos() {
     returnFieldsByFieldId: "true",
     "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_CATEGORIES, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK, PACKET_PHOTO],
   }, 20);
-  const hits = (records || []).filter((record) => /round/i.test(clean(record.fields?.[PRODUCT_DESCRIPTION])));
-  return hits.slice(0, 3).map((record) => ({
+  const hidden = await airtable(PRODUCT_TABLE, {
+    filterByFormula: "{Hide from Marketplace}",
+    pageSize: "100",
+    returnFieldsByFieldId: "true",
+    "fields[]": [PRODUCT_DESCRIPTION, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK, PACKET_PHOTO],
+  }, 20);
+  const hits = [...(records || []), ...(hidden || [])].filter((record) => /roundwood|half round|quarter round|bollard|round post/i.test(clean(record.fields?.[PRODUCT_DESCRIPTION])));
+  const withPhoto = hits.filter((record) => categoryAttachments(record.fields?.[PIECES_PHOTO]).length || categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).length || categoryAttachments(record.fields?.[PACKET_PHOTO]).length || linkedIds(record.fields?.[LENGTHLESS_LINK]).length);
+  return { matched: hits.length, withPhoto: withPhoto.length, samples: (withPhoto.length ? withPhoto : hits).slice(0, 4).map((record) => ({
     title: clean(record.fields?.[PRODUCT_DESCRIPTION]),
     pieces: categoryAttachments(record.fields?.[PIECES_PHOTO]).map((photo) => photo.filename),
     lengthless: categoryAttachments(record.fields?.[LENGTHLESS_PHOTOS]).map((photo) => photo.filename),
