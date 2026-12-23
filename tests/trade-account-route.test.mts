@@ -1,0 +1,97 @@
+import { test, beforeEach, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import { POST } from "../app/api/trade-account/route.ts";
+
+const realFetch = globalThis.fetch;
+let calls: Array<{ url: string; method: string; body: Record<string, unknown> }> = [];
+let peopleLookup: Array<{ id: string }> = [];
+
+beforeEach(() => {
+  calls = [];
+  peopleLookup = [];
+  process.env.RESEND_API_KEY = "test-key-not-real";
+  process.env.RESEND_FROM_EMAIL = "website@example.test";
+  process.env.CONTACT_TO_EMAIL = "fpx-inbox@example.test";
+  process.env.AIRTABLE_TOKEN = "test-airtable-token";
+  delete process.env.VERCEL_ENV;
+  globalThis.fetch = (async (input: unknown, init?: { method?: string; body?: unknown }) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    calls.push({ url, method, body });
+    if (url.includes("/People?") || url.includes("/People%3F") || (url.includes("People") && method === "GET")) {
+      return new Response(JSON.stringify({ records: peopleLookup }), { status: 200 });
+    }
+    if (url.startsWith("https://api.airtable.com/")) {
+      return new Response(JSON.stringify({ id: "recNEWPERSON01", fields: {} }), { status: 200 });
+    }
+    if (url.startsWith("https://api.resend.com/")) {
+      return new Response(JSON.stringify({ id: "mock" }), { status: 200 });
+    }
+    throw new Error("Unexpected network call in test: " + url);
+  }) as typeof fetch;
+});
+
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+const validBody = {
+  firstName: "Test",
+  lastName: "Buyer",
+  email: "buyer@example.test",
+  phone: "+64 21 000 0000",
+  businessName: "Test Timber Co",
+  companyWebsite: "https://example.test",
+  businessAddress: "Hamilton",
+  businessType: "Timber or building merchant",
+  categories: ["Structural / Framing", "Decking & Landscaping"],
+  supplyRoute: "New Zealand delivery",
+  forklift: "Yes",
+  truckAccess: "Truck and trailer",
+  notes: "We buy framing each month.",
+  agreeTerms: true,
+  agreeMarketing: false,
+  requestReference: "REQ-PREVIEW",
+  requestRecordId: "",
+};
+
+function post(body: unknown) {
+  return POST(new Request("http://localhost/api/trade-account", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-forwarded-for": "203.0.113." + Math.floor(Math.random() * 200) },
+    body: JSON.stringify(body),
+  }));
+}
+
+test("preview dry run accepts the full six-section payload and writes nothing", async () => {
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, reference: "APP-PREVIEW", dryRun: true });
+  assert.equal(calls.length, 0);
+});
+
+test("validation rejects a missing terms agreement", async () => {
+  const res = await post({ ...validBody, agreeTerms: false });
+  assert.equal(res.status, 400);
+  assert.equal(calls.length, 0);
+});
+
+test("production duplicate email creates nothing and returns the same success", async () => {
+  process.env.VERCEL_ENV = "production";
+  peopleLookup = [{ id: "recEXISTING" }];
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, reference: "APP-RECEIVED", dryRun: false });
+  assert.equal(calls.filter((call) => call.method === "POST").length, 0);
+});
+
+test("production creates business and person records", async () => {
+  process.env.VERCEL_ENV = "production";
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).reference, "APP-RECEIVED");
+  assert.ok(calls.some((call) => call.url.includes("Businesses") && call.method === "POST"));
+  assert.ok(calls.some((call) => call.url.includes("People") && call.method === "POST"));
+  assert.equal(calls.filter((call) => call.url.startsWith("https://api.resend.com/")).length, 2);
+});

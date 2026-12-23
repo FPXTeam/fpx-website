@@ -1,0 +1,152 @@
+(function () {
+  'use strict';
+  var CATEGORIES = [
+    'Structural / Framing',
+    'Decking & Landscaping',
+    'Outdoor & Retaining',
+    'Posts & Poles',
+    'Cladding & Fascia',
+    'Rough Sawn / Industrial',
+    'Dressed / Finishing',
+    'Plywood & Panels'
+  ];
+  var TYPES = [
+    'Timber or building merchant',
+    'Builder, contractor or end user',
+    'Processor or manufacturer',
+    'Export buyer',
+    'Other'
+  ];
+
+  function field(name, label, type, required, value) {
+    var id = 'ta-' + name + '-' + Math.random().toString(36).slice(2, 7);
+    return '<div class="request-field"><label for="' + id + '">' + label + (required ? '*' : '') + '</label><input id="' + id + '" name="' + name + '" type="' + (type || 'text') + '" ' + (required ? 'required' : '') + ' value="' + String(value || '').replace(/"/g, '&quot;') + '"><p class="request-error" data-error-for="' + name + '" hidden></p></div>';
+  }
+
+  function mount(target, options) {
+    if (!target) return;
+    var opts = options || {};
+    var prefill = opts.prefill || {};
+    var variant = opts.variant || 'standalone';
+    var reference = prefill.requestReference || '';
+    var badge = variant === 'after-request' && reference
+      ? '<p class="trade-prefill">Pre-filled from your request ' + reference + '</p>'
+      : '';
+    var typeDefault = prefill.businessType || (prefill.supplyRoute === 'Export' ? 'Export buyer' : '');
+    target.innerHTML = '<form class="trade-form" novalidate>' +
+      '<input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+      '<input type="hidden" name="requestReference" value="' + String(reference).replace(/"/g, '') + '">' +
+      '<input type="hidden" name="requestRecordId" value="' + String(prefill.requestRecordId || '').replace(/"/g, '') + '">' +
+      '<section class="trade-section"><h3><span class="trade-num">01</span>Your details</h3>' + badge +
+      field('firstName', 'First name', 'text', true, prefill.firstName) +
+      field('lastName', 'Last name', 'text', true, prefill.lastName) +
+      field('email', 'Business email', 'email', true, prefill.email) +
+      '<div class="request-field"><label for="ta-phone">Phone</label><div style="display:flex;gap:8px"><span class="request-chip" style="min-height:44px;align-items:center">+64</span><input id="ta-phone" name="phone" type="tel" value="' + String(prefill.phone || '').replace(/^\+64\s*/, '').replace(/"/g, '&quot;') + '"></div></div>' +
+      '</section>' +
+      '<section class="trade-section"><h3><span class="trade-num">02</span>Your business</h3>' +
+      field('businessName', 'Business name', 'text', true, prefill.businessName) +
+      field('companyWebsite', 'Website', 'url', false, prefill.companyWebsite) +
+      field('businessAddress', 'Business address', 'text', false, prefill.businessAddress || prefill.deliveryLocation) +
+      '</section>' +
+      '<section class="trade-section"><h3><span class="trade-num">03</span>Company type</h3><div class="request-tiles">' +
+      TYPES.map(function (type) {
+        return '<label><input type="radio" name="businessType" value="' + type + '"' + (typeDefault === type ? ' checked' : '') + '> ' + type + '</label>';
+      }).join('') +
+      '</div><p class="request-error" data-error-for="businessType" hidden></p></section>' +
+      '<section class="trade-section"><h3><span class="trade-num">04</span>Timber categories</h3><div class="trade-cats">' +
+      CATEGORIES.map(function (cat) {
+        return '<label><input type="checkbox" name="categories" value="' + cat + '"> ' + cat + '</label>';
+      }).join('') +
+      '</div><p class="request-error" data-error-for="categories" hidden></p></section>' +
+      '<section class="trade-section"><h3><span class="trade-num">05</span>Supply and delivery</h3>' +
+      '<div class="request-field"><label>Supply route</label><div class="request-tiles">' +
+      ['New Zealand delivery', 'Export', 'Both'].map(function (route) {
+        var checked = (prefill.supplyRoute || 'New Zealand delivery') === route || (prefill.supplyRoute === 'New Zealand delivery' && route === 'New Zealand delivery');
+        if (!prefill.supplyRoute && route === 'New Zealand delivery') checked = true;
+        return '<label><input type="radio" name="supplyRoute" value="' + route + '"' + (checked ? ' checked' : '') + '> ' + route + '</label>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="request-field"><label>Forklift on site</label><div class="request-tiles">' +
+      ['Yes', 'No', 'Not sure'].map(function (value) {
+        return '<label><input type="radio" name="forklift" value="' + value + '"' + ((prefill.forklift || '') === value ? ' checked' : '') + '> ' + value + '</label>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="request-field"><label>Truck access</label><div class="request-tiles">' +
+      ['Truck and trailer', 'Truck (rigid)', 'Not sure'].map(function (value) {
+        var mapped = prefill.truckAccess === 'Standard delivery' ? 'Truck (rigid)' : prefill.truckAccess;
+        return '<label><input type="radio" name="truckAccess" value="' + value + '"' + ((mapped || '') === value ? ' checked' : '') + '> ' + value + '</label>';
+      }).join('') +
+      '</div></div>' +
+      '<div class="request-field" data-port-field><label for="ta-port">Export destination port</label><input id="ta-port" name="port" value="' + String(prefill.port || '').replace(/"/g, '&quot;') + '"><p class="request-error" data-error-for="port" hidden></p></div>' +
+      '</section>' +
+      '<section class="trade-section"><h3><span class="trade-num">06</span>Terms and request access</h3>' +
+      '<label class="request-field"><input type="checkbox" name="agreeTerms"> I agree to the FPX <a href="/terms-and-conditions">terms</a> and <a href="/privacy-policy">privacy policy</a>.</label>' +
+      '<p class="request-error" data-error-for="agreeTerms" hidden></p>' +
+      '<label class="request-field"><input type="checkbox" name="agreeMarketing"> Send me occasional FPX updates.</label>' +
+      '<div class="request-field"><label for="ta-notes">Anything else we should know?</label><textarea id="ta-notes" name="notes" rows="3"></textarea></div>' +
+      '<p class="request-banner" data-form-error hidden></p>' +
+      '<button class="request-primary" type="submit">Request FPX access</button>' +
+      '</section></form>';
+
+    var form = target.querySelector('form');
+    var syncPort = function () {
+      var route = (form.querySelector('input[name="supplyRoute"]:checked') || {}).value;
+      var portField = form.querySelector('[data-port-field]');
+      if (portField) portField.hidden = !(route === 'Export' || route === 'Both');
+    };
+    form.querySelectorAll('input[name="supplyRoute"]').forEach(function (input) {
+      input.addEventListener('change', syncPort);
+    });
+    syncPort();
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var data = new FormData(form);
+      var payload = {
+        website: String(data.get('website') || ''),
+        firstName: String(data.get('firstName') || '').trim(),
+        lastName: String(data.get('lastName') || '').trim(),
+        email: String(data.get('email') || '').trim(),
+        phone: String(data.get('phone') || '').trim() ? '+64 ' + String(data.get('phone') || '').trim() : '',
+        businessName: String(data.get('businessName') || '').trim(),
+        companyWebsite: String(data.get('companyWebsite') || '').trim(),
+        businessAddress: String(data.get('businessAddress') || '').trim(),
+        businessType: String(data.get('businessType') || ''),
+        categories: data.getAll('categories'),
+        supplyRoute: String(data.get('supplyRoute') || ''),
+        forklift: String(data.get('forklift') || ''),
+        truckAccess: String(data.get('truckAccess') || ''),
+        port: String(data.get('port') || '').trim(),
+        notes: String(data.get('notes') || '').trim(),
+        agreeTerms: data.get('agreeTerms') === 'on',
+        agreeMarketing: data.get('agreeMarketing') === 'on',
+        requestReference: String(data.get('requestReference') || ''),
+        requestRecordId: String(data.get('requestRecordId') || '')
+      };
+      var errorBox = form.querySelector('[data-form-error]');
+      fetch('/api/trade-account', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (result) {
+          if (!response.ok) throw new Error(result.error || 'We could not send your application. Please try again, or email support@fpx.nz.');
+          var ref = payload.requestReference;
+          target.innerHTML = '<section class="trade-section"><h3>Thanks, we have your application</h3><p>' +
+            (ref ? 'Your request ' + ref + ' will be linked to your account once access is approved.' : 'We will review your application and come back to you.') +
+            '</p>' + (result.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') + '</section>';
+        });
+      }).catch(function (error) {
+        if (!errorBox) return;
+        errorBox.hidden = false;
+        errorBox.textContent = error && error.message && error.message !== 'Failed to fetch'
+          ? error.message
+          : 'We could not send your application. Please try again, or email support@fpx.nz.';
+      });
+    });
+  }
+
+  window.FPXTradeAccountForm = { mount: mount };
+  var standalone = document.getElementById('trade-account-form');
+  if (standalone) mount(standalone, { variant: 'standalone' });
+})();

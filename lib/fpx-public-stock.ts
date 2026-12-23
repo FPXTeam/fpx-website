@@ -53,6 +53,7 @@ export type PublicLine = {
 };
 
 export type PublicProduct = {
+  id: string;
   title: string;
   size: string;
   grade: string;
@@ -669,6 +670,7 @@ function publicProduct(record: AirtableRecord, categoryNames = new Map<string, s
   const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
   const websiteCategory = linked.find((name) => CATEGORY_SEARCH_ALIASES[name]) || linked[0] || "";
   return {
+    id: record.id,
     title,
     size: customerFacing(clean(fields[PRODUCT_PROFILE])),
     grade: customerFacing(clean(fields[PRODUCT_GRADE])),

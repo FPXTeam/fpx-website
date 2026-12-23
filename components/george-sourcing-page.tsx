@@ -1,4 +1,4 @@
-const browse="https://app.fpx.nz/sourcing-sign-up";
+const browse="/open-a-trade-account";
 const request="/make-a-request";
 const raw="/images";
 

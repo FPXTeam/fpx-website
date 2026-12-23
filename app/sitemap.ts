@@ -8,6 +8,7 @@ const pages = [
   { path:"/products", modified:"2026-12-22", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/timber", modified:"2026-12-23", changeFrequency:"weekly" as const, priority:.9 },
   { path:"/make-a-request", modified:"2026-12-19", changeFrequency:"weekly" as const, priority:.9 },
+  { path:"/open-a-trade-account", modified:"2026-12-24", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/manufacturing", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/building-construction", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },
   { path:"/outdoor-landscaping", modified:"2026-10-29", changeFrequency:"weekly" as const, priority:.8 },

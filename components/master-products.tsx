@@ -199,7 +199,7 @@ export function ProductsPage(){
           <p>{use[1]}</p>
         </article>)}
       </div>
-      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+      <a className="ppr-view-all" href="/open-a-trade-account">Sign up for a trade account</a>
     </section>
 
     <section className="ppr-close">
@@ -242,7 +242,7 @@ export function ProductGroupPage({slug}:{slug:string}){
 
   return <>
     <section className="pg-hero">
-      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="ap-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="ap-button ap-button-green">Open a trade account</a><a href="/make-a-request" className="ap-button ap-button-line">Make a request</a></div></div>
+      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="ap-actions"><a href="/open-a-trade-account" className="ap-button ap-button-green">Open a trade account</a><a href="/make-a-request" className="ap-button ap-button-line">Make a request</a></div></div>
       <ProductHeroMedia group={group}/>
     </section>
 
@@ -265,7 +265,7 @@ export function ProductGroupPage({slug}:{slug:string}){
       {relatedGuidance[slug].map(([label,title,href])=><article key={href}><small>{label}</small><p><Link href={href}>{title}</Link></p></article>)}
     </section>
 
-    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Browse current stock or submit a timber request in FPX. The range shown here introduces possible applications; individual listings and availability are shown in FPX.</p></div><div className="ap-actions"><a className="ap-button ap-button-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><a className="ap-button ap-button-line" href="/make-a-request">Make a request</a></div></section>
+    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Browse current stock or submit a timber request in FPX. The range shown here introduces possible applications; individual listings and availability are shown in FPX.</p></div><div className="ap-actions"><a className="ap-button ap-button-green" href="/open-a-trade-account">Open a trade account</a><a className="ap-button ap-button-line" href="/make-a-request">Make a request</a></div></section>
   </>;
 }
 

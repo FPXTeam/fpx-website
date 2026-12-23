@@ -1,0 +1,464 @@
+(function () {
+  'use strict';
+  var form = document.getElementById('request-list-form');
+  if (!form) return;
+
+  var KEY = 'fpx-make-a-request';
+  var items = [];
+  var step = 'products';
+  var builderOpen = false;
+  var builderMode = 'search';
+  var selected = null;
+  var editing = -1;
+  var result = null;
+  var details = { supplyRoute: 'New Zealand delivery', location: '', destinationPort: '', requestedDate: '', truckAccess: 'Truck and trailer', forklift: '', firstName: '', lastName: '', business: '', email: '', phone: '', notes: '' };
+  var ports = ['Shanghai, China','Qingdao, China','Ningbo, China','Tianjin, China','Shenzhen, China','Guangzhou, China','Xiamen, China','Dalian, China','Busan, South Korea','Tokyo, Japan','Singapore','Port Klang, Malaysia','Ho Chi Minh City, Vietnam','Jebel Ali, United Arab Emirates','Sydney, Australia','Melbourne, Australia','Los Angeles, United States','Rotterdam, Netherlands'];
+
+  var title = document.getElementById('mar-title');
+  var body = document.getElementById('request-sheet-body');
+  var footer = document.getElementById('request-sheet-footer');
+  var pills = document.getElementById('request-steps');
+
+  function esc(value) {
+    return String(value || '').replace(/[&<>"']/g, function (ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+  function countLabel(n) { return n === 1 ? '1 item' : n + ' items'; }
+  function specLine(item) {
+    return [item.profile, item.grade, item.treatment, item.length].filter(Boolean).join(' · ');
+  }
+  function thumb(item) {
+    if (item.photo) return '<img class="request-thumb" src="' + esc(item.photo) + '" alt="">';
+    return '<span class="request-thumb">FPX</span>';
+  }
+  function migrate(raw) {
+    if (!raw || typeof raw !== 'object') return [];
+    var list = Array.isArray(raw.items) ? raw.items : [];
+    return list.map(function (item) {
+      return {
+        productId: item.productId || '',
+        name: item.name || item.productType || item.profile || 'Timber',
+        productType: item.productType || item.name || 'Timber',
+        profile: item.profile || '',
+        grade: item.grade || '',
+        treatment: item.treatment || '',
+        length: item.length || item.lengths || '',
+        quantity: item.quantity || '1',
+        unit: item.unit || 'Packets',
+        notes: item.notes || '',
+        photo: item.photo || '',
+        category: item.category || '',
+        kind: item.productId ? 'product' : 'custom'
+      };
+    });
+  }
+  function readDetails() {
+    if (step !== 'delivery') return details;
+    var data = new FormData(form);
+    details = {
+      supplyRoute: data.get('supplyRoute') || details.supplyRoute,
+      location: data.get('location') || '',
+      destinationPort: data.get('destinationPort') || data.get('portSearch') || '',
+      requestedDate: data.get('requestedDate') || '',
+      truckAccess: data.get('truckAccess') || details.truckAccess,
+      forklift: data.get('forklift') || '',
+      firstName: data.get('firstName') || '',
+      lastName: data.get('lastName') || '',
+      business: data.get('business') || '',
+      email: data.get('email') || '',
+      phone: data.get('phone') || '',
+      notes: data.get('notes') || ''
+    };
+    return details;
+  }
+  function snapshot() {
+    return Object.assign({ items: items, step: step }, readDetails());
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(snapshot())); } catch (e) { void e; }
+  }
+  function restore() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!raw) return;
+      items = migrate(raw);
+      ['supplyRoute','location','destinationPort','requestedDate','truckAccess','forklift','firstName','lastName','business','email','phone','notes'].forEach(function (name) {
+        if (raw[name] != null && raw[name] !== '') details[name] = raw[name];
+      });
+      if (!details.firstName && raw.name) {
+        var parts = String(raw.name).trim().split(/\s+/);
+        details.firstName = parts[0] || '';
+        details.lastName = parts.slice(1).join(' ');
+      }
+    } catch (e) { void e; }
+  }
+
+  function setChrome() {
+    var titles = { products: 'Add products', delivery: 'Delivery & contact details', done: 'Request received' };
+    if (title) title.textContent = titles[step];
+    if (pills) {
+      pills.querySelectorAll('button').forEach(function (button) {
+        var id = button.getAttribute('data-step');
+        var order = { products: 1, delivery: 2, done: 3 };
+        button.classList.toggle('is-active', id === step);
+        button.classList.toggle('is-done', order[id] < order[step]);
+        button.disabled = order[id] > order[step];
+      });
+    }
+  }
+
+  function renderItems() {
+    if (!items.length) {
+      return '<div class="request-empty"><div class="request-thumb" style="margin:0 auto 8px">FPX</div><b>No products added yet</b><p>Search for a product or build a spec to start your request.</p></div>';
+    }
+    return items.map(function (item, index) {
+      return '<div class="request-item" data-index="' + index + '">' + thumb(item) +
+        '<div><b>' + esc(item.name) + '</b><div>' + esc(specLine(item)) + '</div><span class="request-chip">' + (item.kind === 'product' ? 'FPX product' : 'Custom spec') + '</span>' +
+        '<div style="display:flex;gap:8px;margin-top:8px"><input aria-label="Quantity for ' + esc(item.name) + '" data-qty="' + index + '" type="number" min="1" value="' + esc(item.quantity) + '"><select aria-label="Unit for ' + esc(item.name) + '" data-unit="' + index + '">' +
+        ['Packets','m³','LM','Pieces','Loads'].map(function (unit) { return '<option' + (item.unit === unit ? ' selected' : '') + '>' + unit + '</option>'; }).join('') +
+        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + ' <button type="button" data-edit="' + index + '">Edit</button></div></div>' +
+        '<button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div>';
+    }).join('');
+  }
+
+  function builderHtml() {
+    if (!builderOpen) {
+      return '<button type="button" class="request-card" id="open-spec-card" style="width:100%;text-align:left;cursor:pointer"><b>Can\'t find it? Build a spec</b><p>Describe the size, grade, treatment and length.</p></button>';
+    }
+    var selectedHtml = selected ? '<div class="request-card" id="selected-product"><div style="display:flex;gap:10px">' + thumb(selected) + '<div><span class="request-chip">Selected product</span><b>' + esc(selected.name) + '</b><div>' + esc(specLine(selected)) + '</div><button type="button" id="change-product">Change</button></div></div>' +
+      qtyFields('sel') + '<div style="display:flex;gap:8px"><button type="button" class="request-secondary" id="clear-builder">Clear</button><button type="button" class="request-dark" id="add-selected">+ Add to request</button></div></div>' : '';
+    return '<div class="request-card"><div class="request-seg" role="tablist"><button type="button" data-mode="search" aria-selected="' + (builderMode === 'search') + '">Search or describe</button><button type="button" data-mode="spec" aria-selected="' + (builderMode === 'spec') + '">Build a spec</button></div>' +
+      (builderMode === 'search'
+        ? '<label for="mar-search">Search NZ standard specs</label><input class="request-search" id="mar-search" placeholder="Search the catalogue or describe what you need." autocomplete="off"><ul class="request-results" id="mar-cat-picks"></ul>' + selectedHtml
+        : '<div class="request-field"><label for="mar-profile">Size*</label><input id="mar-profile" placeholder="e.g. 90x45"></div><div class="request-field"><label for="mar-grade">Grade</label><input id="mar-grade"></div><div class="request-field"><label for="mar-treatment">Treatment</label><select id="mar-treatment"><option>Not sure yet</option><option>Untreated</option><option>H1.2 Boron</option><option>H3.2 CCA</option><option>H3.2 MCA</option><option>H4</option><option>H5</option><option>H6</option></select></div>' + qtyFields('spec') + '<div style="display:flex;gap:8px"><button type="button" class="request-secondary" id="clear-builder">Clear</button><button type="button" class="request-dark" id="add-spec">+ Add to request</button></div>') +
+      '</div>';
+  }
+
+  function qtyFields(prefix) {
+    return '<div class="request-field"><label>Quantity</label><input id="' + prefix + '-qty" type="number" min="1" value="1"></div>' +
+      '<div class="request-field"><label>Unit</label><select id="' + prefix + '-unit"><option>Packets</option><option>m³</option><option>LM</option><option>Pieces</option><option>Loads</option></select></div>' +
+      '<div class="request-field"><label>Length preference</label><input id="' + prefix + '-length" placeholder="e.g. 4.8 m, random lengths"></div>' +
+      '<div class="request-field"><label>Notes</label><input id="' + prefix + '-notes" placeholder="Optional"></div>';
+  }
+
+  function renderProducts() {
+    body.innerHTML = '<p class="request-banner" id="request-banner" hidden></p>' +
+      '<section class="request-card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>Timber for your quote</h3><span class="request-count" id="request-count">' + countLabel(items.length) + '</span></div>' +
+      renderItems() + '</section>' +
+      '<section class="request-card request-addbar"><div><b>' + (items.length ? 'Add another product' : 'Add a product') + '</b><p>Search the catalogue or describe what you need.</p></div><button type="button" class="request-dark" id="open-builder">+ Add product</button></section>' +
+      builderHtml();
+    footer.innerHTML = '<button class="request-primary" type="button" id="mar-next"' + (items.length ? '' : ' aria-disabled="true" disabled') + '>Continue to delivery</button>' +
+      (items.length ? '' : '<p class="helper">Add at least one product to continue.</p>');
+    bindProducts();
+  }
+
+  function showBanner(text) {
+    var banner = document.getElementById('request-banner');
+    if (!banner) return;
+    banner.hidden = !text;
+    banner.textContent = text || '';
+  }
+
+  function addItem(item) {
+    if (editing >= 0) items[editing] = item;
+    else items.push(item);
+    editing = -1;
+    selected = null;
+    builderOpen = false;
+    persist();
+    render();
+  }
+
+  function bindProducts() {
+    var open = document.getElementById('open-builder');
+    var specCard = document.getElementById('open-spec-card');
+    if (open) open.addEventListener('click', function () { builderOpen = true; builderMode = 'search'; render(); var search = document.getElementById('mar-search'); if (search) { search.focus(); search.scrollIntoView({ block: 'center' }); } });
+    if (specCard) specCard.addEventListener('click', function () { builderOpen = true; builderMode = 'spec'; render(); var size = document.getElementById('mar-profile'); if (size) size.scrollIntoView({ block: 'center' }); });
+    body.querySelectorAll('[data-mode]').forEach(function (button) {
+      button.addEventListener('click', function () { builderMode = button.getAttribute('data-mode'); selected = null; render(); });
+    });
+    body.querySelectorAll('[data-remove]').forEach(function (button) {
+      button.addEventListener('click', function () { items.splice(Number(button.getAttribute('data-remove')), 1); persist(); render(); });
+    });
+    body.querySelectorAll('[data-edit]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        editing = Number(button.getAttribute('data-edit'));
+        var item = items[editing];
+        builderOpen = true;
+        if (item.kind === 'product') { builderMode = 'search'; selected = item; }
+        else builderMode = 'spec';
+        render();
+      });
+    });
+    body.querySelectorAll('[data-qty]').forEach(function (input) {
+      input.addEventListener('change', function () { items[Number(input.getAttribute('data-qty'))].quantity = input.value || '1'; persist(); });
+    });
+    body.querySelectorAll('[data-unit]').forEach(function (input) {
+      input.addEventListener('change', function () { items[Number(input.getAttribute('data-unit'))].unit = input.value; persist(); });
+    });
+    var search = document.getElementById('mar-search');
+    var picks = document.getElementById('mar-cat-picks');
+    var timer = 0;
+    if (search && picks) {
+      search.addEventListener('input', function () {
+        clearTimeout(timer);
+        timer = setTimeout(function () { loadSearch(search.value, picks); }, 180);
+      });
+      if (search.value) loadSearch(search.value, picks);
+    }
+    var change = document.getElementById('change-product');
+    if (change) change.addEventListener('click', function () { selected = null; render(); });
+    var clear = document.getElementById('clear-builder');
+    if (clear) clear.addEventListener('click', function () { selected = null; editing = -1; builderOpen = false; render(); });
+    var addSelected = document.getElementById('add-selected');
+    if (addSelected) addSelected.addEventListener('click', function () {
+      if (!selected) return;
+      addItem(Object.assign({}, selected, {
+        quantity: (document.getElementById('sel-qty') || {}).value || '1',
+        unit: (document.getElementById('sel-unit') || {}).value || 'Packets',
+        length: (document.getElementById('sel-length') || {}).value || '',
+        notes: (document.getElementById('sel-notes') || {}).value || '',
+        kind: selected.productId ? 'product' : 'custom'
+      }));
+    });
+    var addSpec = document.getElementById('add-spec');
+    if (addSpec) addSpec.addEventListener('click', function () {
+      var size = (document.getElementById('mar-profile') || {}).value || '';
+      if (!size.trim()) { showBanner('Add a size before adding this spec to the request list.'); return; }
+      addItem({
+        productId: '',
+        name: size.trim(),
+        productType: size.trim(),
+        profile: size.trim(),
+        grade: (document.getElementById('mar-grade') || {}).value || '',
+        treatment: (document.getElementById('mar-treatment') || {}).value || '',
+        quantity: (document.getElementById('spec-qty') || {}).value || '1',
+        unit: (document.getElementById('spec-unit') || {}).value || 'Packets',
+        length: (document.getElementById('spec-length') || {}).value || '',
+        notes: (document.getElementById('spec-notes') || {}).value || '',
+        kind: 'custom'
+      });
+    });
+    var next = document.getElementById('mar-next');
+    if (next) next.addEventListener('click', function () {
+      if (!items.length) { showBanner('Add at least one product to continue.'); return; }
+      step = 'delivery'; persist(); render();
+    });
+  }
+
+  function loadSearch(query, picks) {
+    var q = String(query || '').trim();
+    if (q.length < 2) { picks.innerHTML = ''; return; }
+    fetch('/api/fpx-catalogue?q=' + encodeURIComponent(q)).then(function (response) { return response.json(); }).then(function (data) {
+      var products = Array.isArray(data.products) ? data.products : [];
+      picks.innerHTML = products.map(function (item, index) {
+        return '<li><button type="button" data-pick="' + index + '">' + thumb({ photo: item.photo }) + '<span><b>' + esc(item.title) + '</b><span class="request-chip">' + esc(item.category || '') + '</span><div>' + esc([item.size, item.grade, item.treatment].filter(Boolean).join(' · ')) + '</div></span></button></li>';
+      }).join('') + '<li><button type="button" data-custom="1">Request "' + esc(q) + '"</button></li>';
+      picks.querySelectorAll('[data-pick]').forEach(function (button) {
+        button.addEventListener('click', function () {
+          var item = products[Number(button.getAttribute('data-pick'))];
+          selected = { productId: item.id || '', name: item.title, productType: item.title, profile: item.size || '', grade: item.grade || '', treatment: item.treatment || '', category: item.category || '', photo: item.photo || '', kind: 'product' };
+          render();
+        });
+      });
+      var custom = picks.querySelector('[data-custom]');
+      if (custom) custom.addEventListener('click', function () {
+        selected = { productId: '', name: q, productType: q, profile: q, grade: '', treatment: '', kind: 'custom' };
+        render();
+      });
+    }).catch(function () {
+      picks.innerHTML = '<li><button type="button" data-custom="1">Request "' + esc(q) + '"</button></li>';
+    });
+  }
+
+  function renderDelivery() {
+    var saved = details;
+    body.innerHTML = '<p class="request-banner" id="request-banner" hidden></p>' +
+      '<section class="request-card"><h3>Delivery</h3><div class="request-tiles"><label><input type="radio" name="supplyRoute" value="New Zealand delivery"' + (saved.supplyRoute !== 'Export' ? ' checked' : '') + '> New Zealand delivery</label><label><input type="radio" name="supplyRoute" value="Export"' + (saved.supplyRoute === 'Export' ? ' checked' : '') + '> Export</label></div>' +
+      '<div id="nz-fields"><div class="request-field"><label for="mar-location">Delivery location</label><input id="mar-location" name="location" value="' + esc(saved.location) + '" placeholder="Town, region or full address"><p class="request-error" data-error-for="location" hidden></p></div>' +
+      '<div class="request-field"><label>Truck access</label><div class="request-tiles"><label><input type="radio" name="truckAccess" value="Truck and trailer"' + (saved.truckAccess !== 'Truck (rigid)' ? ' checked' : '') + '> Truck and trailer</label><label><input type="radio" name="truckAccess" value="Truck (rigid)"' + (saved.truckAccess === 'Truck (rigid)' ? ' checked' : '') + '> Truck (rigid)</label></div></div>' +
+      '<div class="request-field"><label>Forklift on site</label><div class="request-tiles"><label><input type="radio" name="forklift" value="Yes"> Yes</label><label><input type="radio" name="forklift" value="No"> No</label><label><input type="radio" name="forklift" value="Not sure"> Not sure</label></div></div></div>' +
+      '<div id="export-fields" hidden><div class="request-field"><label for="mar-port">Destination port</label><input id="mar-port" name="portSearch" value="' + esc(saved.destinationPort || 'Shanghai, China') + '" autocomplete="off"><input type="hidden" name="destinationPort" id="mar-port-value" value="' + esc(saved.destinationPort || 'Shanghai, China') + '"><ul class="port-results" id="mar-port-results" hidden></ul><p class="request-error" data-error-for="port" hidden></p></div></div>' +
+      '<div class="request-field"><label for="mar-date">Requested delivery date</label><input id="mar-date" name="requestedDate" type="date" value="' + esc(saved.requestedDate) + '"></div>' +
+      '<div class="request-field"><label for="mar-notes">Delivery notes</label><textarea id="mar-notes" name="notes" rows="3">' + esc(saved.notes) + '</textarea></div></section>' +
+      '<section class="request-card"><h3>Your details</h3>' +
+      '<div class="request-field"><label for="mar-first">First name*</label><input id="mar-first" name="firstName" value="' + esc(saved.firstName) + '" autocomplete="given-name"><p class="request-error" data-error-for="firstName" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-last">Last name*</label><input id="mar-last" name="lastName" value="' + esc(saved.lastName) + '" autocomplete="family-name"><p class="request-error" data-error-for="lastName" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-business">Business*</label><input id="mar-business" name="business" value="' + esc(saved.business) + '" autocomplete="organization"><p class="request-error" data-error-for="business" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-email">Email*</label><input id="mar-email" name="email" type="email" value="' + esc(saved.email) + '" autocomplete="email"><p class="request-error" data-error-for="email" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-phone">Phone</label><div style="display:flex;gap:8px"><span class="request-chip" style="min-height:44px;align-items:center">+64</span><input id="mar-phone" name="phone" value="' + esc(saved.phone) + '" autocomplete="tel"></div></div></section>';
+    footer.innerHTML = '<div class="request-footer-row"><button class="request-secondary" type="button" id="mar-back">Back to products</button><button class="request-primary" type="submit">Submit request</button></div>';
+    bindDelivery();
+  }
+
+  function fieldError(name, text) {
+    var node = body.querySelector('[data-error-for="' + name + '"]');
+    if (!node) return;
+    node.hidden = !text;
+    node.textContent = text || '';
+  }
+
+  function bindDelivery() {
+    var sync = function () {
+      var exportRoute = (form.querySelector('input[name="supplyRoute"]:checked') || {}).value === 'Export';
+      var nz = document.getElementById('nz-fields');
+      var ex = document.getElementById('export-fields');
+      if (nz) nz.hidden = exportRoute;
+      if (ex) ex.hidden = !exportRoute;
+    };
+    form.querySelectorAll('input[name="supplyRoute"]').forEach(function (input) { input.addEventListener('change', function () { sync(); persist(); }); });
+    sync();
+    var port = document.getElementById('mar-port');
+    var portValue = document.getElementById('mar-port-value');
+    var results = document.getElementById('mar-port-results');
+    if (port && results) {
+      var draw = function () {
+        var q = port.value.toLowerCase();
+        var matches = ports.filter(function (item) { return item.toLowerCase().indexOf(q) !== -1; });
+        results.hidden = !matches.length;
+        results.innerHTML = matches.map(function (item) { return '<li><button type="button">' + esc(item) + '</button></li>'; }).join('');
+        results.querySelectorAll('button').forEach(function (button) {
+          button.addEventListener('click', function () { port.value = button.textContent; if (portValue) portValue.value = button.textContent; results.hidden = true; persist(); });
+        });
+      };
+      port.addEventListener('focus', draw);
+      port.addEventListener('input', function () { if (portValue) portValue.value = ''; draw(); });
+      port.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') results.hidden = true;
+        if (event.key === 'Enter') {
+          var first = results.querySelector('button');
+          if (first && !results.hidden) { event.preventDefault(); first.click(); }
+        }
+      });
+    }
+    var back = document.getElementById('mar-back');
+    if (back) back.addEventListener('click', function () { step = 'products'; persist(); render(); });
+    form.querySelectorAll('input,textarea,select').forEach(function (field) { field.addEventListener('change', persist); });
+  }
+
+  function renderDone() {
+    var saved = result || {};
+    var reference = saved.reference || 'REQ-PREVIEW';
+    body.innerHTML = '<section class="request-card request-success"><span class="request-check">✓</span><div><h3>Request received</h3><p>Request reference ' + esc(reference) + '</p>' +
+      (saved.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') +
+      '<ul>' + items.map(function (item) { return '<li>' + esc(item.name) + ' · ' + esc(item.quantity) + ' ' + esc(item.unit) + '</li>'; }).join('') + '</ul>' +
+      '<p>' + (saved.buyerConfirmationSent ? 'A confirmation email is on its way to ' + esc(saved.email) + '.' : 'FPX will follow up using the details you entered.') + '</p></div></section>' +
+      '<section class="request-card"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p><div id="request-signup-mount"></div>' +
+      '<p><button type="button" class="request-secondary" id="start-another">Start another request</button> <button type="button" class="request-secondary" id="not-now">Not now</button> <a href="https://app.fpx.nz/sign-in">Already have a trade account? Sign in</a></p></section>';
+    footer.innerHTML = '';
+    if (window.FPXTradeAccountForm) {
+      window.FPXTradeAccountForm.mount(document.getElementById('request-signup-mount'), {
+        variant: 'after-request',
+        prefill: {
+          firstName: saved.firstName,
+          lastName: saved.lastName,
+          email: saved.email,
+          phone: saved.phone,
+          businessName: saved.business,
+          deliveryLocation: saved.location,
+          businessAddress: saved.location,
+          supplyRoute: saved.supplyRoute,
+          forklift: saved.forklift,
+          truckAccess: saved.truckAccess,
+          port: saved.destinationPort,
+          requestReference: reference,
+          requestRecordId: saved.requestRecordId || ''
+        }
+      });
+    }
+    var again = document.getElementById('start-another');
+    if (again) again.addEventListener('click', function () {
+      items = []; result = null; step = 'products';
+      try { localStorage.removeItem(KEY); } catch (e) { void e; }
+      render();
+    });
+    var later = document.getElementById('not-now');
+    if (later) later.addEventListener('click', function () {
+      var mount = document.getElementById('request-signup-mount');
+      if (mount) mount.hidden = true;
+    });
+  }
+
+  function render() {
+    setChrome();
+    if (step === 'delivery') renderDelivery();
+    else if (step === 'done') renderDone();
+    else renderProducts();
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    if (step !== 'delivery') return;
+    var data = Object.assign({ items: items }, readDetails());
+    var ok = true;
+    if (!data.firstName) { fieldError('firstName', 'Enter your first name.'); ok = false; }
+    if (!data.lastName) { fieldError('lastName', 'Enter your last name.'); ok = false; }
+    if (!data.business) { fieldError('business', 'Enter your business name.'); ok = false; }
+    if (!/^\S+@\S+\.\S+$/.test(data.email)) { fieldError('email', 'Enter a valid email address.'); ok = false; }
+    if (data.supplyRoute === 'Export' && ports.indexOf(data.destinationPort) === -1) { fieldError('port', 'Choose a destination port from the search list.'); ok = false; }
+    if (data.supplyRoute !== 'Export' && !data.location) { fieldError('location', 'Enter a delivery location.'); ok = false; }
+    if (!ok) return;
+    var payload = {
+      website: (form.elements.website && form.elements.website.value) || '',
+      lines: items.map(function (item) {
+        return { productId: item.productId, name: item.name, productType: item.productType, profile: item.profile, grade: item.grade, treatment: item.treatment, length: item.length, quantity: item.quantity, unit: item.unit, notes: item.notes };
+      }),
+      items: items,
+      firstName: data.firstName,
+      lastName: data.lastName,
+      name: data.firstName + ' ' + data.lastName,
+      business: data.business,
+      email: data.email,
+      phone: data.phone ? '+64 ' + data.phone.replace(/^\+64\s*/, '') : '',
+      supplyRoute: data.supplyRoute,
+      location: data.location,
+      destinationPort: data.supplyRoute === 'Export' ? data.destinationPort : '',
+      requestedDate: data.requestedDate,
+      truckAccess: data.truckAccess,
+      forklift: data.forklift,
+      notes: data.notes
+    };
+    fetch('/api/timber-request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (response) { return response.json().catch(function () { return {}; }).then(function (bodyJson) {
+        if (!response.ok) throw new Error(bodyJson.error || 'We could not send your request. Please try again, or email support@fpx.nz.');
+        result = Object.assign({}, data, bodyJson);
+        step = 'done';
+        try { localStorage.removeItem(KEY); } catch (e) { void e; }
+        render();
+      }); })
+      .catch(function (error) {
+        var banner = document.getElementById('request-banner');
+        var message = error && error.message && error.message !== 'Failed to fetch' ? error.message : 'We could not send your request. Please try again, or email support@fpx.nz.';
+        if (banner) { banner.hidden = false; banner.textContent = message; }
+      });
+  });
+
+  if (pills) pills.addEventListener('click', function (event) {
+    var button = event.target.closest('button[data-step]');
+    if (!button || button.disabled) return;
+    var next = button.getAttribute('data-step');
+    if (next === 'products' || (next === 'delivery' && items.length)) { step = next; render(); }
+  });
+
+  document.addEventListener('fpx-request-open', function (event) {
+    var category = event.detail && event.detail.category;
+    if (category) {
+      builderOpen = true;
+      builderMode = 'search';
+    }
+    render();
+    if (category) {
+      var search = document.getElementById('mar-search');
+      if (search) { search.value = category; search.dispatchEvent(new Event('input')); }
+    }
+  });
+
+  var params = new URLSearchParams(location.search);
+  restore();
+  var productTitle = String(params.get('product') || '').trim();
+  if (productTitle) {
+    items.push({ productId: params.get('productId') || '', name: productTitle, productType: productTitle, profile: params.get('size') || productTitle, grade: params.get('grade') || '', treatment: params.get('treatment') || '', quantity: '1', unit: 'Packets', length: '', notes: '', kind: params.get('productId') ? 'product' : 'custom' });
+  }
+  render();
+})();

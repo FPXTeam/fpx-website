@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/beat-my-quote", destination: "/make-a-request", statusCode: 301 },
       { source: "/login", destination: "https://app.fpx.nz/sign-in", statusCode: 301 },
+      { source: "/sign-up", destination: "/open-a-trade-account", statusCode: 301 },
       { source: "/fpx-intelligence", destination: "/industry-insights", statusCode: 301 },
       { source: "/insights", destination: "/industry-insights", statusCode: 301 },
       { source: "/timber-range", destination: "/timber", statusCode: 301 },

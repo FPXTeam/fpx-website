@@ -134,18 +134,7 @@ body.page-v3 .account-benefits li{margin:0;padding:14px;border-radius:12px;backg
 body.page-v3 .request-launch{display:flex;justify-content:space-between;gap:24px;align-items:center;background:#fff;border:1px solid var(--v3-line);border-radius:18px;padding:28px 32px}
 body.page-v3 .request-launch h2{margin:0 0 8px}
 body.page-v3 .request-launch p{margin:0;color:var(--v3-muted)}
-body.page-v3 .request-modal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px}
-body.page-v3 .request-modal[hidden]{display:none !important}
-body.page-v3 .request-modal-backdrop{position:absolute;inset:0;background:rgba(4,14,14,.62)}
-body.page-v3 .request-modal-panel{position:relative;z-index:1;width:min(760px,100%);max-height:min(88vh,900px);overflow:auto;background:#fff;border-radius:18px;padding:48px 24px 24px;-webkit-overflow-scrolling:touch}
-body.page-v3 .request-modal .choice-grid,body.page-v3 .request-modal .truck-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-body.page-v3 .request-modal .choice-grid label,body.page-v3 .request-modal .truck-fields label{min-width:0;align-items:center}
-body.page-v3 .request-modal .choice-grid label span,body.page-v3 .request-modal .truck-fields label span,body.page-v3 .request-modal .choice-grid label b,body.page-v3 .request-modal .truck-fields label b{display:block;white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.3}
-body.page-v3 .request-modal .search-box input{width:100%;min-width:0}
-body.page-v3 .request-modal .search-box input::placeholder{overflow:visible;text-overflow:clip}
-body.page-v3 .request-modal-close{position:absolute;top:12px;right:12px;border:0;background:#EEF6EF;border-radius:999px;padding:8px 12px;font-weight:700;cursor:pointer}
-body.page-v3 .request-account-links{display:flex;gap:16px;margin:0 0 16px}
-body.page-v3 .request-account-links a{font-weight:700;color:#040E0E;text-decoration:underline}
+/* Request list sheet styles live in /request-list.css */
 body.page-v3 .request-fallback{margin:10px 0 0}
 body.page-v3 .request-fallback button{border:0;background:none;color:#040E0E;font-weight:700;cursor:pointer;padding:0;text-decoration:underline}
 body.page-v3.request-lock{overflow:hidden}
@@ -414,8 +403,5 @@ body.page-v3 .sticky-cta{display:none}
   body.page-v3 .range-filter[aria-selected="true"]{scroll-margin-inline:18px}
   body.page-v3 .search-results{max-height:min(280px,42vh);margin-bottom:12px}
   body.page-v3.search-open #request{padding-bottom:28px}
-  body.page-v3 .request-modal{padding:10px;align-items:stretch}
-  body.page-v3 .request-modal-panel{width:100%;max-height:calc(100dvh - 20px);padding:44px 16px 20px}
-  body.page-v3 .request-modal .choice-grid,body.page-v3 .request-modal .truck-fields,body.page-v3 .request-modal .supply-route{grid-template-columns:minmax(0,1fr)}
-  body.page-v3 .request-modal .choice-grid label,body.page-v3 .request-modal .truck-fields label{min-height:52px;padding:12px 14px}
+  /* Request list mobile sheet styles live in /request-list.css */
 }

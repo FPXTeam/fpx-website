@@ -45,7 +45,7 @@ if (!home.includes("New Zealand timber,") || !home.includes("delivered direct fr
 if (/sorted in one place/i.test(home)) fail("Homepage still uses sorted in one place");
 if (!home.includes('href="/styles.css"') || !home.includes('src="/site.js"') || !home.includes('href="/home-v3.css"')) fail("Homepage must use /styles.css, /home-v3.css and /site.js");
 if (!home.includes('href="/make-a-request"') && !home.includes('href="#request"')) fail("Homepage Make a Request CTA missing");
-if (!home.includes("https://app.fpx.nz/sourcing-sign-up") || !home.includes("Open a trade account")) fail("Homepage CTAs missing");
+if (!home.includes("/open-a-trade-account") || !home.includes("Open a trade account")) fail("Homepage CTAs missing");
 if (home.includes("data-trade-map") || home.includes('class="coast"')) fail("Homepage still contains the supply map");
 if (!/curtainsider/i.test(home) || !/flatdeck/i.test(home)) fail("Domestic delivery copy missing");
 if (!home.includes("40ft container")) fail("Export delivery copy missing");
@@ -102,7 +102,7 @@ if (home.includes("Send a request list.") || home.includes("mill-to-site deliver
 if (!home.includes('id="home-categories"') || !home.includes("data-category-photo")) fail("Homepage category photos are not wired to the category lookup");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
-if (!home.includes('id="mar-form"') || !home.includes('id="request-modal"') || !home.includes("+ Add product")) fail("Homepage request list missing");
+if (!home.includes('id="request-list-form"') || !home.includes('id="request-modal"') || !home.includes("/request-list.js")) fail("Homepage request list missing");
 if (home.includes("On FPX this week") || home.includes('id="week-status"')) fail("Homepage still shows the On FPX this week card");
 if (!home.includes("Manufacturing Grades") || home.includes("H1.2 Boron, pink")) fail("Homepage product groups or treatment legend is out of date");
 if (!home.includes("See how FPX works") || home.includes("account-benefits")) fail("Homepage still repeats the How FPX works list");
@@ -133,7 +133,10 @@ if (/follow orders|Follow the order/i.test(sourcingPage)) fail("FPX sourcing sti
 if (/trade buyers/i.test(sourcingPage)) fail("FPX sourcing still refers to trade buyers");
 if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage must contain exactly one meta description");
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
-if (!home.includes("Search NZ standard specs") || !home.includes("Can't find it? Build a spec") || !home.includes("Truck and trailer")) fail("Request modal search or delivery fields missing");
+if (!home.includes("REQUEST LIST") || !home.includes("1. Add products") || !home.includes("/request-list.js") || !home.includes("/trade-account-form.js")) fail("Request modal search or delivery fields missing");
+const requestJs = await readFile(resolve(root, "public/request-list.js"), "utf8");
+if (!requestJs.includes("Add at least one product to continue.") || !requestJs.includes("aria-disabled") || !requestJs.includes("request-signup-mount")) fail("Request list script is missing the disabled continue state or sign-up mount");
+if (!requestJs.includes("We could not send your request. Please try again, or email support@fpx.nz.")) fail("Request list script still exposes raw network errors");
 if (requestPage.includes("Choose a product type")) fail("Make a Request still asks to choose a product type");
 if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreated treatment");
 if (!requestPage.includes("Requested delivery date (from)") || !requestPage.includes("Shanghai, China")) fail("Make a Request export delivery fields missing");
@@ -168,6 +171,7 @@ for (const file of await walk(root)) {
   const rel = relative(root, file);
   if (text.includes(rawImagePrefix)) offenders.push(rel);
   if (text.includes(guestStock) || text.includes(guestExplore)) guestLinks.push(rel);
+  if (text.includes("https://app.fpx.nz/sourcing-sign-up")) guestLinks.push(rel + " (old trade sign-up)");
 }
 if (offenders.length) fail(`raw.githubusercontent.com image URLs remain in ${offenders.join(", ")}`);
 if (guestLinks.length) fail(`guest app links remain in ${guestLinks.join(", ")}`);

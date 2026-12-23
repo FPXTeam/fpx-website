@@ -35,7 +35,7 @@ export function GeorgeTimberPage({ group = "", category = "" }: { group?: string
         <h1>New Zealand timber for the requirement at hand.</h1>
         <p className="ap-hero-lead">Explore product categories, check current listings, or request a specific grade or specification.</p>
         <div className="ap-actions">
-          <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+          <Link className="ap-button ap-button-light" href="/open-a-trade-account">Open a trade account</Link>
           <Link className="ap-button ap-button-outline" href="/make-a-request" prefetch={false}>Make a request</Link>
         </div>
       </div>
@@ -76,7 +76,7 @@ export function GeorgeTimberPage({ group = "", category = "" }: { group?: string
           <h2>Browse timber or tell us what you need.</h2>
         </div>
         <div className="ap-actions">
-          <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+          <Link className="ap-button ap-button-light" href="/open-a-trade-account">Open a trade account</Link>
           <Link className="ap-button ap-button-outline" href="/make-a-request" prefetch={false}>Make a request</Link>
         </div>
       </div>

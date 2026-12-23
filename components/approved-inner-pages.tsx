@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const browse = "https://app.fpx.nz/sourcing-sign-up";
+const browse = "/open-a-trade-account";
 const request = "/make-a-request";
 const timberGroups = [
   ["Manufacturing","Timber feedstock for processors and manufacturers.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],

@@ -59,12 +59,14 @@ export function GoogleAnalyticsConsent(){
   if(!enabled||!ready||blocked||!window.gtag)return;
   const onClick=(event:MouseEvent)=>{
    const target=event.target as Element|null;
-   const anchor=target?.closest?.('a[href^="https://app.fpx.nz"]') as HTMLAnchorElement|null;
+   const anchor=target?.closest?.('a[href^="https://app.fpx.nz"], a[href="/open-a-trade-account"]') as HTMLAnchorElement|null;
    if(!anchor)return;
-   let eventName="login_click";
+   let eventName=anchor.getAttribute("href")==="/open-a-trade-account"?"create_account_click":"login_click";
    try{
-    const url=new URL(anchor.href);
-    if(url.pathname.startsWith("/sourcing-sign-up"))eventName="create_account_click";
+    if(eventName==="login_click"){
+     const url=new URL(anchor.href);
+     if(url.pathname.startsWith("/sign-in"))eventName="login_click";
+    }
    }catch{return}
    window.gtag?.("event",eventName,{
     link_url:anchor.href,

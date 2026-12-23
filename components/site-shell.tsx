@@ -22,7 +22,7 @@ export function Header(){
       </nav>
       <div className="george-nav-actions">
         <a className="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
-        <a className="george-access" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+        <a className="george-access" href="/open-a-trade-account">Open a trade account</a>
       </div>
       <details className="george-mobile-menu">
         <summary aria-label="Open navigation"><span className="george-hamburger"><i/><i/><i/></span></summary>
@@ -35,7 +35,7 @@ export function Header(){
           </nav>
           <div className="george-mobile-actions">
             <a href="https://app.fpx.nz/sign-in">Sign in</a>
-            <a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+            <a href="/open-a-trade-account">Open a trade account</a>
           </div>
         </div>
       </details>
@@ -53,7 +53,7 @@ export function Footer(){
         </div>
         <div className="george-footer-col"><h2>Buy</h2><Link href="/products">Products</Link>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request">Make a Request</a><Link href="/how-fpx-works">How FPX works</Link><Link href="/our-customers">Who we supply</Link></div>
         <div className="george-footer-col"><h2>Resources</h2><Link href="/industry-insights">Insights</Link><Link href="/saw-point">Saw Point</Link><Link href="/frequently-asked-questions">FAQ</Link></div>
-        <div className="george-footer-col"><h2>Account</h2><a href="https://app.fpx.nz/sign-in">Sign in</a><a href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><Link href="/about-us">About</Link><Link href="/contact-us">Contact</Link></div>
+        <div className="george-footer-col"><h2>Account</h2><a href="https://app.fpx.nz/sign-in">Sign in</a><a href="/open-a-trade-account">Open a trade account</a><Link href="/about-us">About</Link><Link href="/contact-us">Contact</Link></div>
       </div>
       <FooterSubscribe/>
       <div className="george-footer-bottom" data-nosnippet><span>© 2026 Forest Products Exchange Limited</span><nav aria-label="Legal links"><Link href="/terms-and-conditions">Terms &amp; Conditions</Link><Link href="/privacy-policy">Privacy Policy</Link><Link href="/cookie-policy">Cookie Policy</Link><Link href="/cookie-settings">Cookie Settings</Link></nav></div>

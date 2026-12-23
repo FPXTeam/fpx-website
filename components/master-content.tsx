@@ -92,7 +92,7 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
   ],
   "How do I start sourcing timber through FPX?":[
     {label:"Make a Request",href:"/make-a-request"},
-    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
   "What if I cannot find the timber I need?":[
     {label:"Make a Request",href:"/make-a-request"}
@@ -102,14 +102,14 @@ const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[
     {label:"Make a Request",href:"/make-a-request"}
   ],
   "Where can I find specials and volume pricing?":[
-    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
     {label:"How FPX works",href:"/how-fpx-works"},
-    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
   "What does Sign up for a trade account do?":[
-    {label:"Sign up for a trade account",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true},
     {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I manage orders through FPX?":[

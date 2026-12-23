@@ -38,7 +38,7 @@ export function SourceTimberPage(){return <>
       <span className="pst-access-kicker">EXPLORE BEFORE YOU SIGN UP</span>
       <h3>No account needed to start.</h3>
       <p>Browse available timber or submit a timber requirement first. Full FPX access adds the customer account experience for quotations, orders and account tools.</p>
-      <a className="pst-access-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+      <a className="pst-access-primary" href="/open-a-trade-account">Get FPX Access</a>
     </aside>
   </section>
 
@@ -68,7 +68,7 @@ export function SourceTimberPage(){return <>
         <summary><span>STOCK PATH</span><small>3 steps</small><b aria-hidden="true">+</b></summary>
         <div>{shopSteps.map(([num,title,copy])=><div key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></div>)}</div>
       </details>
-      <a className="pst-route-cta" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+      <a className="pst-route-cta" href="/open-a-trade-account">Get FPX Access</a>
     </article>
 
     <article id="source-request" className="pst-route is-reverse">
@@ -130,7 +130,7 @@ export function HowPage(){
       <p>See live stock and account pricing, or send a request for a line that is not listed.</p>
     </div>
     <div className="phw-supply-cta-actions">
-      <a className="ap-button ap-button-light" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a>
+      <a className="ap-button ap-button-light" href="/open-a-trade-account">Open a trade account</a>
       <a className="ap-text-link" href="/products">Browse products</a>
       <a className="ap-text-link" href="/make-a-request">Make a request</a>
     </div>
