@@ -976,7 +976,8 @@ function categoryFromLengthlessName(name: string): string {
   for (const category of Object.keys(CATEGORY_SEARCH_ALIASES)) {
     if (titleNamesCategory(name, category)) return category;
   }
-  if (/\bround/.test(hay)) return "Roundwood";
+  if (/pencil round|dressed/.test(hay)) return "Mouldings";
+  if (/roundwood|round wood|\brounds?\b/.test(hay) && !/pencil/.test(hay)) return "Roundwood";
   const guessed = categoryOf({}, name, "");
   return CATEGORY_SEARCH_ALIASES[guessed] ? guessed : "";
 }
@@ -1092,7 +1093,8 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       if (!unique.has(key) && ![...unique.values()].some((item) => photoKey(item) === photoKey(photo))) unique.set(key, photo);
     }
     const preferred = [...unique.values()].filter((photo) => !photo.preEdit);
-    const pool = (preferred.length ? preferred : [...unique.values()]).sort((left, right) => lengthlessScore(right) - lengthlessScore(left)).slice(0, 16);
+    const poolSource = category === "Balustrades" ? [...unique.values()] : (preferred.length ? preferred : [...unique.values()]);
+    const pool = poolSource.sort((left, right) => lengthlessScore(right) - lengthlessScore(left)).slice(0, 16);
     const looks = await Promise.all(pool.map(async (photo) => [photo.url, await inspectCategoryPhoto(photo.url)] as const));
     const lookByUrl = new Map(looks);
     const usable = pool.filter((photo) => (lookByUrl.get(photo.url)?.white || 0) < 0.62);
@@ -1116,6 +1118,6 @@ export async function airtableLengthlessNames() {
   return (rows || []).map((row) => {
     const fields = row.fields || {};
     const chosen = lengthlessRowPhotos(fields);
-    return { name: clean(fields.Name), photos: chosen.photos.length, preEdit: chosen.preEdit, files: chosen.photos.slice(0, 2).map((photo) => photo.filename) };
-  }).filter((row) => /mould|mold|scotia|architrave|bevel|weather|fascia|balustrade|round|trellis|house pile|pile/i.test(row.name));
+    return { name: clean(fields.Name), photos: chosen.photos.length, preEdit: chosen.preEdit, files: chosen.photos.slice(0, 2).map((photo) => photo.filename), urls: chosen.photos.slice(0, 2).map((photo) => photo.url) };
+  }).filter((row) => /mould|mold|scotia|architrave|bevel|weather|fascia|balustrade|round|trellis|house pile|pile|dressed/i.test(row.name));
 }

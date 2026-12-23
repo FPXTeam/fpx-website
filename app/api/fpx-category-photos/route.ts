@@ -4,7 +4,7 @@ import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
 export const revalidate = 300;
 
-const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v4"], { revalidate: 300 });
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v5"], { revalidate: 300 });
 
 export async function GET(request: Request) {
   if (new URL(request.url).searchParams.get("names") === "1") {
