@@ -49,7 +49,7 @@ const validBody = {
   categories: ["Structural / Framing", "Decking & Landscaping"],
   supplyRoute: "New Zealand delivery",
   forklift: "Yes",
-  truckAccess: "Truck and trailer",
+  truckAccess: "Truck and Trailer",
   notes: "We buy framing each month.",
   agreeTerms: true,
   agreeMarketing: false,
@@ -110,7 +110,9 @@ test("production creates business and person records", async () => {
   assert.equal(TERMS_FIELD.endsWith(" "), true);
   assert.equal(personFields["Agree to FPX T's and C's"], undefined);
   assert.equal(personFields["Forklift on site? (sign up)"], "Yes");
-  assert.equal(personFields["Truck access (sign up)"], "Truck and trailer");
+  assert.equal(personFields["Truck access (sign up)"], "Truck and Trailer");
+  assert.equal(personFields["Domestic user?"], "Yes");
+  assert.equal(personFields["Port of Discharge"], undefined);
   assert.equal(personFields["Business Address Text (Sign Up)"], "Hamilton");
   assert.equal(calls.filter((call) => call.url.startsWith("https://api.resend.com/")).length, 2);
 });
@@ -119,10 +121,60 @@ test("live field builders use the verified Airtable names", () => {
   const business = businessRecordFields(validBody);
   const person = peopleRecordFields(validBody, "recBIZ", "notes");
   assert.equal(business["Business Name"], "Test Timber Co");
+  assert.equal(business["Business User Role"], "Sourcing");
   assert.equal("Name" in business, false);
   assert.equal("Roles" in business, false);
   assert.equal("Address" in business, false);
   assert.deepEqual(person.Businesses, ["recBIZ"]);
+  assert.deepEqual(person["User Role"], ["Buyer"]);
   assert.equal(person[TERMS_FIELD], true);
   assert.equal(Object.keys(person).includes("Agree to FPX T's and C's / Policy "), true);
+  assert.equal(person["Forklift on site? (sign up)"], "Yes");
+  assert.equal(person["Truck access (sign up)"], "Truck and Trailer");
+  assert.equal(person["Domestic user?"], "Yes");
+});
+
+test("export applications omit forklift and truck and keep the port", async () => {
+  const exportBody = {
+    ...validBody,
+    supplyRoute: "Export",
+    forklift: "Yes",
+    truckAccess: "Truck and Trailer",
+    port: "Shanghai, China",
+    domesticUser: "No",
+  };
+  const preview = await post(exportBody);
+  assert.equal(preview.status, 200);
+  assert.deepEqual(await preview.json(), { ok: true, reference: "APP-PREVIEW", dryRun: true });
+
+  process.env.VERCEL_ENV = "production";
+  const res = await post(exportBody);
+  assert.equal(res.status, 200);
+  const person = calls.find((call) => call.url.includes("People") && call.method === "POST");
+  assert.ok(person);
+  const personFields = person.body.fields as Record<string, unknown>;
+  assert.equal(personFields["Domestic user?"], "No");
+  assert.equal(personFields["Port of Discharge"], "Shanghai, China");
+  assert.equal(personFields["Forklift on site? (sign up)"], undefined);
+  assert.equal(personFields["Truck access (sign up)"], undefined);
+});
+
+test("export validation does not require forklift or truck", async () => {
+  const res = await post({
+    ...validBody,
+    supplyRoute: "Export",
+    forklift: "",
+    truckAccess: "",
+    port: "Suva, Fiji",
+  });
+  assert.equal(res.status, 200);
+});
+
+test("domestic validation requires forklift and truck access", async () => {
+  const missingForklift = await post({ ...validBody, forklift: "" });
+  assert.equal(missingForklift.status, 400);
+  const missingTruck = await post({ ...validBody, truckAccess: "" });
+  assert.equal(missingTruck.status, 400);
+  const noForkliftTruck = await post({ ...validBody, forklift: "No", truckAccess: "Truck and Trailer" });
+  assert.equal(noForkliftTruck.status, 400);
 });

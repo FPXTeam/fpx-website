@@ -34,7 +34,24 @@
     if (choice !== 'Treated') return 'Not sure yet';
     var hazard = type && type !== 'Not sure' ? type : '';
     var finish = preservative && preservative !== 'Not sure' ? preservative : '';
-    return [hazard, finish].filter(Boolean).join(' ') || 'Treated';
+    if (hazard && finish) return hazard + ' ' + finish;
+    if (hazard) return hazard + ' (preservative not specified)';
+    if (finish) return finish;
+    return 'Treated';
+  }
+  var PROFILE_TYPES = ['D4S / Gauged', 'Tongue and groove (T&G)', 'TGV (Tongue, groove & V-joint)', 'Bevel-back weatherboard', 'Rusticated weatherboard', 'Shiplap', 'Decking (ribbed)', 'Decking (smooth)', 'Batten / bevelled', 'Fencing / picket', 'Other (describe)'];
+  function formatProfileLabel(item) {
+    if (!item || !item.addProfile) return '';
+    var type = String(item.profileType || '').trim();
+    var description = String(item.profileDescription || '').trim();
+    var label = type === 'Other (describe)' ? (description || 'Other') : type;
+    if (!label || label === 'Select profile type...') return '';
+    var finishedWidth = String(item.finishedWidth || '').trim();
+    var finishedThickness = String(item.finishedThickness || '').trim();
+    if (Number(finishedWidth) > 0 && Number(finishedThickness) > 0) {
+      return label + ' (finished ' + finishedWidth + 'x' + finishedThickness + ' mm)';
+    }
+    return label;
   }
   function unitLabel(unit, quantity) {
     var one = Number(quantity) === 1;
@@ -47,7 +64,7 @@
   function specLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
     var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
-    return [item.profile, grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', length].filter(Boolean).join(' · ');
+    return [item.profile, formatProfileLabel(item), grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', length].filter(Boolean).join(' · ');
   }
   function formatQuantity(quantity, unit) {
     var amount = String(quantity || '').trim();
@@ -61,7 +78,7 @@
   function receiptLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
     var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
-    var parts = [item.name, item.profile, grade, item.treatment, length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
+    var parts = [item.name, item.profile, formatProfileLabel(item), grade, item.treatment, length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
     return parts.filter(function (part, index) { return part !== parts[index - 1]; }).join(' · ');
   }
   function thumb(item) {
@@ -79,6 +96,11 @@
         profile: item.profile || '',
         width: item.width || parseSize(item.profile || '').width,
         thickness: item.thickness || parseSize(item.profile || '').thickness,
+        addProfile: Boolean(item.addProfile),
+        profileType: item.addProfile ? (item.profileType || '') : '',
+        profileDescription: item.addProfile ? (item.profileDescription || '') : '',
+        finishedWidth: item.addProfile ? (item.finishedWidth || '') : '',
+        finishedThickness: item.addProfile ? (item.finishedThickness || '') : '',
         grade: item.grade || '',
         treatment: item.treatment || '',
         treatmentChoice: item.treatmentChoice || '',
@@ -194,8 +216,18 @@
     var grade = draft.grade || 'Not sure yet';
     var knownGrades = ['Not sure yet', 'SG8', 'SG10', 'Merch', 'Box', 'No.1 / Cuttings', 'Clears', 'Seconds', 'Other'];
     var gradeChoice = knownGrades.indexOf(grade) === -1 && grade ? 'Other' : grade;
+    var addProfile = Boolean(draft.addProfile);
+    var profileType = addProfile ? (draft.profileType || '') : '';
+    var profileHidden = addProfile ? '' : ' hidden';
+    var describeHidden = addProfile && profileType === 'Other (describe)' ? '' : ' hidden';
     return '<div class="request-size-row"><div class="request-field"><label for="mar-width">Width (mm)*</label><input id="mar-width" inputmode="numeric" value="' + esc(width) + '"><p class="request-error" id="width-error" hidden></p></div>' +
       '<div class="request-field"><label for="mar-thickness">Thickness (mm)*</label><input id="mar-thickness" inputmode="numeric" value="' + esc(thickness) + '"><p class="request-error" id="thickness-error" hidden></p></div></div>' +
+      '<label class="request-profile-toggle"><input type="checkbox" id="mar-add-profile"' + (addProfile ? ' checked' : '') + '> Add profile</label>' +
+      '<div id="profile-fields"' + profileHidden + '>' +
+      '<div class="request-field"><label for="mar-profile-type">Profile type</label><select id="mar-profile-type"><option value="">Select profile type...</option>' + optionList(PROFILE_TYPES, profileType) + '</select><p class="request-hint">Optional. Leave blank if you are not sure.</p></div>' +
+      '<div class="request-field" id="profile-describe-wrap"' + describeHidden + '><label for="mar-profile-describe">Describe profile</label><input id="mar-profile-describe" value="' + esc(addProfile ? (draft.profileDescription || '') : '') + '" placeholder="e.g. half-lap, custom moulding"></div>' +
+      '<div class="request-size-row"><div class="request-field"><label for="mar-finished-width">Finished width (mm)</label><input id="mar-finished-width" inputmode="numeric" value="' + esc(addProfile ? (draft.finishedWidth || '') : '') + '" placeholder="Optional"><p class="request-error" id="finished-width-error" hidden></p></div>' +
+      '<div class="request-field"><label for="mar-finished-thickness">Finished thickness (mm)</label><input id="mar-finished-thickness" inputmode="numeric" value="' + esc(addProfile ? (draft.finishedThickness || '') : '') + '" placeholder="Optional"><p class="request-error" id="finished-thickness-error" hidden></p></div></div></div>' +
       '<div class="request-field"><label for="mar-treatment">Treatment</label><select id="mar-treatment">' + optionList(['Not sure yet', 'Untreated', 'Treated'], choice) + '</select></div>' +
       '<div id="treated-fields"' + treatedHidden + '><div class="request-field"><label for="mar-treatment-type">Treatment type</label><select id="mar-treatment-type">' + optionList(['Not sure', 'H1.2', 'H3.1', 'H3.2', 'H4', 'H5', 'H6'], draft.treatmentType || 'Not sure') + '</select></div>' +
       '<div class="request-field"><label for="mar-preservative">Preservative or colour</label><select id="mar-preservative">' + optionList(['Not sure', 'CCA', 'LOSP', 'Clear', 'MicroPro', 'ACQ', 'Boron'], draft.preservative || 'Not sure') + '</select></div></div>' +
@@ -221,6 +253,25 @@
   }
   function positiveSize(value) {
     return Number(value) > 0;
+  }
+  function setFieldErrorState(id, hasError) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('is-error', Boolean(hasError));
+    if (hasError) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  }
+  function clearProfileFields() {
+    var type = document.getElementById('mar-profile-type');
+    var describe = document.getElementById('mar-profile-describe');
+    var finishedWidth = document.getElementById('mar-finished-width');
+    var finishedThickness = document.getElementById('mar-finished-thickness');
+    if (type) type.value = '';
+    if (describe) describe.value = '';
+    if (finishedWidth) finishedWidth.value = '';
+    if (finishedThickness) finishedThickness.value = '';
+    var describeWrap = document.getElementById('profile-describe-wrap');
+    if (describeWrap) describeWrap.hidden = true;
   }
   function specSizeReady() {
     return positiveSize(fieldValue('mar-width')) && positiveSize(fieldValue('mar-thickness'));
@@ -253,12 +304,31 @@
     var thicknessError = document.getElementById('thickness-error');
     if (widthError) { widthError.hidden = widthOk; widthError.textContent = widthOk ? '' : 'Enter the width in mm.'; }
     if (thicknessError) { thicknessError.hidden = thicknessOk; thicknessError.textContent = thicknessOk ? '' : 'Enter the thickness in mm.'; }
+    setFieldErrorState('mar-width', !widthOk);
+    setFieldErrorState('mar-thickness', !thicknessOk);
     if (!widthOk || !thicknessOk) {
       showBanner(message || 'Enter width and thickness before adding this spec.');
       var focus = document.getElementById(widthOk ? 'mar-thickness' : 'mar-width');
       if (focus) { focus.focus({ preventScroll: true }); focus.scrollIntoView({ block: 'center' }); }
       return false;
     }
+    var addProfile = Boolean((document.getElementById('mar-add-profile') || {}).checked);
+    var finishedWidth = addProfile ? fieldValue('mar-finished-width') : '';
+    var finishedThickness = addProfile ? fieldValue('mar-finished-thickness') : '';
+    var finishedWidthOk = !finishedWidth || positiveSize(finishedWidth);
+    var finishedThicknessOk = !finishedThickness || positiveSize(finishedThickness);
+    var finishedWidthError = document.getElementById('finished-width-error');
+    var finishedThicknessError = document.getElementById('finished-thickness-error');
+    if (finishedWidthError) { finishedWidthError.hidden = finishedWidthOk; finishedWidthError.textContent = finishedWidthOk ? '' : 'Enter a finished width in mm, or leave it blank.'; }
+    if (finishedThicknessError) { finishedThicknessError.hidden = finishedThicknessOk; finishedThicknessError.textContent = finishedThicknessOk ? '' : 'Enter a finished thickness in mm, or leave it blank.'; }
+    setFieldErrorState('mar-finished-width', !finishedWidthOk);
+    setFieldErrorState('mar-finished-thickness', !finishedThicknessOk);
+    if (!finishedWidthOk || !finishedThicknessOk) {
+      showBanner('Enter finished sizes in mm, or leave them blank.');
+      return false;
+    }
+    var profileType = addProfile ? fieldValue('mar-profile-type') : '';
+    var profileDescription = addProfile && profileType === 'Other (describe)' ? fieldValue('mar-profile-describe') : '';
     var choice = fieldValue('mar-treatment') || 'Not sure yet';
     var gradeChoice = fieldValue('mar-grade') || 'Not sure yet';
     var grade = gradeChoice === 'Other' ? (fieldValue('mar-grade-other') || 'Other') : gradeChoice;
@@ -272,6 +342,11 @@
       profile: size,
       width: width,
       thickness: thickness,
+      addProfile: addProfile,
+      profileType: profileType,
+      profileDescription: profileDescription,
+      finishedWidth: finishedWidth,
+      finishedThickness: finishedThickness,
       grade: grade,
       treatmentChoice: choice,
       treatmentType: choice === 'Treated' ? fieldValue('mar-treatment-type') : '',
@@ -337,7 +412,35 @@
     });
     ['mar-width', 'mar-thickness'].forEach(function (id) {
       var input = document.getElementById(id);
-      if (input) input.addEventListener('input', syncFooterHelper);
+      if (input) input.addEventListener('input', function () {
+        setFieldErrorState(id, false);
+        var error = document.getElementById(id === 'mar-width' ? 'width-error' : 'thickness-error');
+        if (error) { error.hidden = true; error.textContent = ''; }
+        syncFooterHelper();
+      });
+    });
+    var addProfile = document.getElementById('mar-add-profile');
+    if (addProfile) addProfile.addEventListener('change', function () {
+      var fields = document.getElementById('profile-fields');
+      if (fields) fields.hidden = !addProfile.checked;
+      if (!addProfile.checked) clearProfileFields();
+    });
+    var profileType = document.getElementById('mar-profile-type');
+    if (profileType) profileType.addEventListener('change', function () {
+      var describeWrap = document.getElementById('profile-describe-wrap');
+      if (describeWrap) describeWrap.hidden = profileType.value !== 'Other (describe)';
+      if (profileType.value !== 'Other (describe)') {
+        var describe = document.getElementById('mar-profile-describe');
+        if (describe) describe.value = '';
+      }
+    });
+    ['mar-finished-width', 'mar-finished-thickness'].forEach(function (id) {
+      var input = document.getElementById(id);
+      if (input) input.addEventListener('input', function () {
+        setFieldErrorState(id, false);
+        var error = document.getElementById(id === 'mar-finished-width' ? 'finished-width-error' : 'finished-thickness-error');
+        if (error) { error.hidden = true; error.textContent = ''; }
+      });
     });
     var grade = document.getElementById('mar-grade');
     if (grade) grade.addEventListener('change', function () {
@@ -622,7 +725,7 @@
     var payload = {
       website: (form.elements.website && form.elements.website.value) || '',
       lines: items.map(function (item) {
-        return { productId: item.productId, name: item.name, productType: item.productType, profile: item.profile, grade: item.grade, treatment: item.treatment, length: item.length, quantity: item.quantity, unit: item.unit, notes: item.notes };
+        return { productId: item.productId, name: item.name, productType: item.productType, profile: item.profile, profileLabel: formatProfileLabel(item), addProfile: Boolean(item.addProfile), profileType: item.addProfile ? (item.profileType || '') : '', profileDescription: item.addProfile ? (item.profileDescription || '') : '', finishedWidth: item.addProfile ? (item.finishedWidth || '') : '', finishedThickness: item.addProfile ? (item.finishedThickness || '') : '', grade: item.grade, treatment: item.treatment, length: item.length, quantity: item.quantity, unit: item.unit, notes: item.notes };
       }),
       items: items,
       firstName: data.firstName,

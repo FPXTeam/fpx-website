@@ -30,6 +30,9 @@ test("continue can save an open spec instead of failing silently", () => {
   assert.match(requestJs, /Enter a width and thickness to continue\./);
   assert.match(requestJs, /Width \(mm\)/);
   assert.match(requestJs, /treated-fields/);
+  assert.match(requestJs, /Add profile/);
+  assert.match(requestJs, /Tongue and groove \(T&G\)/);
+  assert.match(requestJs, /clearProfileFields/);
 });
 
 test("domestic delivery does not prefill an export port", () => {
@@ -39,4 +42,6 @@ test("domestic delivery does not prefill an export port", () => {
   assert.match(requestJs, /saved\.supplyRoute === 'Export' \? saved\.destinationPort : ''/);
   assert.match(tradeJs, /data-port-field hidden/);
   assert.match(tradeJs, /route === 'Export' \|\| route === 'Both'/);
+  assert.match(tradeJs, /No forklift: HIAB delivery or collection is required\./);
+  assert.match(tradeJs, /Port of discharge/);
 });

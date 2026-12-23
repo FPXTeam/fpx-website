@@ -19,6 +19,7 @@ export function formatRequestLine(item: {
   name?: string;
   productType?: string;
   profile?: string;
+  profileLabel?: string;
   grade?: string;
   treatment?: string;
   length?: string;
@@ -29,7 +30,7 @@ export function formatRequestLine(item: {
 }): string {
   const name = String(item.name || item.productType || item.profile || "Timber").trim();
   const length = String(item.length || item.lengths || "").trim();
-  const parts = [name, item.profile, item.grade, item.treatment, length && length !== "Random lengths" ? length : "Length: not specified", formatQuantity(item.quantity, item.unit), item.notes]
+  const parts = [name, item.profile, item.profileLabel, item.grade, item.treatment, length && length !== "Random lengths" ? length : "Length: not specified", formatQuantity(item.quantity, item.unit), item.notes]
     .map((value) => String(value || "").trim())
     .filter(Boolean);
   return parts.filter((part, index) => part !== parts[index - 1]).join(" | ");

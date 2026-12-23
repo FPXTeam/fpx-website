@@ -72,8 +72,19 @@ export async function POST(request: Request) {
   if (!categories.length) return NextResponse.json({ error: "Please choose at least one timber category." }, { status: 400 });
   if (!supplyRoute) return NextResponse.json({ error: "Please choose a supply route." }, { status: 400 });
   if (!agreeTerms) return NextResponse.json({ error: "Please agree to the FPX terms and privacy policy." }, { status: 400 });
-  if ((supplyRoute === "Export" || supplyRoute === "Both") && !clean(body.port)) {
-    return NextResponse.json({ error: "Please add an export destination port." }, { status: 400 });
+  const domestic = supplyRoute === "New Zealand delivery" || supplyRoute === "Both";
+  const exportRoute = supplyRoute === "Export" || supplyRoute === "Both";
+  if (domestic && !clean(body.forklift)) {
+    return NextResponse.json({ error: "Please confirm whether a forklift is available." }, { status: 400 });
+  }
+  if (domestic && !clean(body.truckAccess)) {
+    return NextResponse.json({ error: "Please choose a truck access option." }, { status: 400 });
+  }
+  if (domestic && clean(body.forklift) === "No" && !["Hiab", "Collection"].includes(clean(body.truckAccess))) {
+    return NextResponse.json({ error: "No forklift: HIAB delivery or collection is required." }, { status: 400 });
+  }
+  if (exportRoute && !clean(body.port)) {
+    return NextResponse.json({ error: "Please add a port of discharge." }, { status: 400 });
   }
 
   if (!websiteWritesAllowed(email)) {
@@ -92,9 +103,10 @@ export async function POST(request: Request) {
     `Company type: ${businessType}`,
     `Timber categories: ${categories.join(", ")}`,
     `Supply route: ${supplyRoute}`,
-    `Forklift on site: ${clean(body.forklift, "Not supplied")}`,
-    `Truck access: ${clean(body.truckAccess, "Not supplied")}`,
-    clean(body.port) ? `Export destination port: ${clean(body.port)}` : "",
+    `Domestic user?: ${supplyRoute === "Export" ? "No" : "Yes"}`,
+    supplyRoute === "Export" ? "" : `Forklift on site: ${clean(body.forklift, "Not supplied")}`,
+    supplyRoute === "Export" ? "" : `Truck access: ${clean(body.truckAccess, "Not supplied")}`,
+    supplyRoute === "New Zealand delivery" ? "" : (clean(body.port) ? `Port of discharge: ${clean(body.port)}` : ""),
     requestReference ? `From website request ${requestReference}` : "",
     clean(body.notes),
   ].filter(Boolean).join("\n");

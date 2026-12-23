@@ -15,8 +15,24 @@
     'Builder, contractor or end user',
     'Processor or manufacturer',
     'Export buyer',
+    'Importer',
     'Other'
   ];
+  var FULL_TRUCK_OPTIONS = ['Truck and Trailer', 'Truck (rigid)', 'Hiab', 'Collection', 'Not sure'];
+  var NO_FORKLIFT_TRUCK_OPTIONS = ['Hiab', 'Collection'];
+
+  function isExportBuyer(type) {
+    return type === 'Export buyer' || type === 'Importer';
+  }
+  function normalizeTruck(value) {
+    if (value === 'Truck and trailer' || value === 'Standard delivery') return value === 'Standard delivery' ? 'Truck (rigid)' : 'Truck and Trailer';
+    if (value === 'Truck') return 'Truck (rigid)';
+    if (value === 'HIAB' || value === 'HIAB delivery') return 'Hiab';
+    return value || '';
+  }
+  function truckOptionsFor(forklift) {
+    return forklift === 'No' ? NO_FORKLIFT_TRUCK_OPTIONS : FULL_TRUCK_OPTIONS;
+  }
 
   function field(name, label, type, required, value) {
     var id = 'ta-' + name + '-' + Math.random().toString(36).slice(2, 7);
@@ -33,6 +49,8 @@
       ? '<p class="trade-prefill">Pre-filled from your request ' + reference + '</p>'
       : '';
     var typeDefault = prefill.businessType || (prefill.supplyRoute === 'Export' ? 'Export buyer' : '');
+    var routeDefault = prefill.supplyRoute || (isExportBuyer(typeDefault) ? 'Export' : 'New Zealand delivery');
+    var truckDefault = normalizeTruck(prefill.truckAccess);
     target.innerHTML = '<form class="trade-form" novalidate>' +
       '<input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
       '<input type="hidden" name="requestReference" value="' + String(reference).replace(/"/g, '') + '">' +
@@ -61,23 +79,21 @@
       '<section class="trade-section"><h3><span class="trade-num">05</span>Supply and delivery</h3>' +
       '<div class="request-field"><label>Supply route</label><div class="request-tiles">' +
       ['New Zealand delivery', 'Export', 'Both'].map(function (route) {
-        var checked = (prefill.supplyRoute || 'New Zealand delivery') === route || (prefill.supplyRoute === 'New Zealand delivery' && route === 'New Zealand delivery');
-        if (!prefill.supplyRoute && route === 'New Zealand delivery') checked = true;
-        return '<label><input type="radio" name="supplyRoute" value="' + route + '"' + (checked ? ' checked' : '') + '> ' + route + '</label>';
+        return '<label><input type="radio" name="supplyRoute" value="' + route + '"' + (routeDefault === route ? ' checked' : '') + '> ' + route + '</label>';
       }).join('') +
       '</div></div>' +
-      '<div class="request-field"><label>Forklift on site</label><div class="request-tiles">' +
+      '<div data-domestic-fields>' +
+      '<div class="request-field"><label>Forklift on site?</label><div class="request-tiles">' +
       ['Yes', 'No', 'Not sure'].map(function (value) {
         return '<label><input type="radio" name="forklift" value="' + value + '"' + ((prefill.forklift || '') === value ? ' checked' : '') + '> ' + value + '</label>';
       }).join('') +
-      '</div></div>' +
-      '<div class="request-field"><label>Truck access</label><div class="request-tiles">' +
-      ['Truck and trailer', 'Truck (rigid)', 'Not sure'].map(function (value) {
-        var mapped = prefill.truckAccess === 'Standard delivery' ? 'Truck (rigid)' : prefill.truckAccess;
-        return '<label><input type="radio" name="truckAccess" value="' + value + '"' + ((mapped || '') === value ? ' checked' : '') + '> ' + value + '</label>';
+      '</div><p class="request-error" data-error-for="forklift" hidden></p></div>' +
+      '<div class="request-field"><label>Truck access</label><div class="request-tiles" data-truck-options>' +
+      FULL_TRUCK_OPTIONS.map(function (value) {
+        return '<label data-truck-option="' + value + '"><input type="radio" name="truckAccess" value="' + value + '"' + (truckDefault === value ? ' checked' : '') + '> ' + value + '</label>';
       }).join('') +
-      '</div></div>' +
-      '<div class="request-field" data-port-field hidden><label for="ta-port">Export destination port</label><input id="ta-port" name="port" value="' + String((prefill.supplyRoute === 'Export' || prefill.supplyRoute === 'Both') ? (prefill.port || '') : '').replace(/"/g, '&quot;') + '" placeholder="Search a port or country"><p class="request-error" data-error-for="port" hidden></p></div>' +
+      '</div><p class="request-hint" data-no-forklift-note hidden>No forklift: HIAB delivery or collection is required.</p><p class="request-error" data-error-for="truckAccess" hidden></p></div></div>' +
+      '<div class="request-field" data-port-field hidden><label for="ta-port">Port of discharge</label><input id="ta-port" name="port" value="' + String((routeDefault === 'Export' || routeDefault === 'Both') ? (prefill.port || '') : '').replace(/"/g, '&quot;') + '" placeholder="Search a port or country"><p class="request-hint" data-export-note>FPX will review container, shipping and documentation requirements with you.</p><p class="request-error" data-error-for="port" hidden></p></div>' +
       '</section>' +
       '<section class="trade-section"><h3><span class="trade-num">06</span>Terms and request access</h3>' +
       '<div class="trade-checks">' +
@@ -91,15 +107,62 @@
       '</section></form>';
 
     var form = target.querySelector('form');
-    var syncPort = function () {
-      var route = (form.querySelector('input[name="supplyRoute"]:checked') || {}).value;
+    function currentRoute() {
+      return (form.querySelector('input[name="supplyRoute"]:checked') || {}).value || 'New Zealand delivery';
+    }
+    function currentForklift() {
+      return (form.querySelector('input[name="forklift"]:checked') || {}).value || '';
+    }
+    function clearRadios(name) {
+      form.querySelectorAll('input[name="' + name + '"]').forEach(function (input) { input.checked = false; });
+    }
+    function renderTruckOptions() {
+      var allowed = truckOptionsFor(currentForklift());
+      var selected = (form.querySelector('input[name="truckAccess"]:checked') || {}).value || '';
+      form.querySelectorAll('[data-truck-option]').forEach(function (label) {
+        var value = label.getAttribute('data-truck-option');
+        var show = allowed.indexOf(value) !== -1;
+        label.hidden = !show;
+        var input = label.querySelector('input');
+        if (input && !show) input.checked = false;
+      });
+      if (selected && allowed.indexOf(selected) === -1) clearRadios('truckAccess');
+      var note = form.querySelector('[data-no-forklift-note]');
+      if (note) note.hidden = currentForklift() !== 'No';
+    }
+    function syncSupply() {
+      var route = currentRoute();
+      var domestic = route === 'New Zealand delivery' || route === 'Both';
+      var exportRoute = route === 'Export' || route === 'Both';
+      var domesticFields = form.querySelector('[data-domestic-fields]');
       var portField = form.querySelector('[data-port-field]');
-      if (portField) portField.hidden = !(route === 'Export' || route === 'Both');
-    };
+      var portInput = form.querySelector('input[name="port"]');
+      if (domesticFields) domesticFields.hidden = !domestic;
+      if (portField) portField.hidden = !exportRoute;
+      if (!domestic) {
+        clearRadios('forklift');
+        clearRadios('truckAccess');
+      }
+      if (!exportRoute && portInput) portInput.value = '';
+      renderTruckOptions();
+    }
     form.querySelectorAll('input[name="supplyRoute"]').forEach(function (input) {
-      input.addEventListener('change', syncPort);
+      input.addEventListener('change', syncSupply);
     });
-    syncPort();
+    form.querySelectorAll('input[name="forklift"]').forEach(function (input) {
+      input.addEventListener('change', renderTruckOptions);
+    });
+    form.querySelectorAll('input[name="businessType"]').forEach(function (input) {
+      input.addEventListener('change', function () {
+        if (!isExportBuyer(input.value)) return;
+        var exportRoute = form.querySelector('input[name="supplyRoute"][value="Export"]');
+        if (exportRoute && currentRoute() === 'New Zealand delivery') {
+          exportRoute.checked = true;
+          syncSupply();
+        }
+      });
+    });
+    syncSupply();
 
     function setError(name, text) {
       var node = form.querySelector('[data-error-for="' + name + '"]');
@@ -115,10 +178,19 @@
       setError('businessName', payload.businessName ? '' : 'Enter your business name.');
       setError('businessType', payload.businessType ? '' : 'Choose a company type.');
       setError('categories', payload.categories.length ? '' : 'Choose at least one timber category.');
-      setError('port', (payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both') && !payload.port ? 'Add an export destination port.' : '');
+      var domestic = payload.supplyRoute === 'New Zealand delivery' || payload.supplyRoute === 'Both';
+      var exportRoute = payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both';
+      setError('forklift', domestic && !payload.forklift ? 'Confirm whether a forklift is available.' : '');
+      setError('truckAccess', domestic && !payload.truckAccess ? 'Choose a truck access option.' : '');
+      setError('port', exportRoute && !payload.port ? 'Add a port of discharge.' : '');
       setError('agreeTerms', payload.agreeTerms ? '' : 'Agree to the FPX terms and privacy policy.');
       if (!payload.firstName || !payload.lastName || !/^\S+@\S+\.\S+$/.test(payload.email) || !payload.businessName || !payload.businessType || !payload.categories.length || !payload.agreeTerms) ok = false;
-      if ((payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both') && !payload.port) ok = false;
+      if (domestic && (!payload.forklift || !payload.truckAccess)) ok = false;
+      if (domestic && payload.forklift === 'No' && NO_FORKLIFT_TRUCK_OPTIONS.indexOf(payload.truckAccess) === -1) {
+        setError('truckAccess', 'No forklift: HIAB delivery or collection is required.');
+        ok = false;
+      }
+      if (exportRoute && !payload.port) ok = false;
       return ok;
     }
 
@@ -137,9 +209,10 @@
         businessType: String(data.get('businessType') || ''),
         categories: data.getAll('categories'),
         supplyRoute: String(data.get('supplyRoute') || ''),
-        forklift: String(data.get('forklift') || ''),
-        truckAccess: String(data.get('truckAccess') || ''),
-        port: String(data.get('port') || '').trim(),
+        forklift: (String(data.get('supplyRoute') || '') === 'Export') ? '' : String(data.get('forklift') || ''),
+        truckAccess: (String(data.get('supplyRoute') || '') === 'Export') ? '' : String(data.get('truckAccess') || ''),
+        port: (String(data.get('supplyRoute') || '') === 'New Zealand delivery') ? '' : String(data.get('port') || '').trim(),
+        domesticUser: String(data.get('supplyRoute') || '') === 'Export' ? 'No' : 'Yes',
         notes: String(data.get('notes') || '').trim(),
         agreeTerms: data.get('agreeTerms') === 'on',
         agreeMarketing: data.get('agreeMarketing') === 'on',

@@ -20,4 +20,8 @@ test("receipt lines keep the full product spec", () => {
     formatRequestLine({ name: "100x50", profile: "100x50", treatment: "Untreated", length: "Random lengths", quantity: 1, unit: "Packets" }),
     "100x50 | Untreated | Length: not specified | 1 Packet",
   );
+  assert.equal(
+    formatRequestLine({ name: "150x25", profile: "150x25", profileLabel: "Tongue and groove (T&G) (finished 135x19 mm)", treatment: "H3.2 CCA", length: "Random lengths", quantity: 1, unit: "Packets" }),
+    "150x25 | Tongue and groove (T&G) (finished 135x19 mm) | H3.2 CCA | Length: not specified | 1 Packet",
+  );
 });

@@ -32,7 +32,9 @@ export function peopleRecordFields(body: Record<string, unknown>, businessId: st
     [TERMS_FIELD]: true,
     "Agree to marketing emails": body.agreeMarketing === true,
     "Notes (onboarding)": notes,
-    ...(clean(body.forklift) ? { "Forklift on site? (sign up)": clean(body.forklift) } : {}),
-    ...(clean(body.truckAccess) ? { "Truck access (sign up)": clean(body.truckAccess) } : {}),
+    "Domestic user?": clean(body.supplyRoute) === "Export" ? "No" : "Yes",
+    ...(clean(body.supplyRoute) !== "Export" && clean(body.forklift) ? { "Forklift on site? (sign up)": clean(body.forklift) } : {}),
+    ...(clean(body.supplyRoute) !== "Export" && clean(body.truckAccess) ? { "Truck access (sign up)": clean(body.truckAccess) } : {}),
+    ...(clean(body.supplyRoute) !== "New Zealand delivery" && clean(body.port) ? { "Port of Discharge": clean(body.port) } : {}),
   };
 }

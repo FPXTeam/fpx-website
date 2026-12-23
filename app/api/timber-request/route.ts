@@ -8,6 +8,7 @@ type RequestLine = {
   productType?: string;
   name?: string;
   profile?: string;
+  profileLabel?: string;
   grade?: string;
   treatment?: string;
   lengths?: string;
