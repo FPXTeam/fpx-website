@@ -4,8 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { productGroups, Eyebrow, AppButtons } from "./master-shared";
-import { CategoryScroller } from "./category-scroller";
-import "./category-scroller.css";
 
 const rawMain="/images";
 
@@ -59,14 +57,14 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
   "building-construction":{
     title:"Building & Construction",
     description:"Structural, building, finishing and specialist construction timber for commercial projects across New Zealand.",
-    hero:`${rawMain}/category-structural-timber.webp`,
+    hero:`${rawMain}/Construction1.png`,
     heroImages:[
-      `${rawMain}/category-structural-timber.webp`,
-      "product-groups/building-construction/building-roof-framing.png",
-      "product-groups/building-construction/building-symmetrical-framing.png",
+      `${rawMain}/Construction1.png`,
+      `${rawMain}/Construction2.png`,
       `${rawMain}/Construction3.png`,
-      `${rawMain}/ConstructionUse1.png`,
-      `${rawMain}/stock-sawn-timber.webp`
+      `${rawMain}/Construction4.png`,
+      `${rawMain}/Construction5.png`,
+      `${rawMain}/Construction6.png`
     ],
     applications:[
       "product-groups/building-construction/building-roof-framing.png",
@@ -77,18 +75,18 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
       `${rawMain}/ConstructionUse3.png`
     ],
     gallery:[],
-    categories:["Structural (Stress Graded)","Ceiling Batten","Mouldings","Fascia","Weatherboard","Kickboards"],
+    categories:["Structural (Stress Graded)","Weatherboard","House Piles","Mouldings","Balustrades","Ceiling Batten","Fascia","Kickboards"],
     note:"A broad construction timber range covering structural requirements, finishing timber and specialist site applications."
   },
   "outdoor-landscaping":{
     title:"Outdoor & Landscaping",
     description:"Treated and purpose-made timber for fencing, retaining, landscaping and outdoor construction across New Zealand.",
-    hero:`${rawMain}/category-outdoor-timber.webp`,
+    hero:`${rawMain}/Outdoor1.png`,
     heroImages:[
-      `${rawMain}/category-outdoor-timber.webp`,
-      `${rawMain}/category-treated-timber.webp`,
-      "product-groups/outdoor-landscaping/outdoor-slat-fence.png",
-      `${rawMain}/Outdoor and landscaping3.png`
+      `${rawMain}/Outdoor1.png`,
+      `${rawMain}/Outdoor2.png`,
+      `${rawMain}/Outdoor3.png`,
+      `${rawMain}/Outdoor4.png`
     ],
     applications:[
       "product-groups/outdoor-landscaping/outdoor-slat-fence.png",
@@ -98,7 +96,7 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
       `${rawMain}/OutdoorUse1.png`
     ],
     gallery:[],
-    categories:["Retaining","Posts","Decking","Rails","Palings","Fencing","Pegs","House Piles","Roundwood","Sleepers, Squares and Beams","Balustrades","Screening","Trellis Batten"],
+    categories:["Decking","Fencing","Retaining","Posts","Palings","Pegs","Rails","Roundwood","Screening","Sleepers, Squares and Beams","Trellis Batten"],
     note:"The outdoor and landscaping timber range supports fencing, decking, retaining structures and larger outdoor works."
   },
   "dunnage":{
@@ -244,23 +242,21 @@ export function ProductGroupPage({slug}:{slug:string}){
 
   return <>
     <section className="pg-hero">
-      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Sign up for a trade account</a>{/* eslint-disable-next-line @next/next/no-html-link-for-pages */}<a href="/make-a-request" className="m-btn m-btn-ghost">Make a Request</a></div></div>
+      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="ap-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="ap-button ap-button-green">Open a trade account</a><a href="/make-a-request" className="ap-button ap-button-line">Make a request</a></div></div>
       <ProductHeroMedia group={group}/>
     </section>
 
     <section className="pg-summary">
       <article><small>WHAT IT IS</small><p>{group.description}</p></article>
       <article><small>WHO IT IS FOR</small><p>FPX sources this timber for {audience} across New Zealand.</p></article>
-      <article><small>HOW TO SOURCE IT</small><p>Send a request with the grade, dimensions, treatment, quantity and timing you know. Approved trade accounts can also see live stock in FPX.</p></article>
+      <article><small>HOW TO SOURCE IT</small><p>Browse current stock or submit a request with the grade, dimensions, treatment, quantity and timing you know. If the exact timber is not shown, FPX can source suitable options beyond listed stock.</p></article>
     </section>
 
     {group.applications?.length?<CommonApplications group={group}/>:<section className={`pg-gallery ${group.gallery.length===2?"is-two":""}`}>{group.gallery.map(image=><figure key={image}><Image src={`/images/${image}`} alt={productImageAlt(group.title,image)} width={1400} height={1000} sizes="(max-width: 800px) 100vw, 33vw"/></figure>)}</section>}
 
     <section className="pg-catalogue">
-      <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{slug==="building-construction"||slug==="outdoor-landscaping"?"Explore the range.":group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>Explore some of the categories that can be found on FPX. Open a public page, or make a request.</p></div>
-      {slug==="building-construction"||slug==="outdoor-landscaping"
-        ? <CategoryScroller group={slug}/>
-        : <div className="pg-category-list">{group.categories.map((category,i)=><div key={category}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>}
+      <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>{group.note}</p></div>
+      <div className="pg-category-list">{group.categories.map((category,i)=><div key={category}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>
     </section>
 
     {group.examples&&<section className="pg-examples"><div><Eyebrow>{slug==="manufacturing"?"EXAMPLES ACROSS THE RANGE":"TYPICAL APPLICATIONS"}</Eyebrow><h2>{slug==="manufacturing"?"Breadth without the specification overload.":"Built around practical transport needs."}</h2></div><div>{group.examples.map(item=><span key={item}>{item}</span>)}</div></section>}
@@ -269,7 +265,7 @@ export function ProductGroupPage({slug}:{slug:string}){
       {relatedGuidance[slug].map(([label,title,href])=><article key={href}><small>{label}</small><p><Link href={href}>{title}</Link></p></article>)}
     </section>
 
-    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Submit a timber request on this website, or sign in to an approved trade account for live listings. The range shown here introduces possible applications.</p></div><AppButtons/></section>
+    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Browse current stock or submit a timber request in FPX. The range shown here introduces possible applications; individual listings and availability are shown in FPX.</p></div><div className="ap-actions"><a className="ap-button ap-button-green" href="https://app.fpx.nz/sourcing-sign-up">Open a trade account</a><a className="ap-button ap-button-line" href="/make-a-request">Make a request</a></div></section>
   </>;
 }
 

@@ -26,7 +26,7 @@ export function MasterInnerPage({slug,group="",category=""}:{slug:string;group?:
   useParallax(slug);
   useSiteMotion(slug);
   let body:React.ReactNode;
-  if(slug==="products")body=<GeorgeTimberPage group={group} category={category}/>;
+  if(slug==="products"||slug==="timber")body=<GeorgeTimberPage group={group} category={category}/>;
   else if(hasProductGroup(slug))body=<ProductGroupPage slug={slug}/>;
   else if(slug==="source-timber")body=<GeorgeSourcingPage/>;
   else if(slug==="how-fpx-works")body=<HowPage/>;

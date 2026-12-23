@@ -60,7 +60,7 @@ const articleCitations:Record<string,string[]> = {
 };
 
 const pageMeta: Record<MasterPage, PageMeta> = {
-  timber: { title: "New Zealand Timber Products", description: "Browse FPX products and check current listings, or submit a specific grade or product requirement for FPX to source.", canonical: "/products" },
+  timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
   products: { title: "New Zealand Timber Products", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
@@ -134,7 +134,7 @@ function breadcrumbSchema(slug: string) {
   const data = pageMeta[slug as MasterPage];
   const path = data.canonical ?? `/${slug}`;
   const parent = ["manufacturing","building-construction","outdoor-landscaping","dunnage"].includes(slug)
-    ? [{ name: "Products", item: `${siteUrl}/products` }]
+    ? [{ name: "Timber Range", item: `${siteUrl}/timber` }]
     : ["timber-growth-rings","the-science-of-kiln-drying"].includes(slug)
       ? [{ name: "FPX Insights", item: `${siteUrl}/industry-insights` }]
       : [];
@@ -264,13 +264,8 @@ function pageSchema(slug: string) {
 
 const legacyRedirects: Record<string,string> = {
   "source-timber": "/how-fpx-works",
-  "timber": "/products",
   "industry-resources": "/industry-insights",
   "faq": "/frequently-asked-questions",
-  "manufacturing": "/products?group=manufacturing",
-  "building-construction": "/products?group=building-construction",
-  "outdoor-landscaping": "/products?group=outdoor-landscaping",
-  "dunnage": "/products?group=dunnage",
 };
 
 const contentSlug: Record<string,string> = {
