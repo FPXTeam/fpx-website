@@ -975,9 +975,11 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   const categories: CategoryPhoto[] = [];
   for (const [category, photos] of candidates) {
     const ranked = [...photos].sort((left, right) => categoryPhotoScore(right, visuals.get(right.url)) - categoryPhotoScore(left, visuals.get(left.url)));
-    const choice = ranked[0];
+    const timberPhotos = ranked.filter((item) => (visuals.get(item.url)?.components || 0) < 4);
+    const shown = timberPhotos.length ? timberPhotos : ranked;
+    const choice = shown[0];
     if (!choice) continue;
-    categories.push({ category, photo: choice.url, photos: ranked.map((item) => item.url), photoSource: "pieces" });
+    categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "pieces" });
   }
   return { configured: true, categories };
 }
