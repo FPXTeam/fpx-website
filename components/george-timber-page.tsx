@@ -28,7 +28,7 @@ export function GeorgeTimberPage({ group = "", category = "" }: { group?: string
   void group;
   void category;
   return <>
-    <section className="ap-hero">
+    <section className="ap-hero ap-hero-timber">
       <Image src="/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png" alt="" fill sizes="100vw" priority className="ap-hero-image"/>
       <div className="ap-container ap-hero-content">
         <p className="ap-eyebrow">TIMBER RANGE</p>
