@@ -28,6 +28,19 @@
   function specLine(item) {
     return [item.profile, item.grade, item.treatment, item.length].filter(Boolean).join(' · ');
   }
+  function formatQuantity(quantity, unit) {
+    var amount = String(quantity || '').trim();
+    var rawUnit = String(unit || '').trim();
+    var singular = { Packets: 'Packet', Pieces: 'Piece', Loads: 'Load', Lengths: 'Length' };
+    if (!amount && !rawUnit) return 'To confirm';
+    if (!rawUnit) return amount || 'To confirm';
+    var label = Number(amount) === 1 ? (singular[rawUnit] || rawUnit) : rawUnit;
+    return amount ? amount + ' ' + label : label;
+  }
+  function receiptLine(item) {
+    var parts = [item.name, item.profile, item.grade, item.treatment, item.length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
+    return parts.filter(function (part, index) { return part !== parts[index - 1]; }).join(' · ');
+  }
   function thumb(item) {
     if (item.photo) return '<img class="request-thumb" src="' + esc(item.photo) + '" alt="">';
     return '<span class="request-thumb">FPX</span>';
@@ -119,14 +132,14 @@
         '<div class="request-item-main"><b>' + esc(item.name) + '</b><div>' + esc(specLine(item)) + '</div><span class="request-chip">' + (item.kind === 'product' ? 'FPX product' : 'Custom spec') + '</span>' +
         '<div class="request-item-controls"><input aria-label="Quantity for ' + esc(item.name) + '" data-qty="' + index + '" type="number" min="1" value="' + esc(item.quantity) + '"><select aria-label="Unit for ' + esc(item.name) + '" data-unit="' + index + '">' +
         ['Packets','m³','LM','Pieces','Loads'].map(function (unit) { return '<option' + (item.unit === unit ? ' selected' : '') + '>' + unit + '</option>'; }).join('') +
-        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + ' <button type="button" data-edit="' + index + '">Edit</button></div>' +
-        '<button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div></div>';
+        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + '</div>' +
+        '<div class="request-item-actions"><button type="button" class="request-edit" data-edit="' + index + '">Edit</button><button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div></div></div>';
     }).join('');
   }
 
   function builderHtml() {
     if (!builderOpen) {
-      return '<button type="button" class="request-card" id="open-spec-card" style="width:100%;text-align:left;cursor:pointer"><b>Can\'t find it? Build a spec</b><p>Describe the size, grade, treatment and length.</p></button>';
+      return '<button type="button" class="request-card request-spec-card" id="open-spec-card"><span><b>Can\'t find it? Build a spec</b><p>Describe the size, grade, treatment and length.</p></span><span class="request-spec-chevron" aria-hidden="true">›</span></button>';
     }
     var selectedHtml = selected ? '<div class="request-card" id="selected-product"><div style="display:flex;gap:10px">' + thumb(selected) + '<div><span class="request-chip">Selected product</span><b>' + esc(selected.name) + '</b><div>' + esc(specLine(selected)) + '</div><button type="button" id="change-product">Change</button></div></div>' +
       qtyFields('sel') + '<div style="display:flex;gap:8px"><button type="button" class="request-secondary" id="clear-builder">Clear</button><button type="button" class="request-dark" id="add-selected">+ Add to request</button></div></div>' : '';
@@ -344,14 +357,18 @@
     var reference = saved.reference || 'REQ-PREVIEW';
     body.innerHTML = '<section class="request-card request-success"><span class="request-check">✓</span><div><h3>Request received</h3><p>Request reference ' + esc(reference) + '</p>' +
       (saved.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') +
-      '<ul>' + items.map(function (item) { return '<li>' + esc(item.name) + ' · ' + esc(item.quantity) + ' ' + esc(item.unit) + '</li>'; }).join('') + '</ul>' +
+      '<ul>' + items.map(function (item) { return '<li>' + esc(receiptLine(item)) + '</li>'; }).join('') + '</ul>' +
       '<p>' + (saved.buyerConfirmationSent ? 'A confirmation email is on its way to ' + esc(saved.email) + '.' : 'FPX will follow up using the details you entered.') + '</p></div></section>' +
-      '<section class="request-card" id="request-signup-nudge"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p>' +
-      '<div class="request-done-actions" id="request-done-actions"><button type="button" class="request-secondary" id="start-another">Start another request</button><button type="button" class="request-secondary" id="not-now">Not now</button><p class="request-signin">Already have a trade account? <a href="https://app.fpx.nz/sign-in">Sign in</a></p></div></section>';
+      '<section class="request-card" id="request-signup-nudge"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p></section>';
     footer.innerHTML = '';
     footer.hidden = true;
     var host = document.getElementById('request-signup-host');
+    var slot = document.getElementById('request-done-actions-slot');
     if (host) host.hidden = false;
+    if (slot) {
+      slot.hidden = false;
+      slot.innerHTML = '<div class="request-done-actions" id="request-done-actions"><button type="button" class="request-secondary" id="start-another">Start another request</button><button type="button" class="request-secondary" id="not-now">Not now</button><p class="request-signin">Already have a trade account? <a href="https://app.fpx.nz/sign-in">Sign in</a></p></div>';
+    }
     if (window.FPXTradeAccountForm && host) {
       window.FPXTradeAccountForm.mount(host, {
         variant: 'after-request',
@@ -400,6 +417,11 @@
       host.hidden = true;
       host.innerHTML = '';
     }
+    var slot = document.getElementById('request-done-actions-slot');
+    if (slot && step !== 'done') {
+      slot.hidden = true;
+      slot.innerHTML = '';
+    }
     if (step !== 'done') {
       footer.hidden = false;
       var openAccount = document.querySelector('.request-account-bar .open-account');
@@ -415,9 +437,15 @@
     var actions = document.getElementById('request-done-actions');
     var host = document.getElementById('request-signup-host');
     var openAccount = document.querySelector('.request-account-bar .open-account');
+    var accountBar = document.querySelector('.request-account-bar');
+    var later = document.getElementById('not-now');
+    var slot = document.getElementById('request-done-actions-slot');
     if (nudge) nudge.hidden = true;
     if (openAccount) openAccount.hidden = true;
+    if (accountBar) accountBar.hidden = true;
+    if (later) later.textContent = 'Close';
     if (host && actions) host.appendChild(actions);
+    if (slot) slot.hidden = true;
   });
 
   form.addEventListener('submit', function (event) {

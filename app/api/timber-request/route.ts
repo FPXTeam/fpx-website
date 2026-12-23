@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { airtableCreate, airtablePatch, requestReferenceFromId } from "@/lib/airtable-write";
+import { formatRequestLine } from "@/lib/request-line-format";
 import { websiteWritesAllowed } from "@/lib/website-write-guard";
 
 type RequestLine = {
@@ -29,21 +30,8 @@ function lineName(item: RequestLine): string {
   return clean(item.name || item.productType || item.profile, "Timber");
 }
 
-function lineQuantity(item: RequestLine): string {
-  const quantity = clean(item.quantity);
-  const unit = clean(item.unit);
-  if (quantity && unit && !quantity.toLowerCase().includes(unit.toLowerCase())) return `${quantity} ${unit}`;
-  return quantity || "To confirm";
-}
-
 function itemLines(items: RequestLine[]): string[] {
-  return items.map((item, index) => {
-    const detail = [lineName(item), item.profile, item.grade, item.treatment, item.length || item.lengths, lineQuantity(item), item.notes]
-      .map((value) => String(value || "").trim())
-      .filter(Boolean)
-      .join(" | ");
-    return `${index + 1}. ${detail}`;
-  });
+  return items.map((item, index) => `${index + 1}. ${formatRequestLine(item)}`);
 }
 
 function contactName(body: Record<string, unknown>): string {

@@ -72,7 +72,7 @@ test("preview dry run validates and writes nothing", async () => {
 
 test("production writes the enquiry and sends both emails", async () => {
   process.env.VERCEL_ENV = "production";
-  const res = await post(validBody);
+  const res = await post({ ...validBody, lines: [{ ...validBody.lines[0], quantity: 1, unit: "Packets" }] });
   assert.equal(res.status, 200);
   const json = await res.json();
   assert.equal(json.ok, true);
@@ -82,6 +82,9 @@ test("production writes the enquiry and sends both emails", async () => {
   assert.equal(json.buyerConfirmationSent, true);
   assert.ok(calls.some((call) => call.url.includes("Enquiries")));
   assert.equal(calls.filter((call) => call.url.startsWith("https://api.resend.com/")).length, 2);
+  const emails = calls.filter((call) => call.url.startsWith("https://api.resend.com/"));
+  assert.ok(String(emails[0].body.text).includes("Structural | 90x45 | SG8 | H1.2 | 4.8 m | 1 Packet"));
+  assert.ok(String(emails[1].body.text).includes("Structural | 90x45 | SG8 | H1.2 | 4.8 m | 1 Packet"));
 });
 
 test("validation rejects incomplete payloads without network calls", async () => {
@@ -105,8 +108,9 @@ test("honeypot returns ok without network calls", async () => {
   assert.equal(calls.length, 0);
 });
 
-test("buildBuyerConfirmation includes the request reference", () => {
+test("buildBuyerConfirmation includes the request reference and full spec", () => {
   const text = buildBuyerConfirmation(validBody, validBody.lines, "Test Buyer", "REQ-PREVIEW");
   assert.ok(text.includes("REQ-PREVIEW"));
+  assert.ok(text.includes("Structural | 90x45 | SG8 | H1.2 | 4.8 m | 10 Packets"));
   assert.ok(!text.includes("\u2014"));
 });
