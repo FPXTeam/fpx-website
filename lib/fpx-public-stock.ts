@@ -996,11 +996,7 @@ async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<str
   return photos;
 }
 
-type PhotoLook = { white: number; stamp: boolean; sha: string; hash: string };
-
-function photoBaseName(filename: string): string {
-  return filename.toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/\s*\(\d+\)\s*$/, "").replace(/[-_ ]+\d+$/, "").trim();
-}
+type PhotoLook = { white: number; corner: number; stamp: boolean; sha: string; hash: string };
 
 function hashDistance(left: string, right: string): number {
   if (!left || !right || left.length !== right.length) return 64;
@@ -1012,7 +1008,7 @@ function hashDistance(left: string, right: string): number {
 async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
   try {
     const response = await fetch(url);
-    if (!response.ok) return { white: 0, stamp: false, sha: "", hash: "" };
+    if (!response.ok) return { white: 0, corner: 0, stamp: false, sha: "", hash: "" };
     const buffer = Buffer.from(await response.arrayBuffer());
     const sha = createHash("sha256").update(buffer).digest("hex");
     const grey = await sharp(buffer).resize(8, 8, { fit: "fill" }).greyscale().raw().toBuffer();
@@ -1020,6 +1016,8 @@ async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
     const hash = [...grey].map((value) => (value >= average ? "1" : "0")).join("");
     const { data, info } = await sharp(buffer).resize(80, 60, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
     let white = 0;
+    let corner = 0;
+    let cornerCount = 0;
     let stamp = 0;
     for (let y = 0; y < info.height; y += 1) {
       for (let x = 0; x < info.width; x += 1) {
@@ -1027,13 +1025,18 @@ async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
         const red = data[index];
         const green = data[index + 1];
         const blue = data[index + 2];
-        if (red > 235 && green > 235 && blue > 235) white += 1;
+        const pale = red > 235 && green > 235 && blue > 235;
+        if (pale) white += 1;
+        if (x < 12 && y < 12) {
+          cornerCount += 1;
+          if (pale) corner += 1;
+        }
         if (x > 56 && y > 42 && green > 120 && green > red + 40 && green > blue + 40) stamp += 1;
       }
     }
-    return { white: white / (info.width * info.height), stamp: stamp >= 4, sha, hash };
+    return { white: white / (info.width * info.height), corner: cornerCount ? corner / cornerCount : 0, stamp: stamp >= 4, sha, hash };
   } catch {
-    return { white: 0, stamp: false, sha: "", hash: "" };
+    return { white: 0, corner: 0, stamp: false, sha: "", hash: "" };
   }
 }
 
@@ -1119,21 +1122,22 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       const rightLook = lookByUrl.get(right.url);
       const leftWhite = leftLook?.white || 0;
       const rightWhite = rightLook?.white || 0;
+      if (category === "Kickboards") {
+        const leftCorner = leftLook?.corner || 0;
+        const rightCorner = rightLook?.corner || 0;
+        if (Math.abs(leftCorner - rightCorner) > 0.08) return leftCorner - rightCorner;
+      }
       if (Math.abs(leftWhite - rightWhite) > 0.08) return leftWhite - rightWhite;
       return lengthlessScore(right) - lengthlessScore(left);
     }).slice(0, 12);
     const distinct: typeof ranked = [];
     const seenSha = new Set<string>();
-    const seenBase = new Set<string>();
     const seenHash: string[] = [];
     for (const photo of ranked) {
       const look = lookByUrl.get(photo.url);
-      const base = photoBaseName(photo.filename);
       if (look?.sha && seenSha.has(look.sha)) continue;
-      if (base && seenBase.has(base)) continue;
       if (look?.hash && seenHash.some((hash) => hashDistance(hash, look.hash) <= 6)) continue;
       if (look?.sha) seenSha.add(look.sha);
-      if (base) seenBase.add(base);
       if (look?.hash) seenHash.push(look.hash);
       distinct.push(photo);
     }

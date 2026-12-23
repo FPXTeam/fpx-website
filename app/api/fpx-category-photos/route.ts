@@ -4,12 +4,12 @@ import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
 export const revalidate = 300;
 
-const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v9"], { revalidate: 300 });
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v10"], { revalidate: 300 });
 
 export async function GET() {
   const result = await cachedCategoryPhotos();
   const categories = result.categories.map((item) => {
-    const photos = item.photos.map((src) => `/api/fpx-category-photo?src=${encodeURIComponent(src)}`);
+    const photos = item.photos.map((src) => `/api/fpx-category-photo?v=r6&src=${encodeURIComponent(src)}`);
     return { ...item, photo: photos[0] || "", photos };
   });
   return NextResponse.json({ ...result, categories }, {

@@ -99,16 +99,26 @@ function CategoryCarousel({ title, images }: { title: string; images: string[] }
   useEffect(() => {
     const node = row.current;
     if (!node) return;
-    const update = () => setOverflows(node.scrollWidth > node.clientWidth + 4);
+    const update = () => {
+      if (images.length <= 1) {
+        setOverflows(false);
+        return;
+      }
+      setOverflows(node.scrollWidth > node.clientWidth + 2);
+    };
     update();
+    const frame = window.requestAnimationFrame(update);
     const observer = new ResizeObserver(update);
     observer.observe(node);
+    window.addEventListener("resize", update);
     node.addEventListener("scroll", update);
     return () => {
+      window.cancelAnimationFrame(frame);
       observer.disconnect();
+      window.removeEventListener("resize", update);
       node.removeEventListener("scroll", update);
     };
-  }, [images]);
+  }, [images, overflows]);
 
   return (
     <div className="fpx-category-carousel-wrap">
@@ -117,7 +127,7 @@ function CategoryCarousel({ title, images }: { title: string; images: string[] }
         {images.map((src) => (
           <img key={src} src={src} alt="" width={280} height={190} onLoad={() => {
             const node = row.current;
-            if (node) setOverflows(node.scrollWidth > node.clientWidth + 4);
+            if (node) setOverflows(images.length > 1 && node.scrollWidth > node.clientWidth + 2);
           }} />
         ))}
       </div>
