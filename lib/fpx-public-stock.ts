@@ -1119,5 +1119,5 @@ export async function airtableLengthlessNames() {
     const fields = row.fields || {};
     const chosen = lengthlessRowPhotos(fields);
     return { name: clean(fields.Name), photos: chosen.photos.length, preEdit: chosen.preEdit, files: chosen.photos.slice(0, 2).map((photo) => photo.filename), urls: chosen.photos.slice(0, 2).map((photo) => photo.url) };
-  }).filter((row) => /mould|mold|scotia|architrave|bevel|weather|fascia|balustrade|round|trellis|house pile|pile|dressed/i.test(row.name));
+  });
 }
