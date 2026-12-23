@@ -21,7 +21,7 @@ body:has(.m-inner-site) footer{background:#F7F4EA;color:#040E0E}
 .ap-hero{position:relative;isolation:isolate;min-height:500px;display:flex;align-items:center;background:#0C251A;color:white;overflow:hidden}
 .ap-hero-image{z-index:-2;object-fit:cover}
 .ap-hero:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,37,26,.97),rgba(12,37,26,.87) 52%,rgba(12,37,26,.32))}
-.ap-hero.ap-hero-about:before{background:linear-gradient(90deg,rgba(12,37,26,.96) 0%,rgba(12,37,26,.86) 30%,rgba(12,37,26,.38) 52%,rgba(12,37,26,.16) 74%,rgba(12,37,26,.08) 100%)}
+.ap-hero.ap-hero-about:before{background:linear-gradient(90deg,rgba(12,37,26,.96) 0%,rgba(12,37,26,.8) 26%,rgba(12,37,26,.22) 46%,rgba(12,37,26,.08) 66%,rgba(12,37,26,.04) 100%)}
 .ap-hero.ap-hero-about h1{max-width:640px}
 .ap-hero.ap-hero-about .ap-hero-lead{color:#f4f7f5}
 .ap-hero.ap-hero-about .ap-hero-image{object-position:62% 38%}
