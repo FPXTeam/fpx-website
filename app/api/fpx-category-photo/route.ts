@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   const width = meta.width || 0;
   const height = meta.height || 0;
   const cropped = width > 40 && height > 40
-    ? await image.extract({ left: 0, top: 0, width: Math.floor(width * 0.84), height: Math.floor(height * 0.84) }).jpeg({ quality: 78 }).toBuffer()
+    ? await image.extract({ left: 0, top: 0, width: Math.floor(width * 0.72), height: Math.floor(height * 0.78) }).jpeg({ quality: 78 }).toBuffer()
     : await image.jpeg({ quality: 78 }).toBuffer();
   return new NextResponse(cropped, {
     headers: {
