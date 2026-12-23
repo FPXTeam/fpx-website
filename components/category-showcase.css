@@ -10,7 +10,7 @@
 .fpx-scroll-arrow{width:40px;height:40px;border:1px solid #E0E0E0;border-radius:50%;background:#fff;color:#0C251A;font-size:24px;line-height:1;cursor:pointer}
 .fpx-scroll-arrow:focus-visible{outline:3px solid #53C396;outline-offset:2px}
 .fpx-category-carousel{display:flex;gap:12px;width:100%;max-width:100%;min-width:0;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.fpx-category-carousel img{flex:0 0 280px;width:280px;height:190px;object-fit:cover;border-radius:14px;background:#0C251A;scroll-snap-align:start}
+.fpx-category-carousel img{flex:0 0 280px;width:280px;height:190px;object-fit:cover;object-position:35% 35%;transform:scale(1.16);border-radius:14px;background:#0C251A;scroll-snap-align:start;overflow:hidden}
 .fpx-categories-request{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-top:28px;padding:22px 24px;background:#fff;border:1px solid #E0E0E0;border-radius:16px}
 .fpx-categories-request h2{margin:0 0 6px;font:600 28px/1.15 Montserrat,Arial,sans-serif}
 .fpx-categories-request p{margin:0;color:#262A29}

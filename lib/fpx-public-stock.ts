@@ -960,28 +960,6 @@ function lengthlessScore(photo: CategoryAttachment): number {
   return landscape + resolution + faceStrip;
 }
 
-async function hasRejectionMark(url: string): Promise<boolean> {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return false;
-    const buffer = Buffer.from(await response.arrayBuffer());
-    const { data, info } = await sharp(buffer).resize(80, 60, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    let green = 0;
-    for (let y = 42; y < info.height; y += 1) {
-      for (let x = 56; x < info.width; x += 1) {
-        const index = (y * info.width + x) * info.channels;
-        const red = data[index];
-        const value = data[index + 1];
-        const blue = data[index + 2];
-        if (value > 110 && value > red + 35 && value > blue + 35) green += 1;
-      }
-    }
-    return green >= 4;
-  } catch {
-    return false;
-  }
-}
-
 async function lengthlessTablePhotos(records: AirtableRecord[]): Promise<Map<string, CategoryAttachment[]>> {
   const photos = new Map<string, CategoryAttachment[]>();
   const linkIds = [...new Set(records.flatMap((record) => linkedIds(record.fields?.[LENGTHLESS_LINK])))];
@@ -1028,8 +1006,6 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   ]);
   if (records === null) return { configured: false, categories: [] };
   const tablePhotos = await lengthlessTablePhotos(records);
-  const sample = [...tablePhotos.values()][0]?.[0];
-  console.log("FPX category photos", { products: records.length, linkedLengthless: tablePhotos.size, sampleMarked: sample ? await hasRejectionMark(sample.url) : null, sampleUrl: sample?.url || "" });
   const pieceKeys = new Set<string>();
   for (const record of records) {
     for (const photo of categoryAttachments(record.fields?.[PIECES_PHOTO])) pieceKeys.add(photoKey(photo));
@@ -1062,12 +1038,9 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   }
   const categories: CategoryPhoto[] = [];
   for (const [category, photos] of candidates) {
-    const ranked = [...photos.values()].sort((left, right) => lengthlessScore(right) - lengthlessScore(left));
-    const marks = await Promise.all(ranked.map(async (item) => [item.url, await hasRejectionMark(item.url)] as const));
-    const rejected = new Set(marks.filter(([, marked]) => marked).map(([url]) => url));
-    const shown = ranked.filter((item) => !rejected.has(item.url)).slice(0, 12);
-    console.log("FPX category photo filter", category, { ranked: ranked.length, rejected: rejected.size, shown: shown.length });
-    const choice = shown[0];
+    const ranked = [...photos.values()].sort((left, right) => lengthlessScore(right) - lengthlessScore(left)).slice(0, 12);
+    const choice = ranked[0];
+    const shown = ranked;
     if (!choice) continue;
     categories.push({ category, photo: choice.url, photos: shown.map((item) => item.url), photoSource: "lengthless" });
   }
