@@ -77,12 +77,14 @@
         return '<label><input type="radio" name="truckAccess" value="' + value + '"' + ((mapped || '') === value ? ' checked' : '') + '> ' + value + '</label>';
       }).join('') +
       '</div></div>' +
-      '<div class="request-field" data-port-field><label for="ta-port">Export destination port</label><input id="ta-port" name="port" value="' + String(prefill.port || '').replace(/"/g, '&quot;') + '"><p class="request-error" data-error-for="port" hidden></p></div>' +
+      '<div class="request-field" data-port-field hidden><label for="ta-port">Export destination port</label><input id="ta-port" name="port" value="' + String((prefill.supplyRoute === 'Export' || prefill.supplyRoute === 'Both') ? (prefill.port || '') : '').replace(/"/g, '&quot;') + '" placeholder="Search a port or country"><p class="request-error" data-error-for="port" hidden></p></div>' +
       '</section>' +
       '<section class="trade-section"><h3><span class="trade-num">06</span>Terms and request access</h3>' +
-      '<label class="request-field"><input type="checkbox" name="agreeTerms"> I agree to the FPX <a href="/terms-and-conditions">terms</a> and <a href="/privacy-policy">privacy policy</a>.</label>' +
+      '<div class="trade-checks">' +
+      '<label><input type="checkbox" name="agreeTerms"> <span>I agree to the FPX <a href="/terms-and-conditions">terms</a> and <a href="/privacy-policy">privacy policy</a>.</span></label>' +
       '<p class="request-error" data-error-for="agreeTerms" hidden></p>' +
-      '<label class="request-field"><input type="checkbox" name="agreeMarketing"> Send me occasional FPX updates.</label>' +
+      '<label><input type="checkbox" name="agreeMarketing"> <span>Send me occasional FPX updates.</span></label>' +
+      '</div>' +
       '<div class="request-field"><label for="ta-notes">Anything else we should know?</label><textarea id="ta-notes" name="notes" rows="3"></textarea></div>' +
       '<p class="request-banner" data-form-error hidden></p>' +
       '<button class="request-primary" type="submit">Request FPX access</button>' +
@@ -98,6 +100,27 @@
       input.addEventListener('change', syncPort);
     });
     syncPort();
+
+    function setError(name, text) {
+      var node = form.querySelector('[data-error-for="' + name + '"]');
+      if (!node) return;
+      node.hidden = !text;
+      node.textContent = text || '';
+    }
+    function validate(payload) {
+      var ok = true;
+      setError('firstName', payload.firstName ? '' : 'Enter your first name.');
+      setError('lastName', payload.lastName ? '' : 'Enter your last name.');
+      setError('email', /^\S+@\S+\.\S+$/.test(payload.email) ? '' : 'Enter a valid business email.');
+      setError('businessName', payload.businessName ? '' : 'Enter your business name.');
+      setError('businessType', payload.businessType ? '' : 'Choose a company type.');
+      setError('categories', payload.categories.length ? '' : 'Choose at least one timber category.');
+      setError('port', (payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both') && !payload.port ? 'Add an export destination port.' : '');
+      setError('agreeTerms', payload.agreeTerms ? '' : 'Agree to the FPX terms and privacy policy.');
+      if (!payload.firstName || !payload.lastName || !/^\S+@\S+\.\S+$/.test(payload.email) || !payload.businessName || !payload.businessType || !payload.categories.length || !payload.agreeTerms) ok = false;
+      if ((payload.supplyRoute === 'Export' || payload.supplyRoute === 'Both') && !payload.port) ok = false;
+      return ok;
+    }
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
@@ -124,6 +147,14 @@
         requestRecordId: String(data.get('requestRecordId') || '')
       };
       var errorBox = form.querySelector('[data-form-error]');
+      if (!validate(payload)) {
+        if (errorBox) {
+          errorBox.hidden = false;
+          errorBox.textContent = 'Please complete the required fields before requesting access.';
+        }
+        return;
+      }
+      if (errorBox) errorBox.hidden = true;
       fetch('/api/trade-account', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -134,7 +165,8 @@
           var ref = payload.requestReference;
           target.innerHTML = '<section class="trade-section"><h3>Thanks, we have your application</h3><p>' +
             (ref ? 'Your request ' + ref + ' will be linked to your account once access is approved.' : 'We will review your application and come back to you.') +
-            '</p>' + (result.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') + '</section>';
+            '</p>' + (result.reference ? '<p>Application reference ' + result.reference + '</p>' : '') +
+            (result.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') + '</section>';
         });
       }).catch(function (error) {
         if (!errorBox) return;

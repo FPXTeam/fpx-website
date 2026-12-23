@@ -1,6 +1,7 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../app/api/trade-account/route.ts";
+import { TERMS_FIELD, businessRecordFields, peopleRecordFields } from "../lib/trade-account-fields.ts";
 
 const realFetch = globalThis.fetch;
 let calls: Array<{ url: string; method: string; body: Record<string, unknown> }> = [];
@@ -91,7 +92,37 @@ test("production creates business and person records", async () => {
   const res = await post(validBody);
   assert.equal(res.status, 200);
   assert.equal((await res.json()).reference, "APP-RECEIVED");
-  assert.ok(calls.some((call) => call.url.includes("Businesses") && call.method === "POST"));
-  assert.ok(calls.some((call) => call.url.includes("People") && call.method === "POST"));
+  const business = calls.find((call) => call.url.includes("Businesses") && call.method === "POST");
+  const person = calls.find((call) => call.url.includes("People") && call.method === "POST");
+  assert.ok(business);
+  assert.ok(person);
+  const businessFields = business.body.fields as Record<string, unknown>;
+  const personFields = person.body.fields as Record<string, unknown>;
+  assert.equal(businessFields["Business Name"], "Test Timber Co");
+  assert.equal(businessFields.Name, undefined);
+  assert.equal(businessFields.Roles, undefined);
+  assert.equal(businessFields.Address, undefined);
+  assert.deepEqual(personFields.Businesses, ["recNEWPERSON01"]);
+  assert.equal(personFields.Business, undefined);
+  assert.deepEqual(personFields["User Role"], ["Buyer"]);
+  assert.equal(personFields.Roles, undefined);
+  assert.equal(personFields[TERMS_FIELD], true);
+  assert.equal(TERMS_FIELD.endsWith(" "), true);
+  assert.equal(personFields["Agree to FPX T's and C's"], undefined);
+  assert.equal(personFields["Forklift on site? (sign up)"], "Yes");
+  assert.equal(personFields["Truck access (sign up)"], "Truck and trailer");
+  assert.equal(personFields["Business Address Text (Sign Up)"], "Hamilton");
   assert.equal(calls.filter((call) => call.url.startsWith("https://api.resend.com/")).length, 2);
+});
+
+test("live field builders use the verified Airtable names", () => {
+  const business = businessRecordFields(validBody);
+  const person = peopleRecordFields(validBody, "recBIZ", "notes");
+  assert.equal(business["Business Name"], "Test Timber Co");
+  assert.equal("Name" in business, false);
+  assert.equal("Roles" in business, false);
+  assert.equal("Address" in business, false);
+  assert.deepEqual(person.Businesses, ["recBIZ"]);
+  assert.equal(person[TERMS_FIELD], true);
+  assert.equal(Object.keys(person).includes("Agree to FPX T's and C's / Policy "), true);
 });

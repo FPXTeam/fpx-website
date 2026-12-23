@@ -114,11 +114,11 @@
     }
     return items.map(function (item, index) {
       return '<div class="request-item" data-index="' + index + '">' + thumb(item) +
-        '<div><b>' + esc(item.name) + '</b><div>' + esc(specLine(item)) + '</div><span class="request-chip">' + (item.kind === 'product' ? 'FPX product' : 'Custom spec') + '</span>' +
-        '<div style="display:flex;gap:8px;margin-top:8px"><input aria-label="Quantity for ' + esc(item.name) + '" data-qty="' + index + '" type="number" min="1" value="' + esc(item.quantity) + '"><select aria-label="Unit for ' + esc(item.name) + '" data-unit="' + index + '">' +
+        '<div class="request-item-main"><b>' + esc(item.name) + '</b><div>' + esc(specLine(item)) + '</div><span class="request-chip">' + (item.kind === 'product' ? 'FPX product' : 'Custom spec') + '</span>' +
+        '<div class="request-item-controls"><input aria-label="Quantity for ' + esc(item.name) + '" data-qty="' + index + '" type="number" min="1" value="' + esc(item.quantity) + '"><select aria-label="Unit for ' + esc(item.name) + '" data-unit="' + index + '">' +
         ['Packets','m³','LM','Pieces','Loads'].map(function (unit) { return '<option' + (item.unit === unit ? ' selected' : '') + '>' + unit + '</option>'; }).join('') +
-        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + ' <button type="button" data-edit="' + index + '">Edit</button></div></div>' +
-        '<button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div>';
+        '</select></div><div>' + esc([item.length, item.notes].filter(Boolean).join(' · ')) + ' <button type="button" data-edit="' + index + '">Edit</button></div>' +
+        '<button type="button" class="request-remove" data-remove="' + index + '" aria-label="Remove ' + esc(item.name) + '">Remove</button></div></div>';
     }).join('');
   }
 
@@ -279,8 +279,8 @@
       '<div id="nz-fields"><div class="request-field"><label for="mar-location">Delivery location</label><input id="mar-location" name="location" value="' + esc(saved.location) + '" placeholder="Town, region or full address"><p class="request-error" data-error-for="location" hidden></p></div>' +
       '<div class="request-field"><label>Truck access</label><div class="request-tiles"><label><input type="radio" name="truckAccess" value="Truck and trailer"' + (saved.truckAccess !== 'Truck (rigid)' ? ' checked' : '') + '> Truck and trailer</label><label><input type="radio" name="truckAccess" value="Truck (rigid)"' + (saved.truckAccess === 'Truck (rigid)' ? ' checked' : '') + '> Truck (rigid)</label></div></div>' +
       '<div class="request-field"><label>Forklift on site</label><div class="request-tiles"><label><input type="radio" name="forklift" value="Yes"> Yes</label><label><input type="radio" name="forklift" value="No"> No</label><label><input type="radio" name="forklift" value="Not sure"> Not sure</label></div></div></div>' +
-      '<div id="export-fields" hidden><div class="request-field"><label for="mar-port">Destination port</label><input id="mar-port" name="portSearch" value="' + esc(saved.destinationPort || 'Shanghai, China') + '" autocomplete="off"><input type="hidden" name="destinationPort" id="mar-port-value" value="' + esc(saved.destinationPort || 'Shanghai, China') + '"><ul class="port-results" id="mar-port-results" hidden></ul><p class="request-error" data-error-for="port" hidden></p></div></div>' +
-      '<div class="request-field"><label for="mar-date">Requested delivery date</label><input id="mar-date" name="requestedDate" type="date" value="' + esc(saved.requestedDate) + '"></div>' +
+      '<div id="export-fields" hidden><div class="request-field"><label for="mar-port">Destination port</label><input id="mar-port" name="portSearch" value="' + esc(saved.supplyRoute === 'Export' ? saved.destinationPort : '') + '" placeholder="Search a port or country" autocomplete="off"><input type="hidden" name="destinationPort" id="mar-port-value" value="' + esc(saved.supplyRoute === 'Export' ? saved.destinationPort : '') + '"><ul class="port-results" id="mar-port-results" hidden></ul><p class="request-error" data-error-for="port" hidden></p></div></div>' +
+      '<div class="request-field"><label for="mar-date">Requested delivery date</label><p class="request-hint" id="mar-date-hint">Use day/month/year, for example 24/12/2026.</p><input id="mar-date" name="requestedDate" type="date" lang="en-NZ" aria-describedby="mar-date-hint" value="' + esc(saved.requestedDate) + '"></div>' +
       '<div class="request-field"><label for="mar-notes">Delivery notes</label><textarea id="mar-notes" name="notes" rows="3">' + esc(saved.notes) + '</textarea></div></section>' +
       '<section class="request-card"><h3>Your details</h3>' +
       '<div class="request-field"><label for="mar-first">First name*</label><input id="mar-first" name="firstName" value="' + esc(saved.firstName) + '" autocomplete="given-name"><p class="request-error" data-error-for="firstName" hidden></p></div>' +
@@ -344,11 +344,13 @@
       (saved.dryRun ? '<p class="request-quiet">Preview: not sent</p>' : '') +
       '<ul>' + items.map(function (item) { return '<li>' + esc(item.name) + ' · ' + esc(item.quantity) + ' ' + esc(item.unit) + '</li>'; }).join('') + '</ul>' +
       '<p>' + (saved.buyerConfirmationSent ? 'A confirmation email is on its way to ' + esc(saved.email) + '.' : 'FPX will follow up using the details you entered.') + '</p></div></section>' +
-      '<section class="request-card"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p><div id="request-signup-mount"></div>' +
-      '<p><button type="button" class="request-secondary" id="start-another">Start another request</button> <button type="button" class="request-secondary" id="not-now">Not now</button> <a href="https://app.fpx.nz/sign-in">Already have a trade account? Sign in</a></p></section>';
+      '<section class="request-card"><h3>Sign up to track your request</h3><p>Open a trade account to follow this request, see quotes, and order in FPX.</p>' +
+      '<div class="request-done-actions"><button type="button" class="request-secondary" id="start-another">Start another request</button><button type="button" class="request-secondary" id="not-now">Not now</button><p class="request-signin">Already have a trade account? <a href="https://app.fpx.nz/sign-in">Sign in</a></p></div></section>';
     footer.innerHTML = '';
-    if (window.FPXTradeAccountForm) {
-      window.FPXTradeAccountForm.mount(document.getElementById('request-signup-mount'), {
+    var host = document.getElementById('request-signup-host');
+    if (host) host.hidden = false;
+    if (window.FPXTradeAccountForm && host) {
+      window.FPXTradeAccountForm.mount(host, {
         variant: 'after-request',
         prefill: {
           firstName: saved.firstName,
@@ -361,7 +363,7 @@
           supplyRoute: saved.supplyRoute,
           forklift: saved.forklift,
           truckAccess: saved.truckAccess,
-          port: saved.destinationPort,
+          port: saved.supplyRoute === 'Export' ? saved.destinationPort : '',
           requestReference: reference,
           requestRecordId: saved.requestRecordId || ''
         }
@@ -375,13 +377,18 @@
     });
     var later = document.getElementById('not-now');
     if (later) later.addEventListener('click', function () {
-      var mount = document.getElementById('request-signup-mount');
+      var mount = document.getElementById('request-signup-host');
       if (mount) mount.hidden = true;
     });
   }
 
   function render() {
     setChrome();
+    var host = document.getElementById('request-signup-host');
+    if (host && step !== 'done') {
+      host.hidden = true;
+      host.innerHTML = '';
+    }
     if (step === 'delivery') renderDelivery();
     else if (step === 'done') renderDone();
     else renderProducts();

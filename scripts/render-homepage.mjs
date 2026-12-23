@@ -135,7 +135,8 @@ if ((home.match(/<meta name="description"/g) ?? []).length !== 1) fail("Homepage
 const requestPage = await readFile(resolve(root, "content/redesign/make-a-request.html"), "utf8");
 if (!home.includes("REQUEST LIST") || !home.includes("1. Add products") || !home.includes("/request-list.js") || !home.includes("/trade-account-form.js")) fail("Request modal search or delivery fields missing");
 const requestJs = await readFile(resolve(root, "public/request-list.js"), "utf8");
-if (!requestJs.includes("Add at least one product to continue.") || !requestJs.includes("aria-disabled") || !requestJs.includes("request-signup-mount")) fail("Request list script is missing the disabled continue state or sign-up mount");
+if (!requestJs.includes("Add at least one product to continue.") || !requestJs.includes("aria-disabled") || !requestJs.includes("request-signup-host")) fail("Request list script is missing the disabled continue state or sign-up mount");
+if (!home.includes('id="request-signup-host"')) fail("Request list sign-up host missing");
 if (!requestJs.includes("We could not send your request. Please try again, or email support@fpx.nz.")) fail("Request list script still exposes raw network errors");
 if (requestPage.includes("Choose a product type")) fail("Make a Request still asks to choose a product type");
 if (!requestPage.includes("Untreated")) fail("Make a Request is missing untreated treatment");

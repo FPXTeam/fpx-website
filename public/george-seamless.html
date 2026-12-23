@@ -334,8 +334,7 @@
 <div class="request-modal" id="request-modal" hidden>
   <div class="request-modal-backdrop" data-request-close></div>
   <div class="request-modal-panel" role="dialog" aria-modal="true" aria-labelledby="mar-title">
-    <form id="request-list-form" novalidate>
-      <input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <div class="request-sheet">
       <header class="request-sheet-head">
         <p class="request-eyebrow">REQUEST LIST</p>
         <h2 id="mar-title">Add products</h2>
@@ -351,9 +350,15 @@
           <a class="open-account" href="/open-a-trade-account">Open a trade account</a>
         </div>
       </header>
-      <div class="request-sheet-body" id="request-sheet-body"></div>
-      <div class="request-sheet-footer request-footer" id="request-sheet-footer"></div>
-    </form>
+      <div class="request-sheet-scroll">
+        <form id="request-list-form" novalidate>
+          <input class="fpx-honeypot" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="request-sheet-body" id="request-sheet-body"></div>
+          <div class="request-sheet-footer request-footer" id="request-sheet-footer"></div>
+        </form>
+        <div id="request-signup-host" hidden></div>
+      </div>
+    </div>
   </div>
 </div>
 <link rel="stylesheet" href="/request-list.css">

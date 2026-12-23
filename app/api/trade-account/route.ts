@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { airtableCreate, airtableFindByFormula } from "@/lib/airtable-write";
+import { businessRecordFields, peopleRecordFields } from "@/lib/trade-account-fields";
 import { websiteWritesAllowed } from "@/lib/website-write-guard";
 
 const hits = new Map<string, number[]>();
@@ -98,31 +99,8 @@ export async function POST(request: Request) {
     clean(body.notes),
   ].filter(Boolean).join("\n");
 
-  const business = await airtableCreate("Businesses", {
-    Name: businessName,
-    "Business Category": businessType,
-    "Business User Role": "Sourcing",
-    Roles: "Buyer",
-    Website: clean(body.companyWebsite) || undefined,
-    Address: clean(body.businessAddress) || undefined,
-  });
-
-  await airtableCreate("People", {
-    Email: email,
-    "First Name": firstName,
-    "Last Name": lastName,
-    Phone: clean(body.phone) || undefined,
-    ...(business ? { Business: [business.id] } : {}),
-    "Business Name Text (sign up)": businessName,
-    "New Address": clean(body.businessAddress) || undefined,
-    Roles: "Buyer",
-    "Lead Status": "New Lead",
-    "Lead Type": "Cold Lead",
-    "Request To Sign Up": true,
-    "Agree to FPX T's and C's": true,
-    "Agree to marketing emails": body.agreeMarketing === true,
-    "Notes (onboarding)": notes,
-  });
+  const business = await airtableCreate("Businesses", businessRecordFields(body));
+  await airtableCreate("People", peopleRecordFields(body, business?.id || "", notes));
 
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;
