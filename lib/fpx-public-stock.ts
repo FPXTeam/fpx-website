@@ -1060,8 +1060,14 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const fields = record.fields || {};
     if (hiddenFlag(fields[PRODUCT_HIDE])) continue;
     const photos = categoryAttachments(fields[LENGTHLESS_PHOTOS]);
-    for (const category of productCategories.get(record.id) || []) {
-      for (const photo of photos) addPhoto(category, photo);
+    const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
+    const named = categoryFromLengthlessName(title);
+    const categoriesForProduct = named ? [named] : (productCategories.get(record.id) || []);
+    for (const category of categoriesForProduct) {
+      for (const photo of photos) {
+        if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(photo.filename)) continue;
+        addPhoto(category, photo);
+      }
     }
   }
   for (const row of lengthlessRows || []) {
@@ -1072,7 +1078,10 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const named = categoryFromLengthlessName(clean(fields.Name));
     const categoriesForRow = named ? [named] : [...new Set(linked)];
     for (const category of categoriesForRow) {
-      for (const photo of chosen.photos) addPhoto(category, photo, chosen.preEdit);
+      for (const photo of chosen.photos) {
+        if (category === "Mouldings" && /weatherboard|bevelback|fascia/.test(`${photo.filename} ${clean(fields.Name)}`.toLowerCase())) continue;
+        addPhoto(category, photo, chosen.preEdit);
+      }
     }
   }
   const categories: CategoryPhoto[] = [];

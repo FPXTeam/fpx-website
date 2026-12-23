@@ -4,7 +4,7 @@ import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
 export const revalidate = 300;
 
-const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v3"], { revalidate: 300 });
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v4"], { revalidate: 300 });
 
 export async function GET() {
   const result = await cachedCategoryPhotos();
