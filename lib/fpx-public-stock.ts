@@ -238,15 +238,15 @@ function baseProductKey(fields: Record<string, unknown>, title: string, grade: s
   const linked = field(fields, "Lengthless Product", "Lengthless Product ID", "Base Product");
   const linkedId = Array.isArray(linked) ? clean(linked[0]) : clean(linked);
   if (linkedId) return linkedId.toLowerCase();
-  const size = clean(field(fields, "Nominal Size", "Size"));
+  const size = clean(field(fields, "Nominal Size", "Size (from Product)", "Size"));
   return [stripLength(title), size, grade, treatment].filter(Boolean).join("|").toLowerCase();
 }
 
 function categoryOf(fields: Record<string, unknown>, title: string, grade: string): string {
   const named = clean(field(
     fields,
-    "Category (from Product)",
-    "Product Category (from Product)",
+    "Categories (from Product)",
+    "Categories",
     "FPX Category (from Product)",
     "Category",
     "Product Category",
@@ -319,11 +319,7 @@ async function airtable(table: string, params: Record<string, string | string[]>
 }
 
 async function airtableFields(table: string, params: Record<string, string | string[]>, pages = 1): Promise<AirtableRecord[] | null> {
-  const first = await airtable(table, params, pages);
-  if (first !== null) return first;
-  const fallback = { ...params };
-  delete fallback["fields[]"];
-  return airtable(table, fallback, pages);
+  return airtable(table, params, pages);
 }
 
 function lineFromStock(record: AirtableRecord, availabilityLabel?: string): Candidate | null {
@@ -492,10 +488,8 @@ async function liveLines(formula: string, sortField: string, direction: "asc" | 
       "Grade (from Product)",
       "Treatment (from Product)",
       "Packets Available to Add",
-      "Category (from Product)",
-      "Product Category (from Product)",
-      "Lengthless Product",
-      "Nominal Size",
+      "Categories (from Product)",
+      "Size (from Product)",
     ],
   }, 3);
   if (records === null) return null;
@@ -528,7 +522,7 @@ async function incomingLines(): Promise<Candidate[] | null> {
     const slice = ids.slice(index, index + 40);
     const batch = await airtableFields(PRODUCT_TABLE, {
       filterByFormula: `OR(${slice.map((id) => `RECORD_ID()='${id}'`).join(",")})`,
-      "fields[]": ["Product Description", "Nominal Size", "Grade", "Treatment", "Category", "Product Category", "Lengthless Product"],
+      "fields[]": ["Product Description", "Nominal Size", "Grade", "Treatment", "Categories", "Lengthless Product Photos"],
     });
     if (batch === null) return null;
     products.push(...batch);
