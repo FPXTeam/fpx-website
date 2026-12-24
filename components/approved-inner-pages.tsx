@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const browse = "https://app.fpx.nz/sourcing-sign-up";
+const browse = "/open-a-trade-account";
 const request = "/make-a-request";
 const timberGroups = [
   ["Manufacturing","Timber feedstock for processors and manufacturers.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],
@@ -19,19 +19,19 @@ function Actions({light=false}:{light?:boolean}) {
 function Intro({label,title,copy}:{label:string;title:string;copy:string}) {
   return <div className="ap-intro"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p></div>;
 }
-function Hero({label,title,copy,image,children}:{label:string;title:string;copy:string;image:string;children?:React.ReactNode}) {
-  return <section className="ap-hero">
+function Hero({label,title,copy,image,children,short=false,about=false,supply=false}:{label:string;title:string;copy:string;image:string;children?:React.ReactNode;short?:boolean;about?:boolean;supply?:boolean}) {
+  return <section className={`${short?"ap-hero ap-hero-short":"ap-hero"}${about?" ap-hero-about":""}${supply?" ap-hero-supply":""}`}>
     <Image src={image} alt="" fill sizes="100vw" priority className="ap-hero-image"/>
     <div className="ap-container ap-hero-content"><p className="ap-eyebrow">{label}</p><h1>{title}</h1><p className="ap-hero-lead">{copy}</p>{children}</div>
   </section>;
 }
 function Final({title,copy}:{title:string;copy?:string}) {
-  return <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>{title}</h2>{copy&&<p>{copy}</p>}</div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a><a className="ap-button ap-button-outline" href={request}>Make a Request</a></div></div></section>;
+  return <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>{title}</h2>{copy&&<p>{copy}</p>}</div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Open a trade account</a><a className="ap-button ap-button-outline" href={request}>Make a request</a></div></div></section>;
 }
 
 export function ApprovedSourcing(){
   return <>
-    <Hero label="FPX SOURCING" title="Two ways to source timber." copy="Spend less time finding suitable supply. Check listed stock or send a specific requirement for FPX to investigate." image="/images/fpx-hero-timber-yard.webp"><Actions light/><p className="ap-trust">FPX Sourcing by Sutcliffe Trading. Supplying New Zealand timber since 1988.</p></Hero>
+    <Hero label="FPX" title="Two ways to source timber." copy="Spend less time finding suitable supply. Check listed stock or send a specific requirement for FPX to investigate." image="/images/fpx-hero-timber-yard.webp"><Actions light/><p className="ap-trust">Supplied by Sutcliffe Trading. Supplying New Zealand timber since 1988.</p></Hero>
     <section className="ap-section ap-warm"><div className="ap-container">
       <Intro label="CHOOSE YOUR STARTING POINT" title="Browse what is available. Request what you need." copy="Browse current listings in one place or send the grade, dimensions and quantity you need. Both routes are available before requesting full account access."/>
       <div className="ap-two">
@@ -39,7 +39,7 @@ export function ApprovedSourcing(){
         <article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-submit-request-homepage.png" alt="FPX timber request interface" width={1300} height={780}/></div><div className="ap-card-body"><p className="ap-number">02 · TIMBER REQUEST</p><h3>Source a specific requirement.</h3><p>Send the grade, dimensions, treatment, quantity and delivery location you know. FPX can investigate options without you contacting multiple suppliers.</p><a className="ap-text-link" href={request}>Submit a Timber Request</a></div></article>
       </div>
     </div></section>
-    <section className="ap-section"><div className="ap-container ap-split"><div><Intro label="AFTER YOU START" title="From requirement to order." copy="With full customer access, FPX brings quotations, orders and delivery information into your account so your team can follow the purchase more easily."/></div><div className="ap-steps"><div><b>01</b><span>Browse stock or submit your requirement</span></div><div><b>02</b><span>Review product and commercial details</span></div><div><b>03</b><span>Follow quotations and orders through your FPX account</span></div></div></div></section>
+    <section className="ap-section"><div className="ap-container ap-split"><div><Intro label="AFTER YOU START" title="From requirement to order." copy="With full customer access, FPX brings quotations, orders and order documents into your account so your team can see order status in one login."/></div><div className="ap-steps"><div><b>01</b><span>Browse stock or submit your requirement</span></div><div><b>02</b><span>Review product and commercial details</span></div><div><b>03</b><span>See order status and documents such as heat certs and dispatch dockets in your FPX account</span></div></div></div></section>
     <Final title="Start with the timber you need." copy="Check current stock first, or send a specific requirement."/>
   </>;
 }
@@ -61,17 +61,18 @@ export function ApprovedTimber(){
   </>;
 }
 
+const supplyTags = ["Multiple mills","Curtainsiders","Flatdecks","40-foot high-cube containers"] as const;
 const audiences=[
-  ["wood-processors","WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Send the grade, dimensions and volume you need for production.","segment-wood-processors.webp",request,"Make a Request",["Direct from the mill","Curtainsiders","Flatdecks"]],
-  ["timber-merchants","TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Trade accounts can review listings, specials and volume pricing. Send the products or volumes you need for retail timber stock.","merchant-retail-timber-yard.webp",browse,"Sign up for a trade account",["Direct from the mill","Curtainsiders","Flatdecks"]],
-  ["commercial-end-users","COMMERCIAL END USERS","Keep project purchasing straightforward.","Send the project specification, or sign up to keep quotations and orders together in FPX.","segment-commercial-end-users.webp",request,"Make a Request",["Direct from the mill","Curtainsiders","Flatdecks","40-foot high-cube containers"]]
+  ["wood-processors","WOOD PROCESSORS & MANUFACTURERS","Help keep production moving.","Send the grade, dimensions and volume you need for production. See what is available, order on account, and check order status and documents such as heat certs and dispatch dockets in one login.","segment-wood-processors.webp",request,"Make a request",supplyTags],
+  ["timber-merchants","TIMBER MERCHANTS","Fill supply gaps and find opportunities.","Keep the yard stocked with treated and untreated lines. See what is available, order on account, and check order status and documents such as heat certs and dispatch dockets in one login.","merchants-two-trucks-treated-yard.webp",browse,"Open a trade account",supplyTags],
+  ["commercial-end-users","COMMERCIAL CONTRACTORS","Keep project purchasing straightforward.","Send the project specification for construction, civil, fencing, ports and other commercial work. See what is available, order on account, and check order status and documents such as heat certs and dispatch dockets in one login.","segment-commercial-end-users.webp",request,"Make a request",supplyTags]
 ] as const;
 export function ApprovedCustomers(){
   return <>
-    <Hero label="OUR CUSTOMERS" title="Built for commercial timber buyers." copy="Wood processors, timber merchants, and commercial buyers in New Zealand and for export." image="/images/fpx-hero-timber-yard.webp"/>
-    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports repeat manufacturing supply, merchant gaps, and project specifications."/><div className="ap-audiences">{audiences.map(([id,label,title,copy,image,href,cta,supply])=><article className="ap-audience" id={id} key={label}><div className="ap-audience-image"><Image src={`/images/${image}`} alt={label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><ul className="ap-supply-badges">{supply.map(item=><li key={item}>{item}</li>)}</ul><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Make a Request":"Sign up for a trade account"}</a></div></div></article>)}</div>
+    <Hero short supply label="WHO WE SUPPLY" title="Built for timber businesses." copy="Wood processors, timber merchants, and commercial contractors in New Zealand and for export." image="/images/merchant-retail-timber-yard.webp"/>
+    <section className="ap-section"><div className="ap-container"><Intro label="WHO USES FPX" title="Start with the way you buy." copy="FPX supports repeat manufacturing supply, stock top-ups for merchants, and project specifications."/><div className="ap-audiences">{audiences.map(([id,label,title,copy,image,href,cta,supply])=><article className="ap-audience" id={id} key={label}><div className="ap-audience-image"><Image className={id==="timber-merchants"?"ap-merchants-photo":undefined} src={`/images/${image}`} alt={id==="timber-merchants"?"Two white trucks in a timber yard with stacks of treated timber":label.toLowerCase()+" timber setting"} fill sizes="(max-width: 850px) 100vw, 48vw"/></div><div className="ap-audience-copy"><p className="ap-eyebrow">{label}</p><h2>{title}</h2><p>{copy}</p><ul className="ap-supply-badges">{supply.map(item=><li key={item}>{item}</li>)}</ul><div className="ap-audience-actions"><a className="ap-button ap-button-green" href={href}>{cta}</a><a className="ap-text-link" href={href===browse?request:browse}>{href===browse?"Make a request":"Open a trade account"}</a></div></div></article>)}</div>
     </div></section>
-    <Final title="Sign up for a trade account."/>
+    <Final title="Open a trade account."/>
   </>;
 }
 
@@ -83,14 +84,14 @@ export function ApprovedIntelligence(){
 }
 
 const team=[
-  {id:"george-harman",name:"George Harman",role:"Director",image:"/images/team/George.png",copy:"George brings hands-on timber industry experience to FPX, with a focus on practical sourcing, commercial relationships and making the buying process easier to navigate."},
-  {id:"gabriela-molloy",name:"Gabriela Molloy",role:"General Manager",image:"/images/team/Gabriela.png",copy:"Gabriela leads the day-to-day delivery of FPX, helping keep the sourcing experience clear, responsive and useful for timber buyers across New Zealand."}
+  {id:"george-harman",name:"George Harman",role:"Managing Director",image:"/images/team/George.png",copy:"George brings hands-on timber industry experience to FPX, with a focus on practical sourcing, commercial relationships and making the buying process easier to navigate."},
+  {id:"gabriela-molloy",name:"Gabriela Molloy",role:"General Manager",image:"/images/team/Gabriela.png",copy:"Gabriela leads the day-to-day delivery of FPX, helping keep the sourcing experience clear, responsive and useful for timber businesses in New Zealand and for export buyers."}
 ];
 export function ApprovedAbout(){
   return <>
-    <Hero label="ABOUT FPX" title="A timber hub for the New Zealand industry." copy="FPX makes it easier for commercial buyers to browse timber, submit requirements and manage their purchasing." image="/images/fpx-hero-timber-yard.webp"/>
-    <section className="ap-section"><div className="ap-container ap-split"><Intro label="FOREST PRODUCTS EXCHANGE" title="FPX is the place to start." copy="FPX is the hub for buying New Zealand timber, checking stock, sending requests, and following orders."/ ><div className="ap-note"><h3>Backed by New Zealand timber trading since 1988.</h3><p>If there is ever an issue with a load, you deal with the team in New Zealand.</p><Link className="ap-text-link" href="/fpx-sourcing">How FPX works</Link></div></div></section>
-    <section className="pab5-team"><div className="pab5-team-head"><p className="ap-eyebrow">THE PEOPLE BEHIND FPX</p><h2>Timber knowledge behind FPX.</h2><p>FPX is digital by design, and the sourcing is still backed by people who know the New Zealand timber trade.</p></div><div className="pab5-team-stage"><article id={team[0].id} className="pab5-bio pab5-bio-left"><small>{team[0].role}</small><h3>{team[0].name}</h3><p>{team[0].copy}</p></article><div className="pab5-figures" aria-label="George Harman and Gabriela Molloy"><div className="pab5-mark">FPX</div><Image className="pab5-figure pab5-george" src={team[0].image} alt={`${team[0].name}, ${team[0].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/><Image className="pab5-figure pab5-gabriela" src={team[1].image} alt={`${team[1].name}, ${team[1].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/></div><article id={team[1].id} className="pab5-bio pab5-bio-right"><small>{team[1].role}</small><h3>{team[1].name}</h3><p>{team[1].copy}</p></article></div></section>
-    <Final title="Sign up for a trade account." copy="Trade accounts see Stock, requests, and orders. You can also build a request list first."/>
+    <Hero about label="ABOUT FPX" title="A timber partner for the New Zealand trade." copy="Sutcliffe Trading is New Zealand's longest-standing timber broker. FPX is how timber businesses order, with that experience behind the order." image="/images/george-gabriela.png"/>
+    <section className="ap-section"><div className="ap-container ap-split"><Intro label="SUTCLIFFE TRADING" title="People, relationships and timber knowledge." copy="Sutcliffe Trading brings mill relationships rooted in the trade. FPX is how timber businesses buy. It is the people, the long-standing mill relationships, and the practical timber knowledge behind every order."/ ><div className="ap-note"><h3>Backed by New Zealand timber trading since 1988.</h3><p>If there is ever an issue with a load, you deal with the team in New Zealand.</p><Link className="ap-text-link" href="/how-fpx-works">How FPX works</Link></div></div></section>
+    <section className="pab5-team"><div className="pab5-team-head"><p className="ap-eyebrow">THE PEOPLE BEHIND FPX</p><h2>Timber knowledge behind FPX.</h2><p>FPX is digital by design, and the sourcing is still backed by people who know the New Zealand timber trade.</p></div><div className="pab5-team-stage"><article id={team[0].id} className="pab5-bio pab5-bio-left"><small>{team[0].role}</small><h3>{team[0].name}</h3><p>{team[0].copy}</p></article><div className="pab5-figures" aria-label="George Harman and Gabriela Molloy"><Image className="pab5-figure pab5-george" src={team[0].image} alt={`${team[0].name}, ${team[0].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/><Image className="pab5-figure pab5-gabriela" src={team[1].image} alt={`${team[1].name}, ${team[1].role} at FPX`} width={800} height={1200} sizes="(max-width: 700px) 55vw, 28vw"/></div><article id={team[1].id} className="pab5-bio pab5-bio-right"><small>{team[1].role}</small><h3>{team[1].name}</h3><p>{team[1].copy}</p></article></div></section>
+    <Final title="Open a trade account." copy="See stock, send requests and manage orders in one login."/>
   </>;
 }

@@ -394,7 +394,7 @@ body{background:#fff}
 }
 
 /* Footer: original X mark only */
-footer{background:#040E0E!important}
+footer{background:#F7F4EA!important;color:#040E0E!important}
 .footer-brand-mark{display:flex;align-items:center;margin-bottom:28px}
 .footer-brand-mark img{width:86px;height:86px;object-fit:contain;background:transparent!important;padding:0!important;border-radius:0!important}
 .footer-brand-column>p{max-width:340px;color:#aab6af!important}
@@ -952,13 +952,13 @@ body .premium-home .ph-hero-scroll{
   font:700 13px/1.2 Lato,Arial,sans-serif;
   letter-spacing:.02em;
 }
-.footer-saw-point>small{color:#AAB6AF!important}
+.footer-saw-point>small{color:#262A29!important}
 .footer-saw-point>small a{
-  color:#D8E0DB!important;
+  color:#040E0E!important;
   text-decoration:underline;
   text-underline-offset:2px;
 }
-.footer-bottom{color:#AAB6AF!important}
+.footer-bottom{color:#262A29!important}
 .footer-bottom a{color:#D8E0DB!important}
 .cookie-banner-actions>a{
   display:inline-flex;

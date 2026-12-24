@@ -4343,7 +4343,7 @@
   display:block;
   font:700 9px Lato,Arial,sans-serif;
   letter-spacing:.14em;
-  color:var(--pi-green);
+  color:#040E0E;
 }
 .pab5-bio h3{
   font-size:clamp(28px,2.5vw,40px);
@@ -5183,7 +5183,7 @@
 .pct2-direct small{
   font:700 8px/1.2 Lato,Arial,sans-serif;
   letter-spacing:.14em;
-  color:#758956;
+  color:#53C396;
 }
 .pct2-direct b{
   font:700 13px/1.2 Lato,Arial,sans-serif;
@@ -5268,7 +5268,7 @@
 .pct2-routes small{
   font:700 9px/1.2 Lato,Arial,sans-serif;
   letter-spacing:.14em;
-  color:#758956;
+  color:#040E0E;
 }
 .pct2-routes h3{
   margin:8px 0 8px;
@@ -5593,7 +5593,7 @@
   background:#F7F4EA;
 }
 #cell-structure.ria-image-technical figure{
-  background:#F4F7F5;
+  background:#F7F4EA;
 }
 
 @media(max-width:900px){
@@ -5687,7 +5687,7 @@
 .cookie-settings-save button{min-height:48px;padding:0 20px;border:0;border-radius:999px;background:#40973C;color:#fff;font:700 11px/1 Lato,Arial,sans-serif;cursor:pointer}
 .cookie-settings-save span{font-size:12px;color:#40973C}
 
-.cookie-banner{position:fixed;z-index:9999;left:24px;right:24px;bottom:24px;max-width:1180px;margin:0 auto;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:34px;align-items:center;background:#071512;color:#fff;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 60px rgba(4,14,14,.28)}
+.cookie-banner{position:fixed;z-index:9999;left:24px;right:24px;bottom:24px;max-width:1180px;margin:0 auto;padding:24px 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:34px;align-items:center;background:#040E0E;color:#fff;border:1px solid rgba(255,255,255,.13);box-shadow:0 18px 60px rgba(4,14,14,.28)}
 .cookie-banner strong{display:block;font:700 19px/1.2 Lato,Arial,sans-serif}
 .cookie-banner p{margin:8px 0;max-width:760px;color:#BAC6C0;font-size:12px;line-height:1.6}
 .cookie-banner span,.cookie-banner span a{font-size:10px;color:#9DB0A6}

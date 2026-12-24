@@ -22,11 +22,11 @@ import "./about-team-spacing.css";
 import "./mobile-final-pass.css";
 import "./product-group-hero-fix.css";
 
-export function MasterInnerPage({slug}:{slug:string}){
+export function MasterInnerPage({slug,group="",category=""}:{slug:string;group?:string;category?:string}){
   useParallax(slug);
   useSiteMotion(slug);
   let body:React.ReactNode;
-  if(slug==="products")body=<GeorgeTimberPage/>;
+  if(slug==="products"||slug==="timber")body=<GeorgeTimberPage group={group} category={category}/>;
   else if(hasProductGroup(slug))body=<ProductGroupPage slug={slug}/>;
   else if(slug==="source-timber")body=<GeorgeSourcingPage/>;
   else if(slug==="how-fpx-works")body=<HowPage/>;

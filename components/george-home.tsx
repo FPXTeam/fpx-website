@@ -4,7 +4,7 @@ import { Shell } from "./site-shell";
 import "./george-home.css";
 import "./george-home-media.css";
 
-const browseUrl = "https://app.fpx.nz/sourcing-sign-up";
+const browseUrl = "/open-a-trade-account";
 const requestUrl = "/make-a-request";
 
 function Icon({type}:{type:"range"|"price"|"delivery"|"insights"|"stock"|"request"|"quote"|"orders"}){
@@ -68,7 +68,7 @@ export function GeorgeHome(){
               <a className="gh-btn gh-btn-light" href={browseUrl}>Get FPX Access</a>
               <a className="gh-btn gh-btn-outline" href={requestUrl}>Submit a Timber Request</a>
             </div>
-            <p className="gh-trust">FPX Sourcing is operated commercially by <strong>Sutcliffe Trading</strong>, a New Zealand timber trading business established in 1988.</p>
+            <p className="gh-trust">Timber supplied through FPX is sold by <strong>Sutcliffe Trading</strong>, a New Zealand timber trading business established in 1988.</p>
           </div>
           <div className="gh-device" aria-hidden="true">
             <img
@@ -153,7 +153,7 @@ export function GeorgeHome(){
           <div className="gh-intelligence-copy">
             <p className="gh-eyebrow">FPX INTELLIGENCE</p>
             <h2>Market data for better timber decisions.</h2>
-            <p>FPX Intelligence brings key New Zealand market indicators into the platform, including Building Consents and the Diesel Price Index.</p>
+            <p>FPX Intelligence brings key New Zealand market indicators into FPX, including Building Consents and the Diesel Price Index.</p>
           </div>
           <div className="gh-intelligence-visual">
             <img
@@ -173,7 +173,7 @@ export function GeorgeHome(){
             alt="Sutcliffe Trading"
           />
         </div>
-        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX SOURCING</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing digital platform. FPX Sourcing is operated commercially by Sutcliffe Trading, which sources, sells and invoices timber supplied through the platform.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
+        <div className="gh-sutcliffe-copy"><p className="gh-eyebrow gh-eyebrow-dark">THE TIMBER BUSINESS BEHIND FPX</p><h2>Digital access. Commercial timber experience.</h2><p>FPX is the customer-facing portal. Sutcliffe Trading sources, sells and invoices the timber supplied through FPX.</p><Link href="/about-us" className="gh-text-link">About FPX</Link></div>
       </section>
 
       <section className="gh-final">

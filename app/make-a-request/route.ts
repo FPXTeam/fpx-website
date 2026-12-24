@@ -1,8 +1,8 @@
-import { redesignDocument } from "@/lib/redesign-document";
+import { NextResponse } from "next/server";
 
-// Full HTML document. It ships its own header, /styles.css and /site.js, so the Next.js root layout must not wrap it.
-export const dynamic = "force-static";
-
-export function GET() {
-  return redesignDocument("make-a-request.html");
+export function GET(request: Request) {
+  const url = new URL(request.url);
+  const query = new URLSearchParams(url.search);
+  if (!query.has("request")) query.set("request", "1");
+  return NextResponse.redirect(new URL(`/?${query.toString()}`, request.url), 302);
 }

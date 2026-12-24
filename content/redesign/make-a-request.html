@@ -27,52 +27,43 @@
 <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/george-site-shell.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fpx.nz/#organization","name":"Forest Products Exchange Limited","alternateName":"FPX","url":"https://www.fpx.nz/","logo":"https://www.fpx.nz/images/fpx-logo-horizontal-original.png"},{"@type":"WebSite","@id":"https://www.fpx.nz/#website","url":"https://www.fpx.nz/","name":"FPX","publisher":{"@id":"https://www.fpx.nz/#organization"},"inLanguage":"en-NZ"}]}</script>
 </head>
 <body class="page-mar">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="/" aria-label="FPX home"><img src="/images/fpx-logo-horizontal-original.png" alt="FPX" width="638" height="288"></a>
-    <nav class="links" aria-label="Primary navigation">
-      <a href="/fpx-sourcing">How FPX works</a>
-      <a href="/make-a-request" aria-current="page">Make a Request</a>
-      <a href="/timber">Timber Range</a>
-      <a href="/our-customers">Our Customers</a>
-      <div class="resources">
-        <button type="button" aria-haspopup="true" aria-expanded="false">Resources</button>
-        <div class="resources-menu">
-          <a href="/industry-insights"><b>Insights</b><small>Timber news, market notes and guides.</small></a>
-          <a href="/saw-point"><b>Saw Point</b><small>New Zealand timber industry updates.</small></a>
-          <a href="/frequently-asked-questions"><b>FAQ</b><small>Answers about using FPX.</small></a>
+<header class="george-header">
+  <div class="george-wrap george-nav">
+    <a class="george-brand" href="/" aria-label="FPX home"><img src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width="160" height="72"></a>
+    <nav class="george-links" aria-label="Primary navigation">
+      <a href="/products">Products</a>
+      <a href="/our-customers">Who we supply</a>
+      <a href="/how-fpx-works">How FPX works</a>
+      <a href="/about-us">About</a>
+    </nav>
+    <div class="george-nav-actions">
+      <a class="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
+      <a class="george-access" href="/open-a-trade-account">Open a trade account</a>
+    </div>
+    <details class="george-mobile-menu">
+      <summary aria-label="Open navigation"><span class="george-hamburger"><i></i><i></i><i></i></span></summary>
+      <div class="george-mobile-panel">
+        <nav aria-label="Mobile navigation">
+          <a href="/products">Products</a>
+          <a href="/our-customers">Who we supply</a>
+          <a href="/how-fpx-works">How FPX works</a>
+          <a href="/about-us">About</a>
+        </nav>
+        <div class="george-mobile-actions">
+          <a href="https://app.fpx.nz/sign-in">Sign in</a>
+          <a href="/open-a-trade-account">Open a trade account</a>
         </div>
       </div>
-      <a href="/about-us">About Us</a>
-      <a href="/contact-us">Contact</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="nav-login" href="https://app.fpx.nz/sign-in">Login</a>
-      <a class="nav-access" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
-    </div>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
-  </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <nav aria-label="Mobile navigation">
-      <a href="/fpx-sourcing">How FPX works</a>
-      <a href="/make-a-request">Make a Request</a>
-      <a href="/timber">Timber Range</a>
-      <a href="/our-customers">Our Customers</a>
-      <a href="/industry-insights">Insights</a>
-      <a href="/saw-point">Saw Point</a>
-      <a href="/frequently-asked-questions">FAQ</a>
-      <a href="/about-us">About Us</a>
-      <a href="/contact-us">Contact</a>
-    </nav>
-    <div class="mobile-actions">
-      <a class="btn btn-dark" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
-      <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
-    </div>
+    </details>
   </div>
 </header>
 <main id="main-content">
@@ -93,85 +84,60 @@
 
       <div class="req-step" id="mar-step-products">
         <div class="spec-tabs" role="tablist" aria-label="How to add timber">
-          <button type="button" role="tab" id="mar-tab-catalogue" aria-selected="true" aria-controls="mar-catalogue-panel">Search catalogue</button>
+          <button type="button" role="tab" id="mar-tab-catalogue" aria-selected="true" aria-controls="mar-catalogue-panel">Search or describe</button>
           <button type="button" role="tab" id="mar-tab-spec" aria-selected="false" aria-controls="mar-spec-panel">Build a spec</button>
         </div>
         <div id="mar-catalogue-panel">
-          <div class="field">
+          <div class="field search-box">
             <label for="mar-search">Search or describe</label>
-            <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated">
+            <input id="mar-search" name="search" placeholder="e.g. SG8 90x45, decking, untreated" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" aria-controls="mar-cat-picks">
+            <div class="cat-picks" id="mar-cat-picks" role="listbox" aria-label="FPX catalogue products" hidden></div>
           </div>
-          <div class="cat-picks" id="mar-cat-picks" aria-label="FPX catalogue products"></div>
           <p class="req-empty" id="mar-catalogue-empty" hidden>No exact catalogue match. Use Build a spec below to add custom dimensions.</p>
         </div>
         <div id="mar-spec-panel" hidden>
-          <p class="lead">Enter the specification you need. Product type includes Untreated timber and Other so the list is not limited to one catalogue line.</p>
-        </div>
-        <div class="field">
-          <label for="mar-product">Product type <span aria-hidden="true">*</span></label>
-          <select id="mar-product" name="productType">
-            <option value="">Choose a product type</option>
-            <option>Manufacturing Timber</option>
-            <option>Untreated timber</option>
-            <option>Structural (Stress Graded)</option>
-            <option>Decking</option>
-            <option>Fencing</option>
-            <option>Palings</option>
-            <option>Retaining</option>
-            <option>Posts</option>
-            <option>Rails</option>
-            <option>House Piles</option>
-            <option>Weatherboard</option>
-            <option>Roundwood</option>
-            <option>Mouldings</option>
-            <option>Balustrades</option>
-            <option>Ceiling Batten</option>
-            <option>Fascia</option>
-            <option>Kickboards</option>
-            <option>Pegs</option>
-            <option>Screening</option>
-            <option>Sleepers, Squares and Beams</option>
-            <option>Trellis Batten</option>
-            <option>Dunnage</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="mar-profile">Dimensions / profile <span aria-hidden="true">*</span></label>
-          <input id="mar-profile" name="profile" placeholder="e.g. 90x45, or describe the profile">
-        </div>
-        <div class="field-row">
+          <p class="lead">Enter the size, grade, treatment, length and quantity. The list is not limited to one catalogue line.</p>
           <div class="field">
-            <label for="mar-grade">Grade</label>
-            <input id="mar-grade" name="grade" placeholder="e.g. SG8, clears, industrial">
+            <label for="mar-profile">Size <span aria-hidden="true">*</span></label>
+            <input id="mar-profile" name="profile" placeholder="e.g. 90x45">
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-grade">Grade</label>
+              <input id="mar-grade" name="grade" placeholder="e.g. SG8, clears, industrial">
+            </div>
+            <div class="field">
+              <label for="mar-treatment">Treatment</label>
+              <select id="mar-treatment" name="treatment">
+                <option>Not sure yet</option>
+                <option>Untreated</option>
+                <option>H1.2 Boron</option>
+                <option>H3.2 CCA</option>
+                <option>H3.2 MCA</option>
+                <option>H4</option>
+                <option>H5</option>
+                <option>H6</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="mar-lengths">Length</label>
+              <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
+            </div>
+            <div class="field">
+              <label for="mar-quantity">Quantity</label>
+              <input id="mar-quantity" name="quantity" placeholder="Packets, m3, or a truck and trailer">
+            </div>
           </div>
           <div class="field">
-            <label for="mar-treatment">Treatment</label>
-            <select id="mar-treatment" name="treatment">
-              <option>Not sure yet</option>
-              <option>Untreated</option>
-              <option>H1.2 Boron</option>
-              <option>H3.2 CCA</option>
-              <option>H3.2 MCA</option>
-              <option>H4</option>
-              <option>H5</option>
-              <option>H6</option>
-            </select>
+            <label for="mar-notes-line">Notes</label>
+            <input id="mar-notes-line" name="notesLine" placeholder="Optional notes for this line">
           </div>
-        </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="mar-lengths">Preferred lengths</label>
-            <input id="mar-lengths" name="lengths" placeholder="e.g. 4.8 m and 6.0 m">
+          <p class="form-error" id="mar-error" role="alert" hidden></p>
+          <div class="form-actions">
+            <button class="btn btn-secondary" type="button" id="mar-add">+ Add product</button>
           </div>
-          <div class="field">
-            <label for="mar-quantity">Quantity <span aria-hidden="true">*</span></label>
-            <input id="mar-quantity" name="quantity" placeholder="Packets or m3">
-          </div>
-        </div>
-        <p class="form-error" id="mar-error" role="alert" hidden></p>
-        <div class="form-actions">
-          <button class="btn btn-dark" type="button" id="mar-add">Add product to list</button>
         </div>
         <p class="req-empty" id="mar-empty">No products on this request yet.</p>
         <ul class="req-list" id="mar-list" hidden></ul>
@@ -261,7 +227,7 @@
         <ul class="req-list" id="mar-summary"></ul>
         <p class="form-status" id="mar-status" aria-live="polite"></p>
         <div class="form-actions">
-          <a class="btn btn-primary" id="mar-signup" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+          <a class="btn btn-primary" id="mar-signup" href="/open-a-trade-account">Sign up for a trade account</a>
           <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
           <a class="btn btn-ghost" href="/make-a-request">Start another request</a>
         </div>
@@ -283,7 +249,7 @@
         <p>Customers sign in for Stock, requests, orders, and deliveries.</p>
         <div class="stack-actions">
           <a class="btn btn-primary" href="https://app.fpx.nz/sign-in">Login</a>
-          <a class="btn btn-outline" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+          <a class="btn btn-outline" href="/open-a-trade-account">Sign up for a trade account</a>
         </div>
       </div>
     </aside>
@@ -294,13 +260,12 @@
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="FPX" width="96" height="96" loading="lazy">
-        <p>FPX is how you buy and manage New Zealand timber.</p>
-        <p class="footer-sep">Supplying New Zealand timber since 1988.</p>
+        <img src="/images/brand-assets/fpx-logo-x-green-gradient.png" alt="FPX" width="96" height="96" loading="lazy">
+        <p>FPX is where timber businesses source and manage New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
       </div>
-      <div class="footer-col"><h2>FPX</h2><a href="/fpx-sourcing">How FPX works</a><a href="/make-a-request">Make a Request</a><a href="/timber">Timber Range</a></div>
-      <div class="footer-col"><h2>Resources</h2><a href="/saw-point">Saw Point</a><a href="/industry-insights">Insights</a><a href="/frequently-asked-questions">FAQ</a><a href="/our-customers">Our Customers</a></div>
-      <div class="footer-col"><h2>Company</h2><a href="/about-us">About Us</a><a href="/contact-us">Contact</a><a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a class="footer-login" href="https://app.fpx.nz/sign-in">Login</a></div>
+      <div class="footer-col"><h2>FPX</h2><a href="/how-fpx-works">How FPX works</a><a href="/make-a-request">Make a Request</a><a href="/products">Products</a></div>
+      <div class="footer-col"><h2>Resources</h2><a href="/saw-point">Saw Point</a><a href="/industry-insights">Insights</a><a href="/frequently-asked-questions">FAQ</a><a href="/our-customers">Who we supply</a></div>
+      <div class="footer-col"><h2>Company</h2><a href="/about-us">About Us</a><a href="/contact-us">Contact</a><a href="/open-a-trade-account">Sign up for a trade account</a><a class="footer-login" href="https://app.fpx.nz/sign-in">Login</a></div>
     </div>
     <div class="footer-sub" data-nosnippet>
       <div class="footer-sub-copy"><span>SAW POINT</span> <b>Monthly NZ timber updates.</b></div>

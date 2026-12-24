@@ -20,7 +20,7 @@ export const cookiePolicy = {
 <h2 id="legal-7"><span>7.</span> Marketing technologies</h2>
 <p>Marketing technologies may be used by websites to measure advertising or personalise marketing. FPX does not currently intentionally load non-essential advertising trackers through its public website code. If that changes, this policy and Cookie Settings will be updated.</p>
 <h2 id="legal-8"><span>8.</span> Third-party websites and services</h2>
-<p>The FPX website contains links to external services, including the FPX platform at app.fpx.nz and social platforms such as LinkedIn, Instagram and Facebook. When you follow an external link, that service may use its own cookies or similar technologies under its own privacy and cookie terms. FPX does not control technologies used by third-party websites.</p>
+<p>The FPX website contains links to external services, including the FPX portal at app.fpx.nz and social platforms such as LinkedIn, Instagram and Facebook. When you follow an external link, that service may use its own cookies or similar technologies under its own privacy and cookie terms. FPX does not control technologies used by third-party websites.</p>
 <h2 id="legal-9"><span>9.</span> Managing your choices</h2>
 <p>You can review or change FPX website preferences and analytics consent at any time through <a href="/cookie-settings">Cookie Settings</a>. If you turn Analytics off, FPX stops enabling Google Analytics measurement through its website code and attempts to remove FPX-domain Google Analytics cookies that are accessible to the website. Most browsers also allow you to block or delete cookies and website storage. Blocking all browser storage may affect website functionality.</p>
 <h2 id="legal-10"><span>10.</span> Changes and contact</h2>

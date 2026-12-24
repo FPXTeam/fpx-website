@@ -43,19 +43,19 @@
 
 /* FPX Insights */
 .m-inner-site .pri-search-wrap{padding:25px;background:#fff;border:1px solid #dce5e0;border-radius:17px;box-shadow:0 14px 36px rgba(0,0,0,.16)}
-.m-inner-site .pri-search-wrap>span{color:#2c725a;font-weight:900}
-.m-inner-site .pri-search{border:1px solid #cdded3;background:#f4f7f5;border-radius:10px}
+.m-inner-site .pri-search-wrap>span{color:#40973C;font-weight:900}
+.m-inner-site .pri-search{border:1px solid #cdded3;background:#F7F4EA;border-radius:10px}
 .m-inner-site .pri-search:focus-within{outline:2px solid #53c396;outline-offset:2px}
 .m-inner-site .pri-search-wrap>small{color:#586b61}
-.m-inner-site .pri-library{padding:72px max(42px,calc((100vw - 1316px)/2)) 92px;background:#f4f7f5!important}
-.m-inner-site .pri-library-label span{color:#2c725a;font-weight:900}
+.m-inner-site .pri-library{padding:72px max(42px,calc((100vw - 1316px)/2)) 92px;background:#F7F4EA!important}
+.m-inner-site .pri-library-label span{color:#40973C;font-weight:900}
 .m-inner-site .pri-featured,.m-inner-site .pri-card{overflow:hidden;background:#fff;border:1px solid #dce5e0;border-radius:18px;box-shadow:0 7px 28px rgba(4,14,14,.045)}
 .m-inner-site .pri-featured{min-height:420px;grid-template-columns:1fr 1fr}
 .m-inner-site .pri-featured-image img{min-height:420px}
 .m-inner-site .pri-featured-copy{padding:38px}
 .m-inner-site .pri-featured-copy h2{font-size:clamp(34px,3.5vw,52px);color:#040e0e}
-.m-inner-site .pri-featured-copy h3,.m-inner-site .pri-card h3{font-family:Lato,Arial,sans-serif;color:#173a2d}
-.m-inner-site .pri-featured-copy b,.m-inner-site .pri-card b{color:#226b4d}
+.m-inner-site .pri-featured-copy h3,.m-inner-site .pri-card h3{font-family:Lato,Arial,sans-serif;color:#040E0E}
+.m-inner-site .pri-featured-copy b,.m-inner-site .pri-card b{color:#040E0E}
 .m-inner-site .pri-more{margin-top:52px}
 .m-inner-site .pri-grid{gap:18px}
 .m-inner-site .pri-card{padding:0 0 24px}
@@ -69,8 +69,8 @@
 .m-inner-site .pfq-hero aside:before{display:none}
 .m-inner-site .pfq-hero aside h2{color:#040e0e;font-size:28px;line-height:1.1}
 .m-inner-site .pfq-hero aside p{color:#586b61}
-.m-inner-site .pfq-hero aside a{color:#226b4d}
-.m-inner-site .pfq-main{padding:62px max(42px,calc((100vw - 1316px)/2)) 90px;background:#f4f7f5!important}
+.m-inner-site .pfq-hero aside a{color:#040E0E}
+.m-inner-site .pfq-main{padding:62px max(42px,calc((100vw - 1316px)/2)) 90px;background:#F7F4EA!important}
 .m-inner-site .pfq-main>nav{top:74px;margin-bottom:42px;border:1px solid #dce5e0;border-radius:12px;overflow:hidden;box-shadow:0 4px 15px rgba(4,14,14,.035)}
 .m-inner-site .pfq-main>nav button.active{background:#e8f2ed;box-shadow:inset 0 -3px 0 #53c396}
 .m-inner-site .pfq-topic{width:min(1040px,100%);scroll-margin-top:145px;margin-bottom:35px}
@@ -88,7 +88,7 @@
 .m-inner-site .pct2-direct a{background:rgba(4,14,14,.48);border-color:rgba(255,255,255,.4);color:#fff;border-radius:10px}
 .m-inner-site .pct2-direct small{color:#53c396}
 .m-inner-site .pct2-direct svg{color:#53c396}
-.m-inner-site .pct2-start{min-height:0;padding:68px max(42px,calc((100vw - 1316px)/2));gap:6%;background:#f4f7f5!important}
+.m-inner-site .pct2-start{min-height:0;padding:68px max(42px,calc((100vw - 1316px)/2));gap:6%;background:#F7F4EA!important}
 .m-inner-site .pct2-start-copy h2{font-size:clamp(34px,4vw,55px);color:#040e0e}
 .m-inner-site .pct2-routes{gap:11px;border:0}
 .m-inner-site .pct2-routes>a{min-height:145px;padding:24px;background:#fff;border:1px solid #dce5e0;border-radius:16px;box-shadow:0 7px 28px rgba(4,14,14,.035)}
@@ -96,8 +96,8 @@
 .m-inner-site .pct2-routes h3{font-size:clamp(25px,2.5vw,34px)}
 .m-inner-site .pct2-enquiry{padding:70px max(42px,calc((100vw - 1316px)/2)) 90px;background:#fff}
 .m-inner-site .pct2-enquiry-head h2{font-size:clamp(36px,4.2vw,58px);color:#040e0e}
-.m-inner-site .pct2-enquiry-head .headline-accent{color:#2c725a!important}
-.m-inner-site .pct2-form{background:#f4f7f5;border:1px solid #dce5e0;border-radius:18px;box-shadow:none}
+.m-inner-site .pct2-enquiry-head .headline-accent{color:#40973C!important}
+.m-inner-site .pct2-form{background:#F7F4EA;border:1px solid #dce5e0;border-radius:18px;box-shadow:none}
 .m-inner-site .pct2-form input,.m-inner-site .pct2-form textarea,.m-inner-site .pct2-form select{border-radius:9px;background:#fff}
 .m-inner-site .pct2-form button[type="submit"]{background:#53c396!important;border-color:#53c396!important;color:#040e0e!important;border-radius:10px}
 
@@ -118,12 +118,12 @@
 .m-inner-site .spx-meta b{color:#53c396}
 .m-inner-site .spx-meta span{height:16px;background:rgba(255,255,255,.4)}
 .m-inner-site .spx-latest{padding:68px max(42px,calc((100vw - 1316px)/2));background:#fff}
-.m-inner-site .spx-feature{min-height:400px;grid-template-columns:130px minmax(0,1fr) minmax(230px,.48fr);border-radius:18px;background:#071a14}
+.m-inner-site .spx-feature{min-height:400px;grid-template-columns:130px minmax(0,1fr) minmax(230px,.48fr);border-radius:18px;background:#040E0E}
 .m-inner-site .spx-feature-number{font-size:clamp(65px,9vw,125px);padding:32px 15px}
 .m-inner-site .spx-feature-copy{padding:35px}
 .m-inner-site .spx-feature-copy h2{font-size:clamp(38px,4vw,58px);color:#fff!important}
 .m-inner-site .spx-feature-side{padding:32px}
-.m-inner-site .spx-archive{padding:68px max(42px,calc((100vw - 1316px)/2)) 90px;background:#f4f7f5!important}
+.m-inner-site .spx-archive{padding:68px max(42px,calc((100vw - 1316px)/2)) 90px;background:#F7F4EA!important}
 .m-inner-site .spx-archive h2{font-size:clamp(34px,4vw,55px);color:#040e0e}
 .m-inner-site .spx-archive-tools{border:0;padding:0 0 17px}
 .m-inner-site .spx-archive-search,.m-inner-site .spx-per-page{border:1px solid #dce5e0;border-radius:9px}
@@ -131,7 +131,7 @@
 .m-inner-site .spx-archive-list{border:0;display:grid;gap:10px}
 .m-inner-site .spx-archive-list>a{padding:20px;border:1px solid #dce5e0;border-radius:14px;background:#fff}
 .m-inner-site .spx-archive-list>a:hover{padding:20px;border-color:#53c396}
-.m-inner-site .spx-subscribe{padding:70px max(42px,calc((100vw - 1316px)/2));gap:6%;background:#071a14!important}
+.m-inner-site .spx-subscribe{padding:70px max(42px,calc((100vw - 1316px)/2));gap:6%;background:#040E0E!important}
 .m-inner-site .spx-subscribe h2{font-size:clamp(36px,4.2vw,58px);color:#fff!important}
 .m-inner-site .spx-form{border-radius:18px}
 .m-inner-site .spx-form input{border-radius:9px}

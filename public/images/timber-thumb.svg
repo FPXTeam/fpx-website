@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Timber piece">
+  <rect width="64" height="64" rx="10" fill="#F7F4EA"/>
+  <rect x="10" y="24" width="44" height="16" rx="2" fill="#C4A574"/>
+  <rect x="10" y="24" width="44" height="5" rx="2" fill="#D7BC8E"/>
+  <path d="M16 32h10M32 34h14M20 37h8" stroke="#8C6840" stroke-width="1.2" stroke-linecap="round"/>
+</svg>
