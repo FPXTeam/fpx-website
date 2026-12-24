@@ -1,5 +1,6 @@
 import { createHash } from "crypto";
 import sharp from "sharp";
+import { categoryFallbackPhoto } from "@/data/product-category-images";
 
 const BASE = "app5jIfgoCFGgXZHO";
 const STOCK_TABLE = "tblx0DNLwNQ2ZEUCe";
@@ -21,6 +22,21 @@ const PACKET_PHOTO = "fldbQShFn939HdUr6";
 const CATEGORY_NAME = "fldpu6yOQ4X3f7mmd";
 const CATEGORY_HIDE = "fldnjgsO1UqkmmWZI";
 const CATEGORY_LOOKUP_PHOTOS = "fldzILabYjJIsAvSE";
+const CATEGORY_PICTURE = "fldR0dgC4ONIXesiK";
+const CATEGORY_PACKET_PHOTOS = "fldIWiZhkxZrSganr";
+const CATEGORY_END_USE_PHOTOS = "fldlcxPE4mFL8a9Rw";
+const CATEGORY_CARD_MIN = 400;
+const BLOCKED_CATEGORY_ATTACHMENTS = new Set([
+  "attRnGCMnkllziJyg",
+  "attpTnyVqdmvgHSYB",
+]);
+const APPROVED_CATEGORY_ATTACHMENTS: Record<string, string[]> = {
+  Roundwood: ["att9pl0OJlm69DFrH"],
+  Palings: ["atttb5p9Rj2UfvFtJ"],
+  Fencing: ["attPA35n06QdgWgDT"],
+  Weatherboard: ["attmjgDK2EXTnTvPF"],
+  Screening: ["attV4Kqcd5nVBOYFx"],
+};
 const CATEGORY_VIEW = "viwsgVZccnZDVgjln";
 const LENGTHLESS_TABLE = "tblZXa1daGeeZeDkp";
 const LENGTHLESS_POST_EDIT = "flds60Q1m704okhVy";
@@ -976,7 +992,6 @@ function categoryFromLengthlessName(name: string): string {
   for (const category of Object.keys(CATEGORY_SEARCH_ALIASES)) {
     if (titleNamesCategory(name, category)) return category;
   }
-  if (/pencil round|dressed/.test(hay)) return "Mouldings";
   if (/roundwood|round wood|\brounds?\b/.test(hay) && !/pencil/.test(hay)) return "Roundwood";
   const guessed = categoryOf({}, name, "");
   return CATEGORY_SEARCH_ALIASES[guessed] ? guessed : "";
@@ -1002,6 +1017,78 @@ function hashDistance(left: string, right: string): number {
   let distance = 0;
   for (let index = 0; index < left.length; index += 1) if (left[index] !== right[index]) distance += 1;
   return distance;
+}
+
+function categoryCardSharp(photo: { width: number; height: number }): boolean {
+  if (!photo.width || !photo.height) return true;
+  return Math.min(photo.width, photo.height) >= CATEGORY_CARD_MIN;
+}
+
+function usableCategoryPhoto(photo: CategoryAttachment): boolean {
+  if (BLOCKED_CATEGORY_ATTACHMENTS.has(photo.id)) return false;
+  return categoryCardSharp(photo);
+}
+
+function realMouldingLabel(label: string): boolean {
+  return /moulding|molding|architrave|scotia|\bquad\b|cornice|eaves mould|scriber/.test(normaliseSearch(label));
+}
+
+function fallbackCategoryPhoto(category: string): CategoryPhoto | null {
+  const photo = categoryFallbackPhoto[category];
+  if (!photo) return null;
+  return { category, photo, photos: [photo], labels: [category], photoSource: "" };
+}
+
+async function loadCategoryPhotoRecords(): Promise<AirtableRecord[]> {
+  const records = await airtable(CATEGORY_TABLE, {
+    pageSize: "100",
+    returnFieldsByFieldId: "true",
+    "fields[]": [CATEGORY_NAME, CATEGORY_HIDE, CATEGORY_PICTURE, CATEGORY_PACKET_PHOTOS, CATEGORY_END_USE_PHOTOS],
+  }, 2);
+  return records || [];
+}
+
+function categoryRecordAttachments(records: AirtableRecord[], category: string): CategoryAttachment[] {
+  const photos: CategoryAttachment[] = [];
+  for (const record of records) {
+    const fields = record.fields || {};
+    if (clean(fields[CATEGORY_NAME]) !== category) continue;
+    photos.push(
+      ...categoryAttachments(fields[CATEGORY_PACKET_PHOTOS]),
+      ...categoryAttachments(fields[CATEGORY_PICTURE]),
+      ...categoryAttachments(fields[CATEGORY_END_USE_PHOTOS]),
+    );
+  }
+  return photos.filter(usableCategoryPhoto);
+}
+
+function approvedCategoryPhoto(records: AirtableRecord[], category: string): CategoryAttachment | null {
+  const wanted = APPROVED_CATEGORY_ATTACHMENTS[category] || [];
+  if (!wanted.length) return null;
+  const photos = categoryRecordAttachments(records, category);
+  for (const id of wanted) {
+    const match = photos.find((photo) => photo.id === id);
+    if (match) return match;
+  }
+  return null;
+}
+
+function replaceCategoryPhoto(categories: CategoryPhoto[], next: CategoryPhoto) {
+  const index = categories.findIndex((item) => item.category === next.category);
+  if (index >= 0) categories[index] = next;
+  else categories.push(next);
+}
+
+function preferCategoryPhoto(categories: CategoryPhoto[], category: string, photo: string, label: string, photoSource: CategoryPhoto["photoSource"]) {
+  const current = categories.find((item) => item.category === category);
+  if (!current) {
+    categories.push({ category, photo, photos: [photo], labels: [label], photoSource });
+    return;
+  }
+  current.photo = photo;
+  current.photos = [photo, ...current.photos.filter((url) => url !== photo)];
+  current.labels = [label, ...current.labels.filter((item) => item !== label)].slice(0, current.photos.length);
+  current.photoSource = photoSource;
 }
 
 async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
@@ -1040,7 +1127,7 @@ async function inspectCategoryPhoto(url: string): Promise<PhotoLook> {
 }
 
 export async function publicCategoryPhotos(): Promise<{ configured: boolean; categories: CategoryPhoto[] }> {
-  const [categoryNames, visible, hidden, lengthlessRows] = await Promise.all([
+  const [categoryNames, visible, hidden, lengthlessRows, categoryRecords] = await Promise.all([
     loadCategoryNames(),
     airtable(PRODUCT_TABLE, {
       filterByFormula: "NOT({Hide from Marketplace})",
@@ -1055,6 +1142,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       "fields[]": [PRODUCT_DESCRIPTION, PRODUCT_SHORT_DESCRIPTION, PRODUCT_CATEGORIES, PRODUCT_HIDE, PIECES_PHOTO, LENGTHLESS_PHOTOS, LENGTHLESS_LINK],
     }, 20),
     airtable(LENGTHLESS_TABLE, { pageSize: "100" }, 5),
+    loadCategoryPhotoRecords(),
   ]);
   if (visible === null) return { configured: false, categories: [] };
   const records = [...visible, ...(hidden || [])];
@@ -1069,6 +1157,9 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   const candidates = new Map<string, Map<string, CategoryAttachment & { preEdit?: boolean }>>();
   const addPhoto = (category: string, photo: CategoryAttachment, preEdit = false, label = "") => {
     if (!category || !CATEGORY_SEARCH_ALIASES[category]) return;
+    if (!usableCategoryPhoto(photo)) return;
+    if (category === "Mouldings" && !realMouldingLabel(`${label} ${photo.filename}`)) return;
+    if (category === "Dunnage") return;
     const key = photo.id || photoKey(photo);
     const bucket = candidates.get(category) || new Map<string, CategoryAttachment & { preEdit?: boolean }>();
     const current = bucket.get(key) || bucket.get(photoKey(photo));
@@ -1177,6 +1268,58 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       mouldings.labels = labels;
       mouldings.photo = photo;
     }
+  }
+  for (const category of Object.keys(APPROVED_CATEGORY_ATTACHMENTS)) {
+    const approved = approvedCategoryPhoto(categoryRecords, category);
+    if (approved) preferCategoryPhoto(categories, category, approved.url, category, "lengthless");
+    else {
+      const fallback = fallbackCategoryPhoto(category);
+      if (fallback) replaceCategoryPhoto(categories, fallback);
+    }
+  }
+  const fascia = categories.find((item) => item.category === "Fascia");
+  if (fascia) {
+    const preferred = fascia.labels.findIndex((label) => /180\s*x\s*30/i.test(label) && /h3\.1/i.test(label));
+    if (preferred > 0) {
+      const photos = [...fascia.photos];
+      const labels = [...fascia.labels];
+      const [photo] = photos.splice(preferred, 1);
+      const [label] = labels.splice(preferred, 1);
+      photos.unshift(photo);
+      labels.unshift(label);
+      fascia.photo = photo;
+      fascia.photos = photos;
+      fascia.labels = labels;
+    }
+  } else {
+    const fallback = fallbackCategoryPhoto("Fascia");
+    if (fallback) replaceCategoryPhoto(categories, fallback);
+  }
+  const currentMouldings = categories.find((item) => item.category === "Mouldings");
+  if (!currentMouldings || !currentMouldings.labels.some((label) => realMouldingLabel(label))) {
+    const fallback = fallbackCategoryPhoto("Mouldings");
+    if (fallback) replaceCategoryPhoto(categories, fallback);
+  }
+  const kickboards = categories.find((item) => item.category === "Kickboards");
+  if (!kickboards) {
+    const fallback = fallbackCategoryPhoto("Kickboards");
+    if (fallback) replaceCategoryPhoto(categories, fallback);
+  }
+  const dunnage = fallbackCategoryPhoto("Dunnage");
+  if (dunnage) replaceCategoryPhoto(categories, dunnage);
+  for (const category of Object.keys(CATEGORY_SEARCH_ALIASES)) {
+    const current = categories.find((item) => item.category === category);
+    if (current?.photo) continue;
+    const fallback = fallbackCategoryPhoto(category);
+    if (fallback) replaceCategoryPhoto(categories, fallback);
+  }
+  const palings = categories.find((item) => item.category === "Palings");
+  const fencing = categories.find((item) => item.category === "Fencing");
+  if (palings && fencing && palings.photo === fencing.photo) {
+    const palingsFallback = fallbackCategoryPhoto("Palings");
+    const fencingFallback = fallbackCategoryPhoto("Fencing");
+    if (palingsFallback) replaceCategoryPhoto(categories, palingsFallback);
+    if (fencingFallback) replaceCategoryPhoto(categories, fencingFallback);
   }
   return { configured: true, categories };
 }
