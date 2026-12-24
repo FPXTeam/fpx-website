@@ -115,9 +115,25 @@ export async function POST(request: Request) {
   ].filter(Boolean).join("\n");
 
   const business = await airtableCreate("Businesses", businessRecordFields(body));
-  const person = await airtableCreate("People", peopleRecordFields({ ...body, categoryIds }, business?.id || "", notes));
-  const businessCreated = Boolean(business?.id);
-  const personCreated = Boolean(person?.id);
+  if (!business?.id) {
+    console.error("Trade account Businesses create failed");
+    return NextResponse.json({
+      error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+      businessCreated: false,
+      personCreated: false,
+    }, { status: 502 });
+  }
+  const person = await airtableCreate("People", peopleRecordFields({ ...body, categoryIds }, business.id, notes));
+  if (!person?.id) {
+    console.error("Trade account People create failed");
+    return NextResponse.json({
+      error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+      businessCreated: true,
+      personCreated: false,
+    }, { status: 502 });
+  }
+  const businessCreated = true;
+  const personCreated = true;
 
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL;

@@ -2,15 +2,47 @@ function clean(value: unknown): string {
   return String(value ?? "").replace(/\s+/g, " ").trim();
 }
 
+const BUSINESS_CATEGORY_MAP: Record<string, string> = {
+  "Wood Processor": "Manufacturer",
+  "Frame & Truss": "Frame & Truss",
+  Merchant: "Merchant",
+  Importer: "Export",
+  "End User": "End User",
+  Sawmill: "Sawmill",
+  Manufacturer: "Manufacturer",
+  "Fencing Contractor": "Fencing Contractor",
+  "Civil & Infrastructure": "Civil & Infrastructure ",
+  "Residential & Commercial Builder": "Residential & Commercial Builder",
+  Port: "Port",
+  Export: "Export",
+  "Horticulture Packhouse": "Horticulture Packhouse",
+  "Timber or building merchant": "Merchant",
+  "Processor or manufacturer": "Manufacturer",
+  "Export buyer": "Export",
+  "Builder, contractor or end user": "End User",
+};
+
+export function mappedBusinessCategory(body: Record<string, unknown>): string {
+  const rawTypes = Array.isArray(body.businessTypes) && body.businessTypes.length
+    ? body.businessTypes
+    : String(body.businessType ?? "").split(",");
+  for (const raw of rawTypes) {
+    const key = clean(raw);
+    if (!key) continue;
+    if (BUSINESS_CATEGORY_MAP[key]) return BUSINESS_CATEGORY_MAP[key];
+  }
+  return "";
+}
+
 export const TERMS_FIELD = "Agree to FPX T's and C's / Policy ";
 
 export function businessRecordFields(body: Record<string, unknown>): Record<string, unknown> {
+  const category = mappedBusinessCategory(body);
   return {
     "Business Name": clean(body.businessName),
-    "Business Category": clean(body.businessType),
-    "Business User Role": ["Buyer"],
-    "FPX Business User Type": "Buyer",
-    "Account Type": "Buyer",
+    ...(category ? { "Business Category": [category] } : {}),
+    "Business User Role": "Sourcing",
+    "FPX Business User Type": ["Buyer"],
     ...(clean(body.companyWebsite) ? { Website: clean(body.companyWebsite) } : {}),
   };
 }

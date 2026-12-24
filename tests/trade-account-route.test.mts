@@ -1,7 +1,7 @@
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../app/api/trade-account/route.ts";
-import { TERMS_FIELD, businessRecordFields, peopleRecordFields } from "../lib/trade-account-fields.ts";
+import { TERMS_FIELD, businessRecordFields, mappedBusinessCategory, peopleRecordFields } from "../lib/trade-account-fields.ts";
 
 const realFetch = globalThis.fetch;
 let calls: Array<{ url: string; method: string; body: Record<string, unknown> }> = [];
@@ -131,7 +131,10 @@ test("production creates business and person records", async () => {
   assert.equal(personFields["Forklift on site? (sign up)"], "Yes");
   assert.equal(personFields["Truck access (sign up)"], "Truck and trailer");
   assert.deepEqual(personFields["Favorites (Categories)"], ["recBZUeJBcYJVJd4d", "recR0Rtm3bul50Clo"]);
-  assert.deepEqual(businessFields["Business User Role"], ["Buyer"]);
+  assert.equal(businessFields["Business User Role"], "Sourcing");
+  assert.deepEqual(businessFields["FPX Business User Type"], ["Buyer"]);
+  assert.deepEqual(businessFields["Business Category"], ["Merchant"]);
+  assert.equal("Account Type" in businessFields, false);
   assert.equal(personFields["Domestic user?"], "Yes");
   assert.equal(personFields["Port of Discharge"], undefined);
   assert.equal(personFields["Business Address Text (Sign Up)"], "Hamilton");
@@ -142,7 +145,10 @@ test("live field builders use the verified Airtable names", () => {
   const business = businessRecordFields(validBody);
   const person = peopleRecordFields(validBody, "recBIZ", "notes");
   assert.equal(business["Business Name"], "Test Timber Co");
-  assert.deepEqual(business["Business User Role"], ["Buyer"]);
+  assert.equal(business["Business User Role"], "Sourcing");
+  assert.deepEqual(business["FPX Business User Type"], ["Buyer"]);
+  assert.deepEqual(business["Business Category"], ["Merchant"]);
+  assert.equal("Account Type" in business, false);
   assert.equal("Name" in business, false);
   assert.equal("Roles" in business, false);
   assert.equal("Address" in business, false);
@@ -190,6 +196,83 @@ test("export validation does not require forklift or truck", async () => {
     port: "Suva, Fiji",
   });
   assert.equal(res.status, 200);
+});
+
+test("business category mapping uses exact Airtable choices", () => {
+  assert.equal(mappedBusinessCategory({ businessType: "Wood Processor" }), "Manufacturer");
+  assert.equal(mappedBusinessCategory({ businessType: "Frame & Truss" }), "Frame & Truss");
+  assert.equal(mappedBusinessCategory({ businessType: "Merchant" }), "Merchant");
+  assert.equal(mappedBusinessCategory({ businessType: "Importer" }), "Export");
+  assert.equal(mappedBusinessCategory({ businessType: "End User" }), "End User");
+  assert.equal(mappedBusinessCategory({ businessType: "Civil & Infrastructure" }), "Civil & Infrastructure ");
+  assert.equal(mappedBusinessCategory({ businessType: "Civil & Infrastructure" }).endsWith(" "), true);
+  assert.deepEqual(businessRecordFields({ businessName: "Mill Co", businessType: "Wood Processor" })["Business Category"], ["Manufacturer"]);
+  assert.equal(businessRecordFields({ businessName: "Mill Co", businessType: "Wood Processor" })["Business User Role"], "Sourcing");
+  assert.deepEqual(businessRecordFields({ businessName: "Mill Co", businessType: "Wood Processor" })["FPX Business User Type"], ["Buyer"]);
+  assert.equal("Account Type" in businessRecordFields({ businessName: "Mill Co", businessType: "Wood Processor" }), false);
+});
+
+test("failed Businesses create returns 502 and does not create People or send email", async () => {
+  process.env.VERCEL_ENV = "production";
+  globalThis.fetch = (async (input: unknown, init?: { method?: string; body?: unknown }) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    calls.push({ url, method, body });
+    if (url.includes("People") && method === "GET") {
+      return new Response(JSON.stringify({ records: [] }), { status: 200 });
+    }
+    if (url.includes("Businesses") && method === "POST") {
+      return new Response(JSON.stringify({ error: { type: "INVALID_VALUE_FOR_COLUMN", message: "Cannot parse value for field Business User Role" } }), { status: 422 });
+    }
+    if (url.startsWith("https://api.airtable.com/")) {
+      return new Response(JSON.stringify({ id: "recSHOULDNOT", fields: {} }), { status: 200 });
+    }
+    if (url.startsWith("https://api.resend.com/")) {
+      return new Response(JSON.stringify({ id: "mock" }), { status: 200 });
+    }
+    throw new Error("Unexpected network call in test: " + url);
+  }) as typeof fetch;
+  const res = await post(validBody);
+  assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), {
+    error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+    businessCreated: false,
+    personCreated: false,
+  });
+  assert.equal(calls.some((call) => call.url.includes("People") && call.method === "POST"), false);
+  assert.equal(calls.some((call) => call.url.startsWith("https://api.resend.com/")), false);
+});
+
+test("failed People create returns 502 and does not send email", async () => {
+  process.env.VERCEL_ENV = "production";
+  globalThis.fetch = (async (input: unknown, init?: { method?: string; body?: unknown }) => {
+    const url = String(input);
+    const method = init?.method || "GET";
+    const body = init?.body ? JSON.parse(String(init.body)) : {};
+    calls.push({ url, method, body });
+    if (url.includes("People") && method === "GET") {
+      return new Response(JSON.stringify({ records: [] }), { status: 200 });
+    }
+    if (url.includes("Businesses") && method === "POST") {
+      return new Response(JSON.stringify({ id: "recBIZOK", fields: {} }), { status: 200 });
+    }
+    if (url.includes("People") && method === "POST") {
+      return new Response(JSON.stringify({ error: { message: "create failed" } }), { status: 422 });
+    }
+    if (url.startsWith("https://api.resend.com/")) {
+      return new Response(JSON.stringify({ id: "mock" }), { status: 200 });
+    }
+    throw new Error("Unexpected network call in test: " + url);
+  }) as typeof fetch;
+  const res = await post(validBody);
+  assert.equal(res.status, 502);
+  assert.deepEqual(await res.json(), {
+    error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+    businessCreated: true,
+    personCreated: false,
+  });
+  assert.equal(calls.some((call) => call.url.startsWith("https://api.resend.com/")), false);
 });
 
 test("domestic validation requires forklift and truck access", async () => {
