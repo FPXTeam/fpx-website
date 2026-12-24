@@ -27,52 +27,43 @@
 <link rel="icon" href="/favicon-48x48.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" type="image/png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/george-site-shell.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://www.fpx.nz/#organization","name":"Forest Products Exchange Limited","alternateName":"FPX","url":"https://www.fpx.nz/","logo":"https://www.fpx.nz/images/fpx-logo-horizontal-original.png"},{"@type":"WebSite","@id":"https://www.fpx.nz/#website","url":"https://www.fpx.nz/","name":"FPX","publisher":{"@id":"https://www.fpx.nz/#organization"},"inLanguage":"en-NZ"}]}</script>
 </head>
 <body class="page-mar">
 <a class="skip-link" href="#main-content">Skip to main content</a>
-<header class="site-header">
-  <div class="wrap nav">
-    <a class="brand" href="/" aria-label="FPX home"><img src="/images/fpx-logo-horizontal-original.png" alt="FPX" width="638" height="288"></a>
-    <nav class="links" aria-label="Primary navigation">
-      <a href="/how-fpx-works">How FPX works</a>
-      <a href="/make-a-request" aria-current="page">Make a Request</a>
+<header class="george-header">
+  <div class="george-wrap george-nav">
+    <a class="george-brand" href="/" aria-label="FPX home"><img src="/images/brand-assets/fpx-logo-horizontal-green-gradient.png" alt="FPX" width="160" height="72"></a>
+    <nav class="george-links" aria-label="Primary navigation">
       <a href="/products">Products</a>
-      <a href="/our-customers">Our Customers</a>
-      <div class="resources">
-        <button type="button" aria-haspopup="true" aria-expanded="false">Resources</button>
-        <div class="resources-menu">
-          <a href="/industry-insights"><b>Insights</b><small>Timber news, market notes and guides.</small></a>
-          <a href="/saw-point"><b>Saw Point</b><small>New Zealand timber industry updates.</small></a>
-          <a href="/frequently-asked-questions"><b>FAQ</b><small>Answers about using FPX.</small></a>
+      <a href="/our-customers">Who we supply</a>
+      <a href="/how-fpx-works">How FPX works</a>
+      <a href="/about-us">About</a>
+    </nav>
+    <div class="george-nav-actions">
+      <a class="george-login" href="https://app.fpx.nz/sign-in">Sign in</a>
+      <a class="george-access" href="/open-a-trade-account">Open a trade account</a>
+    </div>
+    <details class="george-mobile-menu">
+      <summary aria-label="Open navigation"><span class="george-hamburger"><i></i><i></i><i></i></span></summary>
+      <div class="george-mobile-panel">
+        <nav aria-label="Mobile navigation">
+          <a href="/products">Products</a>
+          <a href="/our-customers">Who we supply</a>
+          <a href="/how-fpx-works">How FPX works</a>
+          <a href="/about-us">About</a>
+        </nav>
+        <div class="george-mobile-actions">
+          <a href="https://app.fpx.nz/sign-in">Sign in</a>
+          <a href="/open-a-trade-account">Open a trade account</a>
         </div>
       </div>
-      <a href="/about-us">About Us</a>
-      <a href="/contact-us">Contact</a>
-    </nav>
-    <div class="nav-actions">
-      <a class="nav-login" href="https://app.fpx.nz/sign-in">Login</a>
-      <a class="nav-access" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
-    </div>
-    <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu"><span></span><span></span><span></span></button>
-  </div>
-  <div class="mobile-menu" id="mobile-menu" hidden>
-    <nav aria-label="Mobile navigation">
-      <a href="/how-fpx-works">How FPX works</a>
-      <a href="/make-a-request">Make a Request</a>
-      <a href="/products">Products</a>
-      <a href="/our-customers">Our Customers</a>
-      <a href="/industry-insights">Insights</a>
-      <a href="/saw-point">Saw Point</a>
-      <a href="/frequently-asked-questions">FAQ</a>
-      <a href="/about-us">About Us</a>
-      <a href="/contact-us">Contact</a>
-    </nav>
-    <div class="mobile-actions">
-      <a class="btn btn-dark" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
-      <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
-    </div>
+    </details>
   </div>
 </header>
 <main id="main-content">
@@ -236,7 +227,7 @@
         <ul class="req-list" id="mar-summary"></ul>
         <p class="form-status" id="mar-status" aria-live="polite"></p>
         <div class="form-actions">
-          <a class="btn btn-primary" id="mar-signup" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+          <a class="btn btn-primary" id="mar-signup" href="/open-a-trade-account">Sign up for a trade account</a>
           <a class="btn btn-ghost" href="https://app.fpx.nz/sign-in">Login</a>
           <a class="btn btn-ghost" href="/make-a-request">Start another request</a>
         </div>
@@ -258,7 +249,7 @@
         <p>Customers sign in for Stock, requests, orders, and deliveries.</p>
         <div class="stack-actions">
           <a class="btn btn-primary" href="https://app.fpx.nz/sign-in">Login</a>
-          <a class="btn btn-outline" href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a>
+          <a class="btn btn-outline" href="/open-a-trade-account">Sign up for a trade account</a>
         </div>
       </div>
     </aside>
@@ -269,13 +260,12 @@
   <div class="wrap">
     <div class="footer-grid">
       <div class="footer-brand">
-        <img src="/images/brand-assets/fpx-logo-x-eggshell-white.png" alt="FPX" width="96" height="96" loading="lazy">
-        <p>FPX is how you buy and manage New Zealand timber.</p>
-        <p class="footer-sep">Supplying New Zealand timber since 1988.</p>
+        <img src="/images/brand-assets/fpx-logo-x-green-gradient.png" alt="FPX" width="96" height="96" loading="lazy">
+        <p>FPX is where timber businesses source and manage New Zealand timber. Timber supplied by Sutcliffe Trading, your New Zealand timber trading partner since 1988.</p>
       </div>
       <div class="footer-col"><h2>FPX</h2><a href="/how-fpx-works">How FPX works</a><a href="/make-a-request">Make a Request</a><a href="/products">Products</a></div>
-      <div class="footer-col"><h2>Resources</h2><a href="/saw-point">Saw Point</a><a href="/industry-insights">Insights</a><a href="/frequently-asked-questions">FAQ</a><a href="/our-customers">Our Customers</a></div>
-      <div class="footer-col"><h2>Company</h2><a href="/about-us">About Us</a><a href="/contact-us">Contact</a><a href="https://app.fpx.nz/sourcing-sign-up">Sign up for a trade account</a><a class="footer-login" href="https://app.fpx.nz/sign-in">Login</a></div>
+      <div class="footer-col"><h2>Resources</h2><a href="/saw-point">Saw Point</a><a href="/industry-insights">Insights</a><a href="/frequently-asked-questions">FAQ</a><a href="/our-customers">Who we supply</a></div>
+      <div class="footer-col"><h2>Company</h2><a href="/about-us">About Us</a><a href="/contact-us">Contact</a><a href="/open-a-trade-account">Sign up for a trade account</a><a class="footer-login" href="https://app.fpx.nz/sign-in">Login</a></div>
     </div>
     <div class="footer-sub" data-nosnippet>
       <div class="footer-sub-copy"><span>SAW POINT</span> <b>Monthly NZ timber updates.</b></div>

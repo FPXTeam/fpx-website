@@ -4,7 +4,7 @@ import { Shell } from "./site-shell";
 import "./george-home.css";
 import "./george-home-media.css";
 
-const browseUrl = "https://app.fpx.nz/sourcing-sign-up";
+const browseUrl = "/open-a-trade-account";
 const requestUrl = "/make-a-request";
 
 function Icon({type}:{type:"range"|"price"|"delivery"|"insights"|"stock"|"request"|"quote"|"orders"}){

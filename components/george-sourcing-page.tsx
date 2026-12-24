@@ -1,4 +1,4 @@
-const browse="https://app.fpx.nz/sourcing-sign-up";
+const browse="/open-a-trade-account";
 const request="/make-a-request";
 const raw="/images";
 
@@ -17,7 +17,7 @@ export function GeorgeSourcingPage(){
       </div>
     </div></section>
 
-    <section className="ap-section"><div className="ap-container ap-split"><div><div className="ap-intro"><p className="ap-eyebrow">AFTER YOU START</p><h2>From requirement to order.</h2><p>With full customer access, you can keep quotations, orders and delivery details together in FPX.</p></div></div><div className="ap-steps"><div><b>01</b><span>Browse stock or submit your requirement</span></div><div><b>02</b><span>Review product and commercial details</span></div><div><b>03</b><span>Follow quotations and orders through your FPX account</span></div></div></div></section>
+    <section className="ap-section"><div className="ap-container ap-split"><div><div className="ap-intro"><p className="ap-eyebrow">AFTER YOU START</p><h2>From requirement to order.</h2><p>With full customer access, you can keep quotations, orders and delivery details together in FPX.</p></div></div><div className="ap-steps"><div><b>01</b><span>Browse stock or submit your requirement</span></div><div><b>02</b><span>Review product and commercial details</span></div><div><b>03</b><span>See order status and documents such as heat certs and dispatch dockets in your FPX account</span></div></div></div></section>
 
     <section className="ap-final"><div className="ap-container ap-final-inner"><div><p className="ap-eyebrow">START WITH FPX</p><h2>Start with the timber you need.</h2><p>Check current stock first, or send a specific requirement. International buyers can include their destination so we can discuss export shipping for that order.</p></div><div className="ap-actions"><a className="ap-button ap-button-light" href={browse}>Sign up for a trade account</a><a className="ap-button ap-button-outline" href={request}>Submit a Timber Request</a></div></div></section>
   </>;

@@ -5,6 +5,8 @@ import { GoogleAnalyticsConsent } from "../components/google-analytics-consent";
 import { NavigationScrollReset } from "../components/navigation-scroll-reset";
 import { Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
+
+const siteFonts = "https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600;700&display=swap";
 import "../components/brand-system-2026.css";
 import "../components/premium-home-shared.css";
 import "../components/site-motion.css";
@@ -85,5 +87,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-NZ"><body className={`${cormorant.variable} antialiased`}><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([organizationSchema,websiteSchema])}}/><Script id="fpx-google-consent-default" strategy="beforeInteractive" dangerouslySetInnerHTML={{__html:`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};window.gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});`}}/><NavigationScrollReset/><FullDocumentNavigation/>{children}<GoogleAnalyticsConsent/></body></html>;
+  return <html lang="en-NZ"><head><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous"/><link rel="preload" as="style" href={siteFonts}/><link rel="stylesheet" href={siteFonts} media="print" id="fpx-fonts"/><script dangerouslySetInnerHTML={{__html:"var f=document.getElementById('fpx-fonts');if(f){f.onload=function(){f.media='all'};if(f.sheet)f.media='all'}"}}/><noscript><link rel="stylesheet" href={siteFonts}/></noscript></head><body className={`${cormorant.variable} antialiased`}><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify([organizationSchema,websiteSchema])}}/><Script id="fpx-google-consent-default" strategy="beforeInteractive" dangerouslySetInnerHTML={{__html:`window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments)};window.gtag("consent","default",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});`}}/><NavigationScrollReset/><FullDocumentNavigation/>{children}<GoogleAnalyticsConsent/></body></html>;
 }

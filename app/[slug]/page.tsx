@@ -60,15 +60,15 @@ const articleCitations:Record<string,string[]> = {
 };
 
 const pageMeta: Record<MasterPage, PageMeta> = {
-  timber: { title: "Products for New Zealand Trade Buyers", description: "Browse FPX products and check current listings, or submit a specific grade or product requirement for FPX to source.", canonical: "/products" },
-  products: { title: "Products for New Zealand Trade Buyers", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
+  timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
+  products: { title: "New Zealand Timber Products", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
   "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
-  "how-fpx-works": { title: "How FPX Works", description: "See how FPX takes timber from NZ mill supply through live stock or a request list, portal ordering, mill-to-site delivery, and reorder." },
-  "our-customers": { title: "Who Uses FPX | Commercial Timber Buyers", description: "See how FPX helps wood processors plan supply, timber merchants fill gaps and commercial buyers source timber for projects." },
+  "how-fpx-works": { title: "How FPX Works", description: "See how FPX takes timber from NZ mill supply through live stock or a request list, ordering in FPX, delivery, and reorder." },
+  "our-customers": { title: "Who We Supply | Timber Businesses", description: "See how FPX helps wood processors, timber merchants, and commercial contractors source timber." },
   "saw-point": { title: "Saw Point | New Zealand Timber Updates", description: "Read Saw Point by George Harman for selected timber industry developments and subscribe for updates from FPX." },
   "industry-insights": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange." },
   "industry-resources": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange.", canonical: "/industry-insights" },
@@ -121,19 +121,20 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["Verified New Zealand Supply","Timber is checked against the specification before it is offered."],
-  ["Live Stock or Request List","Browse live NZ stock and specials, or submit a spec request."],
-  ["Order in FPX","Upfront volume pricing, with fast checkout or quote approval."],
-  ["Delivery","Coordinated freight to yard or site, in New Zealand or by export."],
-  ["Fast Reorder","Order history, deliveries, and saved specs in one portal."],
-  ["Trade Support","Trade support continues after the order is placed."],
+  ["Verified timber","Know the grade and spec before you order."],
+  ["Live stock","See current stock and order the lines that are available."],
+  ["Fast quotes","Send a request when the line is not listed and get a quote back."],
+  ["Order management","Follow simple order status, from Ordered to Delivered."],
+  ["Documentation","Heat certs and dispatch dockets stay with the order."],
+  ["Fast reorder","Order history, deliveries, and saved specs stay in one place."],
+  ["Trade support","Our NZ team stays with your order after it is placed, through delivery and any follow-up."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {
   const data = pageMeta[slug as MasterPage];
   const path = data.canonical ?? `/${slug}`;
   const parent = ["manufacturing","building-construction","outdoor-landscaping","dunnage"].includes(slug)
-    ? [{ name: "Products", item: `${siteUrl}/products` }]
+    ? [{ name: "Timber Range", item: `${siteUrl}/timber` }]
     : ["timber-growth-rings","the-science-of-kiln-drying"].includes(slug)
       ? [{ name: "FPX Insights", item: `${siteUrl}/industry-insights` }]
       : [];
@@ -251,7 +252,7 @@ function pageSchema(slug: string) {
   if (slug === "about-us") {
     return [
       { "@context":"https://schema.org", "@type":"AboutPage", name:data.title, description:data.description, url, about:{"@id":`${siteUrl}/#organization`}, isPartOf:{"@id":`${siteUrl}/#website`}, inLanguage:"en-NZ" },
-      { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#george-harman`, name:"George Harman", jobTitle:"Director", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#george-harman`, knowsAbout:["Commercial timber sourcing","New Zealand timber trade"] },
+      { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#george-harman`, name:"George Harman", jobTitle:"Managing Director", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#george-harman`, knowsAbout:["Commercial timber sourcing","New Zealand timber trade"] },
       { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#gabriela-molloy`, name:"Gabriela Molloy", jobTitle:"General Manager", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#gabriela-molloy`, knowsAbout:["FPX operations","Commercial timber sourcing"] }
     ];
   }
@@ -263,7 +264,6 @@ function pageSchema(slug: string) {
 
 const legacyRedirects: Record<string,string> = {
   "source-timber": "/how-fpx-works",
-  "timber": "/products",
   "industry-resources": "/industry-insights",
   "faq": "/frequently-asked-questions",
 };
@@ -273,11 +273,14 @@ const contentSlug: Record<string,string> = {
   "industry-insights": "industry-resources",
 };
 
+export const dynamic = "force-static";
+export const revalidate = 300;
+
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (!masterPages.includes(slug as MasterPage)) notFound();
   if (legacyRedirects[slug]) permanentRedirect(legacyRedirects[slug]);
   const pageSchemas = pageSchema(slug);
   const schemas = [breadcrumbSchema(slug), ...(Array.isArray(pageSchemas)?pageSchemas:[pageSchemas])];
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug}/></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug} /></>;
 }

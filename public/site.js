@@ -202,470 +202,7 @@
     });
   }
 
-  /* ---------- Make a Request: catalogue spec builder with live guest submit ---------- */
-  var mar = document.getElementById('mar-form');
-  if (mar) {
-    var REQUEST_KEY = 'fpx-make-a-request';
-    var items = [];
-    var currentStep = 'products';
-    var marErr = document.getElementById('mar-error');
-    var marDeliveryErr = document.getElementById('mar-delivery-error');
-    var marStatus = document.getElementById('mar-status');
-    var marList = document.getElementById('mar-list');
-    var marEmpty = document.getElementById('mar-empty');
-    var marSummary = document.getElementById('mar-summary');
-    var stepProducts = document.getElementById('mar-step-products');
-    var stepDelivery = document.getElementById('mar-step-delivery');
-    var stepAccount = document.getElementById('mar-step-account');
-    var cataloguePanel = document.getElementById('mar-catalogue-panel');
-    var specPanel = document.getElementById('mar-spec-panel');
-    var tabCatalogue = document.getElementById('mar-tab-catalogue');
-    var tabSpec = document.getElementById('mar-tab-spec');
-    var catPicks = document.getElementById('mar-cat-picks');
-    var nzFields = document.getElementById('mar-nz-fields');
-    var exportFields = document.getElementById('mar-export-fields');
-    var portSearch = document.getElementById('mar-port');
-    var portValue = document.getElementById('mar-port-value');
-    var portResults = document.getElementById('mar-port-results');
-    var catalogueEmpty = document.getElementById('mar-catalogue-empty');
-    var catalogue = [];
-    var portShowAll = false;
-    var portActive = -1;
-    var visiblePorts = [];
-    var ports = [
-      'Shanghai, China','Qingdao, China','Ningbo, China','Tianjin, China','Shenzhen, China','Guangzhou, China','Xiamen, China','Dalian, China',
-      'Busan, South Korea','Tokyo, Japan','Singapore','Port Klang, Malaysia','Ho Chi Minh City, Vietnam','Jebel Ali, United Arab Emirates',
-      'Sydney, Australia','Melbourne, Australia','Los Angeles, United States','Rotterdam, Netherlands'
-    ];
-    var marVal = function (name) { var el = mar.elements[name]; return el ? String(el.value || '').trim() : ''; };
-    var setVal = function (name, value) { var el = mar.elements[name]; if (el && value != null) el.value = value; };
-    var snapshot = function () {
-      return {
-        items: items,
-        supplyRoute: marVal('supplyRoute'),
-        location: marVal('location'),
-        destinationPort: marVal('destinationPort') || marVal('portSearch'),
-        requestedDate: marVal('requestedDate'),
-        truckAccess: marVal('truckAccess'),
-        name: marVal('name'),
-        business: marVal('business'),
-        email: marVal('email'),
-        phone: marVal('phone'),
-        notes: marVal('notes'),
-        step: currentStep
-      };
-    };
-    var persist = function () {
-      try { window.localStorage.setItem(REQUEST_KEY, JSON.stringify(snapshot())); } catch (storageErr) { void storageErr; }
-    };
-    var showStep = function (step) {
-      currentStep = step;
-      stepProducts.hidden = step !== 'products';
-      stepDelivery.hidden = step !== 'delivery';
-      stepAccount.hidden = step !== 'account';
-    };
-    var setTab = function (mode) {
-      var catalogueMode = mode !== 'spec';
-      if (tabCatalogue) tabCatalogue.setAttribute('aria-selected', String(catalogueMode));
-      if (tabSpec) tabSpec.setAttribute('aria-selected', String(!catalogueMode));
-      if (cataloguePanel) cataloguePanel.hidden = false;
-      if (specPanel) specPanel.hidden = catalogueMode;
-    };
-    var showSpec = document.getElementById('mar-show-spec');
-    var addCategory = document.getElementById('mar-add-category');
-    var categoryFallback = document.getElementById('mar-category-fallback');
-    var pendingCategory = '';
-    var fillSpecFromSearch = function (label) {
-      var value = String(label || (search && search.value) || pendingCategory || '').trim();
-      setTab('spec');
-      if (value) {
-        if (mar.elements.productType) mar.elements.productType.value = value;
-        if (mar.elements.profile && !mar.elements.profile.value) mar.elements.profile.placeholder = value;
-        var notes = document.getElementById('mar-notes-line');
-        if (notes && !notes.value) notes.value = value;
-      }
-    };
-    if (showSpec) showSpec.addEventListener('click', function () { fillSpecFromSearch(pendingCategory || (search && search.value)); });
-    if (addCategory) addCategory.addEventListener('click', function () {
-      var label = pendingCategory || (search && search.value) || 'Timber';
-      items.push({
-        productType: label,
-        profile: label,
-        grade: '',
-        treatment: 'Not sure yet',
-        lengths: '',
-        quantity: 'To confirm',
-        notes: label
-      });
-      if (search) search.value = '';
-      pendingCategory = '';
-      catalogue = [];
-      renderCatalogue('');
-      renderList(marList);
-      persist();
-    });
-    var customerDetail = function (value) {
-      var text = String(value || '').trim();
-      if (!text || /^not sur/i.test(text)) return '';
-      return text;
-    };
-    var searchThumb = function (photo) {
-      var thumb = document.createElement('img');
-      thumb.className = 'search-thumb';
-      thumb.src = photo || '/images/timber-thumb.svg';
-      thumb.alt = '';
-      thumb.addEventListener('error', function () {
-        thumb.src = '/images/timber-thumb.svg';
-      });
-      return thumb;
-    };
-    var renderCatalogue = function (query) {
-      if (!catPicks) return;
-      var q = String(query || '').trim().toLowerCase();
-      var matches = catalogue.slice();
-      catPicks.innerHTML = '';
-      catPicks.hidden = !q || matches.length === 0;
-      matches.forEach(function (item) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.setAttribute('role', 'option');
-        var thumb = searchThumb(item.photo);
-        var copy = document.createElement('span');
-        var label = document.createElement('span');
-        label.textContent = item.name;
-        var small = document.createElement('small');
-        small.textContent = [customerDetail(item.profile), customerDetail(item.grade), customerDetail(item.treatment)].filter(Boolean).join(' · ');
-        copy.appendChild(label);
-        copy.appendChild(small);
-        btn.appendChild(thumb);
-        btn.appendChild(copy);
-        btn.setAttribute('aria-pressed', String(marVal('productType') === item.productType && marVal('profile') === item.profile && marVal('grade') === item.grade && marVal('treatment') === item.treatment));
-        btn.addEventListener('click', function () {
-          items.push({
-            productType: item.productType || item.name,
-            profile: item.profile || item.name,
-            grade: item.grade || '',
-            treatment: item.treatment || '',
-            lengths: '',
-            quantity: marVal('quantity') || 'To confirm'
-          });
-          if (search) search.value = '';
-          catalogue = [];
-          renderCatalogue('');
-          renderList(marList);
-          persist();
-        });
-        catPicks.appendChild(btn);
-      });
-      var empty = Boolean(q) && matches.length === 0;
-      if (catalogueEmpty) catalogueEmpty.hidden = !empty;
-      if (categoryFallback) categoryFallback.hidden = !empty;
-      if (addCategory && empty) addCategory.textContent = 'Add ' + (pendingCategory || query || 'this category') + ' to the request list';
-    };
-    var syncRoute = function () {
-      var exportRoute = marVal('supplyRoute') === 'Export';
-      if (nzFields) nzFields.hidden = exportRoute;
-      if (exportFields) exportFields.hidden = !exportRoute;
-    };
-    var portMatches = function (port, query) {
-      var q = String(query || '').trim().toLowerCase();
-      if (!q) return true;
-      var hay = port.toLowerCase();
-      if (hay.indexOf(q) !== -1) return true;
-      return q.indexOf('chai') === 0 && hay.indexOf('china') !== -1;
-    };
-    var choosePort = function (port) {
-      if (portSearch) portSearch.value = port;
-      if (portValue) portValue.value = port;
-      if (portResults) portResults.hidden = true;
-      if (portSearch) portSearch.setAttribute('aria-expanded', 'false');
-      portShowAll = false;
-      portActive = -1;
-      persist();
-    };
-    var renderPorts = function (query, showAll) {
-      if (!portResults) return;
-      var matches = ports.filter(function (port) { return portMatches(port, showAll ? '' : query); });
-      visiblePorts = matches;
-      portResults.innerHTML = '';
-      matches.forEach(function (port, index) {
-        var li = document.createElement('li');
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = port;
-        btn.setAttribute('aria-selected', String((portValue && portValue.value) === port));
-        if (index === portActive) btn.classList.add('is-active');
-        btn.addEventListener('click', function () { choosePort(port); });
-        li.appendChild(btn);
-        portResults.appendChild(li);
-      });
-      portResults.hidden = matches.length === 0;
-      if (portSearch) portSearch.setAttribute('aria-expanded', String(!portResults.hidden));
-    };
-    var renderList = function (target) {
-      if (!target) return;
-      target.innerHTML = '';
-      items.forEach(function (item, index) {
-        var li = document.createElement('li');
-        var copy = document.createElement('div');
-        copy.innerHTML = '<b></b><small></small>';
-        var heading = item.productType && item.productType !== item.profile ? item.productType : (item.profile || item.productType || 'Timber');
-        copy.querySelector('b').textContent = [heading, item.profile && item.profile !== heading ? item.profile : '', item.quantity].filter(Boolean).join(' · ');
-        copy.querySelector('small').textContent = [item.grade, item.treatment, item.lengths, item.notes].filter(Boolean).join(' · ') || 'No extra detail';
-        li.appendChild(copy);
-        if (target === marList) {
-          var remove = document.createElement('button');
-          remove.type = 'button';
-          remove.className = 'req-remove';
-          remove.textContent = 'Remove';
-          remove.addEventListener('click', function () {
-            items.splice(index, 1);
-            renderList(marList);
-            persist();
-          });
-          li.appendChild(remove);
-        }
-        target.appendChild(li);
-      });
-      if (target === marList) {
-        var hasItems = items.length > 0;
-        marList.hidden = !hasItems;
-        marEmpty.hidden = hasItems;
-      }
-    };
-    var renderSummary = function () {
-      renderList(marSummary);
-      var extra = document.createElement('li');
-      extra.innerHTML = '<div><b></b><small></small></div>';
-      extra.querySelector('b').textContent = marVal('supplyRoute') || 'Delivery not chosen yet';
-      var place = marVal('supplyRoute') === 'Export' ? (marVal('destinationPort') || marVal('portSearch')) : marVal('location');
-      extra.querySelector('small').textContent = [place, marVal('requestedDate')].filter(Boolean).join(' · ');
-      marSummary.appendChild(extra);
-    };
-    var restore = function () {
-      var raw = null;
-      try { raw = window.localStorage.getItem(REQUEST_KEY); } catch (readErr) { void readErr; }
-      if (!raw) return;
-      try {
-        var data = JSON.parse(raw);
-        if (!data || !Array.isArray(data.items)) return;
-        items = data.items.filter(function (item) { return item && item.profile && item.quantity; });
-        setVal('supplyRoute', data.supplyRoute);
-        if (data.supplyRoute) {
-          mar.querySelectorAll('input[name="supplyRoute"]').forEach(function (radio) { radio.checked = radio.value === data.supplyRoute; });
-        }
-        setVal('location', data.location);
-        setVal('destinationPort', data.destinationPort || 'Shanghai, China');
-        if (portSearch) portSearch.value = data.destinationPort || 'Shanghai, China';
-        setVal('requestedDate', data.requestedDate);
-        setVal('name', data.name);
-        setVal('business', data.business);
-        setVal('email', data.email);
-        setVal('phone', data.phone);
-        setVal('notes', data.notes);
-        if (data.truckAccess) {
-          mar.querySelectorAll('input[name="truckAccess"]').forEach(function (radio) { radio.checked = radio.value === data.truckAccess; });
-        }
-        renderList(marList);
-        syncRoute();
-        if (data.step === 'account' && items.length) {
-          renderSummary();
-          showStep('account');
-        } else if (data.step === 'delivery' && items.length) {
-          showStep('delivery');
-        } else {
-          showStep('products');
-        }
-      } catch (parseErr) { void parseErr; }
-    };
-    if (tabCatalogue) tabCatalogue.addEventListener('click', function () { setTab('catalogue'); });
-    if (tabSpec) tabSpec.addEventListener('click', function () { setTab('spec'); });
-    setTab('catalogue');
-    var search = document.getElementById('mar-search');
-    var catalogueRequest = 0;
-    var loadCatalogue = function (query) {
-      var q = String(query || '').trim();
-      if (q.length < 2) {
-        catalogue = [];
-        renderCatalogue(q);
-        return;
-      }
-      var requestId = ++catalogueRequest;
-      fetch('/api/fpx-catalogue?q=' + encodeURIComponent(q))
-        .then(function (response) { return response.json(); })
-        .then(function (data) {
-          if (requestId !== catalogueRequest) return;
-          catalogue = Array.isArray(data.products) ? data.products.map(function (item) {
-            return {
-              name: item.title,
-              productType: item.title,
-              profile: item.size || item.title,
-              grade: item.grade || '',
-              treatment: customerDetail(item.treatment),
-              category: item.category || item.title,
-              photo: item.photo || '/images/timber-thumb.svg'
-            };
-          }) : [];
-          renderCatalogue(q);
-        })
-        .catch(function () {
-          if (requestId !== catalogueRequest) return;
-          catalogue = [];
-          renderCatalogue(q);
-        });
-    };
-    if (search) search.addEventListener('input', function () { loadCatalogue(search.value); });
-    mar.querySelectorAll('input[name="supplyRoute"]').forEach(function (radio) {
-      radio.addEventListener('change', function () { syncRoute(); persist(); });
-    });
-    if (portSearch) {
-      portSearch.setAttribute('role', 'combobox');
-      portSearch.setAttribute('aria-autocomplete', 'list');
-      portSearch.setAttribute('aria-controls', 'mar-port-results');
-      portSearch.setAttribute('aria-expanded', 'false');
-      portSearch.addEventListener('focus', function () {
-        portShowAll = true;
-        portActive = Math.max(0, ports.indexOf(portValue && portValue.value ? portValue.value : portSearch.value));
-        renderPorts(portSearch.value, true);
-      });
-      portSearch.addEventListener('click', function () {
-        portShowAll = true;
-        renderPorts(portSearch.value, true);
-      });
-      portSearch.addEventListener('input', function () {
-        portShowAll = false;
-        portActive = 0;
-        if (portValue) portValue.value = '';
-        renderPorts(portSearch.value, false);
-        persist();
-      });
-      portSearch.addEventListener('keydown', function (event) {
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-          event.preventDefault();
-          var opening = portResults.hidden;
-          if (opening && ports.indexOf(portSearch.value) !== -1) {
-            portShowAll = true;
-            portActive = ports.indexOf(portSearch.value);
-          }
-          if (opening) renderPorts(portSearch.value, portShowAll);
-          if (!visiblePorts.length) return;
-          if (!opening) {
-            if (event.key === 'ArrowDown') portActive = portActive < visiblePorts.length - 1 ? portActive + 1 : 0;
-            else portActive = portActive > 0 ? portActive - 1 : visiblePorts.length - 1;
-          } else if (portActive < 0) {
-            portActive = event.key === 'ArrowDown' ? 0 : visiblePorts.length - 1;
-          }
-          renderPorts(portSearch.value, portShowAll);
-          var activeBtn = portResults.querySelector('.is-active');
-          if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
-        } else if (event.key === 'Enter' && !portResults.hidden && portActive >= 0 && visiblePorts[portActive]) {
-          event.preventDefault();
-          choosePort(visiblePorts[portActive]);
-        } else if (event.key === 'Escape') {
-          portResults.hidden = true;
-          portSearch.setAttribute('aria-expanded', 'false');
-        }
-      });
-      document.addEventListener('click', function (event) {
-        if (!exportFields || exportFields.contains(event.target)) return;
-        if (portResults) portResults.hidden = true;
-        portSearch.setAttribute('aria-expanded', 'false');
-      });
-    }
-    ['location', 'requestedDate', 'truckAccess', 'name', 'business', 'email', 'phone', 'notes', 'productType'].forEach(function (name) {
-      mar.querySelectorAll('[name="' + name + '"]').forEach(function (field) {
-        field.addEventListener('change', persist);
-      });
-    });
-    renderCatalogue('');
-    restore();
-    syncRoute();
-    persist();
-    document.getElementById('mar-add').addEventListener('click', function () {
-      if (!marVal('profile')) {
-        marErr.hidden = false;
-        marErr.textContent = 'Add a size before adding this spec to the request list.';
-        return;
-      }
-      marErr.hidden = true;
-      items.push({
-        productType: marVal('productType') || marVal('profile') || 'Timber',
-        profile: marVal('profile'),
-        grade: marVal('grade'),
-        treatment: marVal('treatment'),
-        lengths: marVal('lengths'),
-        quantity: marVal('quantity') || 'To confirm',
-        notes: marVal('notesLine')
-      });
-      if (mar.elements.productType) mar.elements.productType.value = '';
-      mar.elements.profile.value = '';
-      mar.elements.grade.value = '';
-      mar.elements.treatment.value = 'Not sure yet';
-      mar.elements.lengths.value = '';
-      mar.elements.quantity.value = '';
-      if (search) search.value = '';
-      renderCatalogue('');
-      renderList(marList);
-      persist();
-    });
-    document.getElementById('mar-next').addEventListener('click', function () {
-      if (!items.length) {
-        marErr.hidden = false;
-        marErr.textContent = 'Add at least one product to the request list.';
-        return;
-      }
-      marErr.hidden = true;
-      showStep('delivery');
-      persist();
-    });
-    document.getElementById('mar-back').addEventListener('click', function () { showStep('products'); persist(); });
-    mar.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!items.length) {
-        showStep('products');
-        marErr.hidden = false;
-        marErr.textContent = 'Add at least one product to the request list.';
-        return;
-      }
-      var exportRoute = marVal('supplyRoute') === 'Export';
-      var chosenPort = marVal('destinationPort') || marVal('portSearch');
-      if (exportRoute && ports.indexOf(chosenPort) === -1) {
-        marDeliveryErr.hidden = false;
-        marDeliveryErr.textContent = 'Choose a destination port from the search list.';
-        return;
-      }
-      if (!marVal('name') || !marVal('email')) {
-        marDeliveryErr.hidden = false;
-        marDeliveryErr.textContent = 'Please add your name and email so FPX can reply.';
-        return;
-      }
-      marDeliveryErr.hidden = true;
-      var submitBtn = mar.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
-      var payload = snapshot();
-      payload.destinationPort = exportRoute ? chosenPort : '';
-      payload.website = marVal('website');
-      fetch('/api/timber-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      }).then(function (response) {
-        return response.json().catch(function () { return {}; }).then(function (data) {
-          if (!response.ok) throw new Error(data.error || 'Unable to send your request right now.');
-          renderSummary();
-          marStatus.textContent = 'Request sent. FPX will review the list and come back to you.';
-          showStep('account');
-          try { window.localStorage.removeItem(REQUEST_KEY); } catch (clearErr) { void clearErr; }
-          track('make_a_request_submitted', { source: 'make_a_request_page', items: items.length });
-        });
-      }).catch(function (error) {
-        marDeliveryErr.hidden = false;
-        marDeliveryErr.textContent = error instanceof Error ? error.message : 'Unable to send your request right now.';
-      }).finally(function () {
-        if (submitBtn) submitBtn.disabled = false;
-      });
-    });
-  }
+  /* Request list UI is handled by /request-list.js */
 
   /* ---------- V3 homepage: request list, range filters, sticky CTA ---------- */
   if (document.body.classList.contains('page-v3')) {
@@ -857,54 +394,87 @@
       } catch (readErr) { void readErr; }
     }
 
-    var requestCats = document.getElementById('request-cats');
-    var syncRequestCats = function () {
-      if (!requestCats) return;
-      var visible = 0;
-      Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
-        if (!chip.hidden) visible += 1;
+    document.querySelectorAll('[data-scroll-target]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var row = document.getElementById(button.getAttribute('data-scroll-target') || '');
+        if (!row) return;
+        row.scrollBy({ left: Number(button.getAttribute('data-scroll-dir') || '1') * 280, behavior: 'smooth' });
       });
-      requestCats.hidden = visible === 0;
-    };
-    var showDunnageCard = function () {
-      var card = document.querySelector('.cat[data-category="Dunnage"]');
-      if (!card) return;
-      var img = card.querySelector('.cat-img');
-      if (img) {
-        img.src = '/images/product-groups/dunnage/dunnage-stamped-stack.png';
-        img.alt = 'Stack of stamped dunnage';
+    });
+    /* WEB-11: keep the original static /images/... photo so a failed Airtable photo falls back cleanly. */
+    var prepareCategoryImage = function (img) {
+      if (!img || img.getAttribute('data-category-fallback-bound') === '1') return;
+      var original = img.getAttribute('src') || '';
+      if (!img.getAttribute('data-fallback-src') && original.indexOf('/images/') === 0) {
+        img.setAttribute('data-fallback-src', original);
       }
-      card.hidden = false;
-      var chip = requestCats && requestCats.querySelector('[data-request-category="Dunnage"]');
-      if (chip) chip.hidden = true;
+      img.setAttribute('data-category-fallback-bound', '1');
+      img.addEventListener('error', function () { restoreCategoryImage(img); });
     };
+    var restoreCategoryImage = function (img) {
+      if (!img) return;
+      var fallback = img.getAttribute('data-fallback-src') || '';
+      var current = img.getAttribute('src') || '';
+      if (!fallback || current === fallback || img.getAttribute('data-fallback-applied') === '1') return;
+      img.setAttribute('data-fallback-applied', '1');
+      img.removeAttribute('srcset');
+      img.src = fallback;
+    };
+    var categoryImageBroken = function (img) {
+      return !!img && img.complete && img.naturalWidth === 0 && !!(img.getAttribute('src') || '');
+    };
+    var checkCategoryImage = function (img) {
+      if (!img) return;
+      if (categoryImageBroken(img)) { restoreCategoryImage(img); return; }
+      if (typeof img.decode === 'function' && (img.getAttribute('src') || '').indexOf('/api/') === 0) {
+        var requested = img.getAttribute('src');
+        img.decode().catch(function () {
+          if (img.getAttribute('src') === requested) restoreCategoryImage(img);
+        });
+      }
+    };
+    document.querySelectorAll('[data-category-photo] img').forEach(function (img) {
+      prepareCategoryImage(img);
+      checkCategoryImage(img);
+    });
     fetch('/api/fpx-category-photos')
-      .then(function (response) { return response.json(); })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Category photos unavailable');
+        return response.json();
+      })
       .then(function (data) {
         var photos = Array.isArray(data.categories) ? data.categories : [];
-        var used = {};
+        var byCategory = {};
         photos.forEach(function (item) {
-          if (!item || !item.category || !item.photo || used[item.photo]) return;
-          if (item.category === 'Dunnage') return;
-          var card = document.querySelector('.cat[data-category="' + String(item.category).replace(/"/g, '') + '"]');
-          if (!card) return;
-          var img = card.querySelector('.cat-img');
-          if (!img) return;
-          used[item.photo] = true;
-          img.src = item.photo;
-          img.alt = item.category;
-          card.hidden = false;
-          var chip = requestCats && requestCats.querySelector('[data-request-category="' + String(item.category).replace(/"/g, '') + '"]');
-          if (chip) chip.hidden = true;
+          if (item && item.category && item.photo) byCategory[item.category] = item.photo;
         });
-        showDunnageCard();
-        syncRequestCats();
-        if (typeof applyRangeFilter === 'function') applyRangeFilter((document.querySelector('[data-range-filter][aria-selected="true"]') || { getAttribute: function () { return 'all'; } }).getAttribute('data-range-filter') || 'all');
+        document.querySelectorAll('[data-category-photo]').forEach(function (card) {
+          var img = card.querySelector('img');
+          if (!img) return;
+          prepareCategoryImage(img);
+          var photo = byCategory[card.getAttribute('data-category-photo') || ''];
+          if (photo) {
+            if (img.getAttribute('src') !== photo) {
+              img.removeAttribute('data-fallback-applied');
+              img.src = photo;
+            }
+            checkCategoryImage(img);
+          } else if (data.configured) {
+            var placeholder = document.createElement('span');
+            placeholder.className = 'category-photo-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            var mark = document.createElement('img');
+            mark.src = '/images/brand-assets/fpx-logo-x-eggshell-white.png';
+            mark.alt = '';
+            mark.width = 42;
+            mark.height = 42;
+            placeholder.appendChild(mark);
+            img.replaceWith(placeholder);
+          }
+        });
       })
       .catch(function () {
-        showDunnageCard();
-        syncRequestCats();
-        if (typeof applyRangeFilter === 'function') applyRangeFilter('all');
+        document.querySelectorAll('[data-category-photo] img').forEach(function (img) { checkCategoryImage(img); });
       });
 
     var requestModal = document.getElementById('request-modal');
@@ -912,15 +482,9 @@
       if (!requestModal) return;
       requestModal.hidden = false;
       document.body.classList.add('request-lock');
-      var field = document.getElementById('mar-search');
-      pendingCategory = category || '';
-      if (field) {
-        if (category) {
-          field.value = category;
-          field.dispatchEvent(new Event('input', { bubbles: true }));
-        }
-        field.focus({ preventScroll: true });
-      }
+      document.dispatchEvent(new CustomEvent('fpx-request-open', { detail: { category: category || '' } }));
+      var closeBtn = requestModal.querySelector('[data-request-close].request-modal-close');
+      if (closeBtn) closeBtn.focus({ preventScroll: true });
     };
     var closeRequest = function () {
       if (!requestModal) return;
@@ -942,66 +506,30 @@
     });
     if (requestModal && (new URLSearchParams(window.location.search).get('request') === '1' || window.location.hash === '#request')) openRequest();
 
-    var filters = Array.prototype.slice.call(document.querySelectorAll('[data-range-filter]'));
-    var groups = Array.prototype.slice.call(document.querySelectorAll('.range-group[data-range-group]'));
-    var applyRangeFilter = function (value) {
-      filters.forEach(function (item) { item.setAttribute('aria-selected', item.getAttribute('data-range-filter') === value ? 'true' : 'false'); });
-      var overview = document.getElementById('range-overview');
-      var board = document.querySelector('.range-board');
-      var showingGroups = value === 'all';
-      if (overview) overview.hidden = !showingGroups;
-      if (board) {
-        board.hidden = showingGroups;
-        board.classList.toggle('is-filtered', !showingGroups);
-      }
-      var selected = document.querySelector('[data-range-filter="' + value + '"]');
-      var filterRow = document.querySelector('.range-filters');
-      if (selected && filterRow) {
-        var left = selected.offsetLeft - (filterRow.clientWidth - selected.offsetWidth) / 2;
-        filterRow.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
-      }
-      if (requestCats) {
-        Array.prototype.forEach.call(requestCats.querySelectorAll('.request-cat'), function (chip) {
-          var photoCard = document.querySelector('.cat[data-category="' + chip.getAttribute('data-request-category') + '"]');
-          var hasPhoto = Boolean(photoCard && !photoCard.hidden);
-          var inFilter = !showingGroups && chip.getAttribute('data-request-group') === value;
-          chip.hidden = hasPhoto || !inFilter;
-        });
-        syncRequestCats();
-      }
-      groups.forEach(function (group) {
-        var inFilter = !showingGroups && group.getAttribute('data-range-group') === value;
-        var hasPhotoCard = Boolean(group.querySelector('.cat[data-category]:not([hidden])'));
-        var hasChip = Boolean(requestCats && requestCats.querySelector('.request-cat[data-request-group="' + group.getAttribute('data-range-group') + '"]:not([hidden])'));
-        group.hidden = !inFilter || (!hasPhotoCard && !hasChip);
-      });
-    };
-    filters.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        applyRangeFilter(btn.getAttribute('data-range-filter') || 'all');
-      });
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-open-group]'), function (card) {
-      card.addEventListener('click', function () {
-        applyRangeFilter(card.getAttribute('data-open-group') || 'all');
-      });
-    });
-    applyRangeFilter('all');
-
     var sticky = document.getElementById('sticky-cta');
-    var hero = document.querySelector('.hero');
     var requestModalOpen = document.getElementById('request-modal');
-    var heroAway = false;
+    var visibleAccountCtas = 0;
     var syncSticky = function () {
       var modalOpen = Boolean(requestModalOpen && !requestModalOpen.hidden);
       document.body.classList.toggle('search-open', modalOpen);
-      if (sticky) sticky.classList.toggle('show', heroAway && !modalOpen);
+      if (sticky) sticky.classList.toggle('show', visibleAccountCtas === 0 && !modalOpen);
     };
-    if (sticky && hero && 'IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        heroAway = !entries[0].isIntersecting;
+    if (sticky && 'IntersectionObserver' in window) {
+      var accountCtas = document.querySelectorAll('.hero .btn-lime, #accounts .btn-lime, .band .btn-lime, .seg .btn-lime');
+      var stickyObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          var wasVisible = entry.target.getAttribute('data-sticky-visible') === '1';
+          if (entry.isIntersecting && !wasVisible) {
+            visibleAccountCtas += 1;
+            entry.target.setAttribute('data-sticky-visible', '1');
+          } else if (!entry.isIntersecting && wasVisible) {
+            visibleAccountCtas = Math.max(0, visibleAccountCtas - 1);
+            entry.target.setAttribute('data-sticky-visible', '0');
+          }
+        });
         syncSticky();
-      }).observe(hero);
+      }, { threshold: 0.2 });
+      accountCtas.forEach(function (cta) { stickyObserver.observe(cta); });
     }
     if (requestModalOpen && 'MutationObserver' in window) {
       new MutationObserver(syncSticky).observe(requestModalOpen, { attributes: true, attributeFilter: ['hidden'] });
