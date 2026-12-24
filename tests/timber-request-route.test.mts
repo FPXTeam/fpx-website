@@ -128,3 +128,20 @@ test("buildBuyerConfirmation includes the request reference and full spec", () =
   assert.ok(text.includes("Structural | 90x45 | SG8 | H1.2 | 4.8 m | 10 Packets"));
   assert.ok(!text.includes("\u2014"));
 });
+
+test("buildBuyerConfirmation keeps profile and finish without duplicating placeholders", () => {
+  const text = buildBuyerConfirmation(validBody, [{
+    name: "150x25",
+    profile: "150x25",
+    profileLabel: "Shiplap",
+    treatment: "Untreated",
+    dryness: "Kiln dried",
+    finish: "Rough sawn",
+    length: "Random lengths",
+    quantity: 1,
+    unit: "Packets",
+  }], "Test Buyer", "REQ-PREVIEW");
+  assert.ok(text.includes("150x25 | Shiplap | Untreated | Kiln dried | Rough sawn | Length: not specified | 1 Packet"));
+  assert.equal(text.includes("Finish / Profile"), false);
+  assert.equal(text.includes("Not sure yet"), false);
+});

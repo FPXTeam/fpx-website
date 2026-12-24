@@ -22,6 +22,8 @@ export function formatRequestLine(item: {
   profileLabel?: string;
   grade?: string;
   treatment?: string;
+  dryness?: string;
+  finish?: string;
   length?: string;
   lengths?: string;
   quantity?: string | number;
@@ -30,7 +32,9 @@ export function formatRequestLine(item: {
 }): string {
   const name = String(item.name || item.productType || item.profile || "Timber").trim();
   const length = String(item.length || item.lengths || "").trim();
-  const parts = [name, item.profile, item.profileLabel, item.grade, item.treatment, length && length !== "Random lengths" ? length : "Length: not specified", formatQuantity(item.quantity, item.unit), item.notes]
+  const dryness = item.dryness && item.dryness !== "Not sure yet" ? item.dryness : "";
+  const finish = item.finish && item.finish !== "Not sure yet" ? item.finish : "";
+  const parts = [name, item.profile, item.profileLabel, item.grade, item.treatment, dryness, finish, length && length !== "Random lengths" ? length : "Length: not specified", formatQuantity(item.quantity, item.unit), item.notes]
     .map((value) => String(value || "").trim())
     .filter(Boolean);
   return parts.filter((part, index) => part !== parts[index - 1]).join(" | ");

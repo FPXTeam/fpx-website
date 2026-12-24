@@ -64,7 +64,13 @@
   function specLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
     var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
-    return [item.profile, formatProfileLabel(item), grade, item.treatment, item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '', item.finish && item.finish !== 'Not sure yet' ? item.finish : '', length].filter(Boolean).join(' · ');
+    return [item.profile, formatProfileLabel(item), grade, item.treatment, specDryness(item), specFinish(item), length].filter(Boolean).join(' · ');
+  }
+  function specFinish(item) {
+    return item.finish && item.finish !== 'Not sure yet' ? item.finish : '';
+  }
+  function specDryness(item) {
+    return item.dryness && item.dryness !== 'Not sure yet' ? item.dryness : '';
   }
   function formatQuantity(quantity, unit) {
     var amount = String(quantity || '').trim();
@@ -78,7 +84,7 @@
   function receiptLine(item) {
     var grade = item.grade && item.grade !== 'Not sure yet' ? item.grade : '';
     var length = item.length && item.length !== 'Random lengths' ? item.length : 'Length: not specified';
-    var parts = [item.name, item.profile, formatProfileLabel(item), grade, item.treatment, length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
+    var parts = [item.name, item.profile, formatProfileLabel(item), grade, item.treatment, specDryness(item), specFinish(item), length, formatQuantity(item.quantity, item.unit)].filter(Boolean);
     return parts.filter(function (part, index) { return part !== parts[index - 1]; }).join(' · ');
   }
   function thumb(item) {
@@ -235,7 +241,7 @@
       '<div class="request-field"><label for="mar-grade">Grade</label><select id="mar-grade">' + optionList(knownGrades, gradeChoice) + '</select></div>' +
       '<div class="request-field" id="grade-other-wrap"' + (gradeChoice === 'Other' ? '' : ' hidden') + '><label for="mar-grade-other">Other grade</label><input id="mar-grade-other" value="' + esc(gradeChoice === 'Other' ? grade : '') + '"></div>' +
       '<div class="request-field"><label for="mar-dryness">Dryness</label><select id="mar-dryness">' + optionList(['Not sure yet', 'Kiln dried', 'Wet / Green'], draft.dryness || 'Not sure yet') + '</select></div>' +
-      '<div class="request-field"><label for="mar-finish">Finish / Profile</label><select id="mar-finish">' + optionList(['Not sure yet', 'Rough sawn', 'Gauged / Dressed', 'Other'], draft.finish || 'Not sure yet') + '</select></div>' +
+      '<div class="request-field"><label for="mar-finish">Finish</label><select id="mar-finish">' + optionList(['Not sure yet', 'Rough sawn', 'Gauged / Dressed', 'Other'], draft.finish || 'Not sure yet') + '</select></div>' +
       '<div class="request-field"><label>Length (m)</label><div class="request-tiles"><label><input type="radio" name="lengthMode" value="random"' + (!draft.length || draft.length === 'Random lengths' ? ' checked' : '') + '> Not sure / Random</label><label><input type="radio" name="lengthMode" value="specific"' + (draft.length && draft.length !== 'Random lengths' ? ' checked' : '') + '> Specific length</label></div></div>' +
       '<div class="request-field" id="length-specific-wrap"' + (draft.length && draft.length !== 'Random lengths' ? '' : ' hidden') + '><label for="spec-length">Length</label><input id="spec-length" inputmode="decimal" value="' + esc(draft.length && draft.length !== 'Random lengths' ? String(draft.length).replace(/\s*m$/i, '') : '') + '" placeholder="e.g. 4.8"></div>' +
       '<div class="request-field"><label>Quantity</label><input id="spec-qty" type="number" min="1" value="' + esc(draft.quantity || '1') + '"></div>' +
@@ -727,7 +733,7 @@
     var payload = {
       website: (form.elements.website && form.elements.website.value) || '',
       lines: items.map(function (item) {
-        return { productId: item.productId, name: item.name, productType: item.productType, profile: item.profile, profileLabel: formatProfileLabel(item), addProfile: Boolean(item.addProfile), profileType: item.addProfile ? (item.profileType || '') : '', profileDescription: item.addProfile ? (item.profileDescription || '') : '', finishedWidth: item.addProfile ? (item.finishedWidth || '') : '', finishedThickness: item.addProfile ? (item.finishedThickness || '') : '', grade: item.grade, treatment: item.treatment, length: item.length, quantity: item.quantity, unit: item.unit, notes: item.notes };
+        return { productId: item.productId, name: item.name, productType: item.productType, profile: item.profile, profileLabel: formatProfileLabel(item), addProfile: Boolean(item.addProfile), profileType: item.addProfile ? (item.profileType || '') : '', profileDescription: item.addProfile ? (item.profileDescription || '') : '', finishedWidth: item.addProfile ? (item.finishedWidth || '') : '', finishedThickness: item.addProfile ? (item.finishedThickness || '') : '', grade: item.grade, treatment: item.treatment, dryness: item.dryness, finish: item.finish, length: item.length, quantity: item.quantity, unit: item.unit, notes: item.notes };
       }),
       items: items,
       firstName: data.firstName,

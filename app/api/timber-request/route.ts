@@ -11,6 +11,8 @@ type RequestLine = {
   profileLabel?: string;
   grade?: string;
   treatment?: string;
+  dryness?: string;
+  finish?: string;
   lengths?: string;
   length?: string;
   quantity?: string | number;
