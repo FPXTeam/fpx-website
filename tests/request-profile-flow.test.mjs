@@ -55,6 +55,23 @@ test("Add profile stays hidden, resets, restores on Edit, and reaches the receip
     assert.equal(await page.locator("#mar-add-profile").isChecked(), false);
     assert.equal(await page.locator("#profile-fields").isHidden(), true);
     assert.equal(await page.locator("#mar-profile-type").isVisible(), false);
+    assert.equal(await page.locator('label[for="mar-finish"]').innerText(), "Finish");
+    assert.equal(await page.getByText("Finish / Profile").count(), 0);
+    assert.deepEqual(await page.locator("#mar-finish option").allTextContents(), ["Not sure yet", "Rough sawn", "Gauged / Dressed", "Other"]);
+    assert.deepEqual(await page.locator("#mar-profile-type option").allTextContents(), [
+      "Select profile type...",
+      "D4S / Gauged",
+      "Tongue and groove (T&G)",
+      "TGV (Tongue, groove & V-joint)",
+      "Bevel-back weatherboard",
+      "Rusticated weatherboard",
+      "Shiplap",
+      "Decking (ribbed)",
+      "Decking (smooth)",
+      "Batten / bevelled",
+      "Fencing / picket",
+      "Other (describe)",
+    ]);
 
     await page.fill("#mar-width", "150");
     await page.fill("#mar-thickness", "25");
@@ -116,12 +133,17 @@ test("Add profile stays hidden, resets, restores on Edit, and reaches the receip
     await page.selectOption("#mar-profile-type", "Tongue and groove (T&G)");
     await page.fill("#mar-finished-width", "135");
     await page.fill("#mar-finished-thickness", "19");
+    await page.selectOption("#mar-finish", "Rough sawn");
+    await page.selectOption("#mar-dryness", "Kiln dried");
     await page.click("#mar-next");
     await page.waitForSelector("#mar-location");
     await page.click('[data-step="products"]');
     const savedCard = await page.locator(".request-item").innerText();
     assert.match(savedCard, /Tongue and groove \(T&G\) \(finished 135x19 mm\)/);
     assert.match(savedCard, /H3\.2 CCA/);
+    assert.match(savedCard, /Rough sawn/);
+    assert.match(savedCard, /Kiln dried/);
+    assert.equal(savedCard.includes("Finish / Profile"), false);
 
     await page.click(".request-edit");
     await page.waitForSelector("#mar-add-profile");
@@ -132,6 +154,8 @@ test("Add profile stays hidden, resets, restores on Edit, and reaches the receip
     assert.equal(await page.locator("#mar-treatment").inputValue(), "Treated");
     assert.equal(await page.locator("#mar-treatment-type").inputValue(), "H3.2");
     assert.equal(await page.locator("#mar-preservative").inputValue(), "CCA");
+    assert.equal(await page.locator("#mar-finish").inputValue(), "Rough sawn");
+    assert.equal(await page.locator("#mar-dryness").inputValue(), "Kiln dried");
 
     await page.click("#mar-next");
     await page.waitForSelector("#mar-location");
@@ -141,11 +165,16 @@ test("Add profile stays hidden, resets, restores on Edit, and reaches the receip
     const profilePayload = JSON.parse((await profileRequest).postData() || "{}");
     assert.equal(profilePayload.lines[0].profileLabel, "Tongue and groove (T&G) (finished 135x19 mm)");
     assert.equal(profilePayload.lines[0].treatment, "H3.2 CCA");
+    assert.equal(profilePayload.lines[0].finish, "Rough sawn");
+    assert.equal(profilePayload.lines[0].dryness, "Kiln dried");
+    assert.equal(JSON.stringify(profilePayload).includes("Finish / Profile"), false);
     await page.waitForSelector(".request-success");
     const receipt = await page.locator(".request-success").innerText();
     assert.match(receipt, /Tongue and groove \(T&G\)/);
     assert.match(receipt, /finished 135x19 mm/);
     assert.match(receipt, /H3\.2 CCA/);
+    assert.match(receipt, /Rough sawn/);
+    assert.match(receipt, /Kiln dried/);
   } finally {
     await browser.close();
     server.kill("SIGTERM");
