@@ -44,6 +44,7 @@ const nextConfig: NextConfig = {
       { source: "/fpx-operations", destination: "/how-fpx-works", permanent: true },
       { source: "/marketplace", destination: "/how-fpx-works", permanent: true },
       { source: "/request-a-demo", destination: "/contact-us", permanent: true },
+      { source: "/request-list", destination: "/?request=1", permanent: true },
       { source: "/special-reports/the-science-of-kiln-drying-radiata-pine", destination: "/the-science-of-kiln-drying", permanent: true },
     ];
   },
