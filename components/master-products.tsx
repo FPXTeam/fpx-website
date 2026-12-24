@@ -1,13 +1,15 @@
+/* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { productGroups, Eyebrow, AppButtons } from "./master-shared";
 
-const rawMain="https://raw.githubusercontent.com/FPXTeam/fpx-website/main/public/images";
+const rawMain="/images";
 
 function resolveImage(image:string){
-  return image.startsWith("http")?image:`/images/${image}`;
+  if(image.startsWith("http")||image.startsWith("/"))return image;
+  return `/images/${image}`;
 }
 
 function productImageAlt(groupTitle:string,image:string){
@@ -113,7 +115,7 @@ function ProductHeroMedia({group}:{group:ProductGroupDetail}){
   const [active,setActive]=useState(0);
 
   useEffect(()=>{
-    setActive(0);
+    queueMicrotask(()=>setActive(0));
     if(images.length<2)return;
     const timer=window.setInterval(()=>setActive(current=>(current+1)%images.length),4500);
     return()=>window.clearInterval(timer);
@@ -142,10 +144,10 @@ function CommonApplications({group}:{group:ProductGroupDetail}){
 }
 
 const endUses=[
-  ["Fencing","Palings · Posts · Rails · Fence Capping · Pegs","product-groups/outdoor-landscaping/outdoor-townhouse-fence.png","https://app.fpx.nz/sourcing-sign-up"],
-  ["Retaining","Posts · Retaining Boards · Sleepers · Squares & Beams","product-groups/outdoor-landscaping/outdoor-steps.png","https://app.fpx.nz/sourcing-sign-up"],
-  ["Decking","Decking Boards · Balustrade Timber · Posts · Rails","product-groups/building-construction/building-deck-construction.png","https://app.fpx.nz/sourcing-sign-up"],
-  ["Commercial projects","Bridges · Boardwalks · Specialist outdoor structures","product-groups/outdoor-landscaping/outdoor-boardwalk.png","https://app.fpx.nz/sourcing-sign-up"]
+  ["Fencing","Palings · Posts · Rails · Fence Capping · Pegs","product-groups/outdoor-landscaping/outdoor-townhouse-fence.png","/make-a-request"],
+  ["Retaining","Posts · Retaining Boards · Sleepers · Squares & Beams","product-groups/outdoor-landscaping/outdoor-steps.png","/make-a-request"],
+  ["Decking","Decking Boards · Balustrade Timber · Posts · Rails","product-groups/building-construction/building-deck-construction.png","/make-a-request"],
+  ["Commercial projects","Bridges · Boardwalks · Specialist outdoor structures","product-groups/outdoor-landscaping/outdoor-boardwalk.png","/make-a-request"]
 ];
 
 export function ProductsPage(){
@@ -156,12 +158,12 @@ export function ProductsPage(){
       <div className="ppr-hero-copy">
         <Eyebrow>OUR TIMBER RANGE</Eyebrow>
         <h1>Timber for the work<br/><span className="headline-accent">New Zealand does.</span></h1>
-        <p>Explore the main FPX timber product groups by application, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
+        <p>Explore FPX products, then check current Stock and Offers or create a Request when the exact product, specification, length or quantity is not listed.</p>
       </div>
     </section>
 
     <section className="ppr-intro">
-      <Eyebrow>TIMBER PRODUCT GROUPS</Eyebrow>
+      <Eyebrow>TIMBER RANGE</Eyebrow>
       <h2>Start with what the timber needs to do.</h2>
       <p>The range is organised around commercial applications. Start with the job, then move into the product detail, current Stock or a specific Request.</p>
     </section>
@@ -189,7 +191,7 @@ export function ProductsPage(){
       </header>
       <div className="ppr-application-grid">
         {endUses.map((use,i)=><article key={use[0]}>
-          <a href={use[3]} className="ppr-application-image" aria-label={`View ${use[0]} products in FPX`}>
+          <a href={use[3]} className="ppr-application-image" aria-label={`Request ${use[0]} timber`}>
             <Image src={`/images/${use[2]}`} alt={`${use[0]} timber application`} width={1200} height={900} sizes="(max-width: 800px) 100vw, 25vw"/>
           </a>
           <span>0{i+1}</span>
@@ -197,7 +199,7 @@ export function ProductsPage(){
           <p>{use[1]}</p>
         </article>)}
       </div>
-      <a className="ppr-view-all" href="https://app.fpx.nz/sourcing-sign-up">Browse current Stock</a>
+      <a className="ppr-view-all" href="/open-a-trade-account">Sign up for a trade account</a>
     </section>
 
     <section className="ppr-close">
@@ -219,7 +221,7 @@ export function ProductGroupPage({slug}:{slug:string}){
     "manufacturing":[
       ["RADIATA PINE","How growth and environment shape Radiata Pine","/timber-growth-rings"],
       ["KILN DRYING","Moisture content and kiln-drying methods","/the-science-of-kiln-drying"],
-      ["SOURCING","How to source a specific timber requirement","/fpx-sourcing"]
+      ["SOURCING","How to source a specific timber requirement","/how-fpx-works"]
     ],
     "building-construction":[
       ["KILN DRYING","Moisture content and kiln-drying methods","/the-science-of-kiln-drying"],
@@ -228,19 +230,19 @@ export function ProductGroupPage({slug}:{slug:string}){
     ],
     "outdoor-landscaping":[
       ["RADIATA PINE","Understand Radiata Pine characteristics","/timber-growth-rings"],
-      ["SOURCING","How to source timber through FPX","/fpx-sourcing"],
+      ["SOURCING","How to source timber through FPX","/how-fpx-works"],
       ["QUESTIONS","Answers about requests, offers and orders","/frequently-asked-questions"]
     ],
     "dunnage":[
-      ["SOURCING","How to source a specific dunnage requirement","/fpx-sourcing"],
+      ["SOURCING","How to source a specific dunnage requirement","/how-fpx-works"],
       ["QUESTIONS","Answers about FPX sourcing and requests","/frequently-asked-questions"],
-      ["TIMBER RANGE","Explore all FPX timber product groups","/timber"]
+      ["TIMBER RANGE","Explore all FPX timber range","/timber"]
     ]
   };
 
   return <>
     <section className="pg-hero">
-      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="m-actions"><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-primary">Browse Timber</a><a href="https://app.fpx.nz/sourcing-sign-up" className="m-btn m-btn-ghost">Submit a Timber Request</a></div></div>
+      <div className="pg-hero-copy"><span className="pg-number">{number}</span><Eyebrow>TIMBER RANGE</Eyebrow><h1>{group.title}</h1><p>{group.description}</p><div className="ap-actions"><a href="/open-a-trade-account" className="ap-button ap-button-green">Open a trade account</a><a href="/make-a-request" className="ap-button ap-button-line">Make a request</a></div></div>
       <ProductHeroMedia group={group}/>
     </section>
 
@@ -252,9 +254,9 @@ export function ProductGroupPage({slug}:{slug:string}){
 
     {group.applications?.length?<CommonApplications group={group}/>:<section className={`pg-gallery ${group.gallery.length===2?"is-two":""}`}>{group.gallery.map(image=><figure key={image}><Image src={`/images/${image}`} alt={productImageAlt(group.title,image)} width={1400} height={1000} sizes="(max-width: 800px) 100vw, 33vw"/></figure>)}</section>}
 
-    <section className="pg-catalogue">
+    <section className="pg-catalogue" id="range">
       <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>{group.note}</p></div>
-      <div className="pg-category-list">{group.categories.map((category,i)=><div key={category}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>
+      <div className="pg-category-list">{group.categories.map((category,i)=><div key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>
     </section>
 
     {group.examples&&<section className="pg-examples"><div><Eyebrow>{slug==="manufacturing"?"EXAMPLES ACROSS THE RANGE":"TYPICAL APPLICATIONS"}</Eyebrow><h2>{slug==="manufacturing"?"Breadth without the specification overload.":"Built around practical transport needs."}</h2></div><div>{group.examples.map(item=><span key={item}>{item}</span>)}</div></section>}
@@ -263,7 +265,7 @@ export function ProductGroupPage({slug}:{slug:string}){
       {relatedGuidance[slug].map(([label,title,href])=><article key={href}><small>{label}</small><p><Link href={href}>{title}</Link></p></article>)}
     </section>
 
-    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Browse current stock or submit a timber request in FPX. The range shown here introduces possible applications; individual listings and availability are shown in FPX.</p></div><AppButtons/></section>
+    <section className="pg-close"><div><Eyebrow>EXPLORE IN FPX</Eyebrow><h2>Need the grade, size or specification?</h2><p>Browse current stock or submit a timber request in FPX. The range shown here introduces possible applications; individual listings and availability are shown in FPX.</p></div><div className="ap-actions"><a className="ap-button ap-button-green" href="/open-a-trade-account">Open a trade account</a><a className="ap-button ap-button-line" href="/make-a-request">Make a request</a></div></section>
   </>;
 }
 

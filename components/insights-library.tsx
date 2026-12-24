@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Eyebrow } from "./master-shared";
+import { MarketFigures } from "./market-figures";
 import news from "@/data/industry-news.json";
 import archive from "@/data/saw-point-issues.json";
 
@@ -16,7 +17,7 @@ const newsCards = [
     href:`/industry-insights/${issue.slug}`, external:false,
     searchText:[issue.headline,issue.pageTitle,issue.summary,issue.month,...issue.keywords,...issue.sections.map(s=>s.heading)].join(" ")
   })),
-  ...archive.filter(item=>!news.some(article=>article.issue===item.issue)).map(issue=>({
+  ...archive.filter(item=>!news.some(article=>String(article.issue)===String(item.issue))).map(issue=>({
     issue:issue.issue, headline:`Saw Point | Issue ${issue.issue} | ${issue.date.replace(/^(\w+)/, m=>m[0]+m.slice(1).toLowerCase())}`,
     pageTitle:issue.title, summary:issue.excerpt,
     month:issue.date.split(" ")[0].toLowerCase().replace(/^./,c=>c.toUpperCase()),
@@ -85,14 +86,14 @@ export function InsightsLibrary() {
       <div className="pri-hero-copy">
         <Eyebrow>INDUSTRY INSIGHTS</Eyebrow>
         <h1>Timber knowledge,<br/><span className="headline-accent">made useful.</span></h1>
-        <p>New Zealand timber news, market developments and practical timber guides from Forest Products Exchange.</p>
+        <p>New Zealand timber news, public market figures, and practical timber guides from FPX.</p>
       </div>
       <div className="pri-search-wrap">
         <span>EXPLORE THE LIBRARY</span>
         <div className="pri-search">
           <Search aria-hidden="true"/>
           <label className="sr-only" htmlFor="insight-search">Search FPX Insights</label>
-          <input id="insight-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search timber news and guides"/>
+          <input id="insight-search" value={query} onChange={e => setQuery(e.target.value)} placeholder="Search news and guides"/>
         </div>
         <small aria-live="polite">{count} {count === 1 ? "article" : "articles"} available</small>
       </div>
@@ -111,10 +112,10 @@ export function InsightsLibrary() {
           </div>
         </div>
         <div className="fpi-news-grid" role="region" aria-roledescription="carousel" aria-label="Saw Point Timber News" ref={newsTrack} onScroll={updateNewsPosition}>
-          {filteredNews.map(issue => <Link className="fpi-news-card" href={issue.href} target={issue.external?"_blank":undefined} rel={issue.external?"noopener noreferrer":undefined} key={issue.issue} role="group" aria-roledescription="slide" aria-label={`Saw Point Issue ${issue.issue}`}>
-            <div className="fpi-news-cover">
-              <Image src={issue.coverImage} alt={issue.coverAlt} width={1280} height={720} sizes="(max-width: 720px) 88vw, 48vw" unoptimized/>
-            </div>
+          {filteredNews.map(issue => <Link className={issue.coverImage ? "fpi-news-card" : "fpi-news-card fpi-news-card-text"} href={issue.href} target={issue.external?"_blank":undefined} rel={issue.external?"noopener noreferrer":undefined} key={issue.issue} role="group" aria-roledescription="slide" aria-label={`Saw Point Issue ${issue.issue}`}>
+            {issue.coverImage ? <div className="fpi-news-cover">
+              <Image src={issue.coverImage} alt={issue.coverAlt || `Saw Point Issue ${issue.issue} cover`} width={1280} height={720} sizes="(max-width: 720px) 88vw, 48vw" unoptimized/>
+            </div> : null}
             <div className="fpi-news-card-content">
               <div className="fpi-card-top"><span>SAW POINT · ISSUE {issue.issue}</span><span>{issue.month.toUpperCase()} {issue.year}</span></div>
               <div className="fpi-news-card-body">
@@ -126,6 +127,7 @@ export function InsightsLibrary() {
           </Link>)}
         </div>
       </section>}
+      <MarketFigures/>
       {filteredGuides.length > 0 && <section className="fpi-section fpi-guide-section" aria-labelledby="timber-guides">
         <div className="fpi-heading">
           <div><span className="fpi-eyebrow">PRACTICAL KNOWLEDGE</span><h2 id="timber-guides">Timber Guides</h2><p>Information on Radiata pine, timber processing and product characteristics for New Zealand buyers.</p></div>

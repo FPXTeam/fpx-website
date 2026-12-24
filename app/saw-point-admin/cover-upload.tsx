@@ -27,11 +27,11 @@ export default function SawPointCoverUpload({onCoverReady}:{onCoverReady?:(url:s
 
   useEffect(() => {
     if (!file) {
-      setPreview("");
+      queueMicrotask(() => setPreview(""));
       return;
     }
     const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
+    queueMicrotask(() => setPreview(objectUrl));
     return () => URL.revokeObjectURL(objectUrl);
   }, [file]);
 

@@ -79,13 +79,13 @@ export default async function InsightNewsArticle({ params }: { params: Promise<{
   const linkedClosing = (line:string) => line.split(/(fpx\.nz\/saw-point|Browse available stock|submit a sourcing request)/gi).map((piece,i) => {
     if (/^fpx\.nz\/saw-point$/i.test(piece)) return <Link key={i} href="/saw-point#saw-point-subscribe">{piece}</Link>;
     if (/^Browse available stock$/i.test(piece)) return <Link key={i} href="/timber">{piece}</Link>;
-    if (/^submit a sourcing request$/i.test(piece)) return <Link key={i} href="/fpx-sourcing">{piece}</Link>;
+    if (/^submit a sourcing request$/i.test(piece)) return <Link key={i} href="/how-fpx-works">{piece}</Link>;
     return piece;
   });
   const authorByline = (issue as Insight & {authorByline?:string}).authorByline;
   const related = issue.issue === "001"
-    ? [{ href: "/manufacturing", title: "Manufacturing timber" }, { href: "/timber-growth-rings", title: "Radiata Pine characteristics" }, { href: "/the-science-of-kiln-drying", title: "The science of kiln drying" }, { href: "/fpx-sourcing", title: "FPX timber sourcing" }]
-    : [{ href: "/timber", title: "Explore the FPX timber range" }, { href: "/manufacturing", title: "Manufacturing timber" }, { href: "/fpx-intelligence", title: "FPX industry indicators" }, { href: "/the-science-of-kiln-drying", title: "Timber kiln drying guide" }];
+    ? [{ href: "/manufacturing", title: "Manufacturing timber" }, { href: "/timber-growth-rings", title: "Radiata Pine characteristics" }, { href: "/the-science-of-kiln-drying", title: "The science of kiln drying" }, { href: "/how-fpx-works", title: "How FPX works" }]
+    : [{ href: "/timber", title: "Explore the FPX timber range" }, { href: "/manufacturing", title: "Manufacturing timber" }, { href: "/industry-insights", title: "FPX Insights" }, { href: "/the-science-of-kiln-drying", title: "Timber kiln drying guide" }];
 
   return <Shell>
     <main id="main-content" className="master-site m-inner-site spn-page">

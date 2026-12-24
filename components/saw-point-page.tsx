@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail, Search } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Eyebrow } from "./master-shared";
 import sawPointIssues from "../data/saw-point-issues.json";
@@ -184,7 +185,7 @@ export function SawPointPage(){
         <label><span>Name</span><input name="name" autoComplete="name" placeholder="Your name" required/></label>
         <label><span>Email</span><input name="email" type="email" autoComplete="email" placeholder="you@company.co.nz" required/></label>
         <button type="submit" disabled={subscribeStatus==="sending"}>{subscribeStatus==="sending"?"Subscribing…":"Subscribe"}</button>
-        <small aria-live="polite">{subscribeMessage||<>Monthly Saw Point updates. Unsubscribe any time. See our <a href="/privacy-policy">Privacy Policy</a>.</>}</small>
+        <small aria-live="polite">{subscribeMessage||<>Monthly Saw Point updates. Unsubscribe any time. See our <Link href="/privacy-policy">Privacy Policy</Link>.</>}</small>
       </form>
     </section>
 
@@ -250,7 +251,7 @@ export function SawPointPage(){
         font-size:clamp(84px,8.3vw,142px);
         line-height:.84;
         letter-spacing:-.078em;
-        color:#071512;
+        color:#040E0E;
       }
       .spx-dot{color:#40973C}
       .spx-hero h2{
@@ -258,7 +259,7 @@ export function SawPointPage(){
         max-width:710px;
         font:700 clamp(34px,3.1vw,55px)/1.02 Lato,Arial,sans-serif;
         letter-spacing:-.045em;
-        color:#071512;
+        color:#040E0E;
       }
       .spx-intro{
         margin:28px 0 0;
@@ -269,7 +270,7 @@ export function SawPointPage(){
       }
       .spx-mini-rule{width:104px;height:3px;background:#40973C;margin:40px 0 34px}
       .spx-meta{display:flex;align-items:center;flex-wrap:wrap;gap:17px}
-      .spx-meta strong{font:700 17px/1.3 Lato,Arial,sans-serif;color:#071512}
+      .spx-meta strong{font:700 17px/1.3 Lato,Arial,sans-serif;color:#040E0E}
       .spx-meta p{margin:0;font-size:17px;color:#64736C}
       .spx-meta b{font:700 17px/1.3 Lato,Arial,sans-serif;color:#40973C}
       .spx-meta span{width:1px;height:27px;background:rgba(7,21,18,.25)}
@@ -279,7 +280,7 @@ export function SawPointPage(){
       .spx-section-label{display:flex;align-items:end;justify-content:space-between;gap:30px;margin-bottom:30px}
       .spx-section-label .m-eyebrow{margin:0}
       .spx-section-label>span{font:700 10px/1 Lato,Arial,sans-serif;letter-spacing:.15em;color:#758956}
-      .spx-feature{display:grid;grid-template-columns:minmax(170px,.32fr) minmax(0,1fr) minmax(250px,.55fr);min-height:520px;color:#fff;background:#071512;text-decoration:none;border-radius:2px;overflow:hidden}
+      .spx-feature{display:grid;grid-template-columns:minmax(170px,.32fr) minmax(0,1fr) minmax(250px,.55fr);min-height:520px;color:#fff;background:#040E0E;text-decoration:none;border-radius:2px;overflow:hidden}
       .spx-feature-number{display:flex;align-items:flex-start;justify-content:center;padding:46px 20px;font:800 clamp(90px,12vw,190px)/.75 Montserrat,Arial,sans-serif;letter-spacing:-.08em;color:#53C396;border-right:1px solid rgba(255,255,255,.13)}
       .spx-feature-copy{padding:62px 6vw;display:flex;flex-direction:column;justify-content:center}
       .spx-feature-copy>small{font:700 9px/1 Lato,Arial,sans-serif;letter-spacing:.18em;color:#53C396}
@@ -303,7 +304,7 @@ export function SawPointPage(){
       .spx-archive-search input::placeholder{color:#89968F}
       .spx-year-filters{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
       .spx-year-filters button{min-height:38px;padding:0 13px;border:1px solid rgba(4,14,14,.15);background:transparent;color:#52645B;font:700 10px/1 Lato,Arial,sans-serif;letter-spacing:.04em;cursor:pointer;transition:.2s ease}
-      .spx-year-filters button:hover,.spx-year-filters button.active{background:#071512;border-color:#071512;color:#fff}
+      .spx-year-filters button:hover,.spx-year-filters button.active{background:#040E0E;border-color:#040E0E;color:#fff}
       .spx-per-page{height:46px;display:flex;align-items:center;gap:8px;padding:0 10px 0 12px;background:#fff;border:1px solid rgba(4,14,14,.14)}
       .spx-per-page span{font:700 9px/1 Lato,Arial,sans-serif;letter-spacing:.10em;color:#758956;text-transform:uppercase}
       .spx-per-page select{border:0;outline:0;background:transparent;color:#040E0E;font:700 12px/1 Lato,Arial,sans-serif;cursor:pointer}
@@ -330,7 +331,7 @@ export function SawPointPage(){
       .spx-pagination button:disabled{opacity:.35;cursor:not-allowed}
       .spx-pagination>span{font:600 10px/1 Lato,Arial,sans-serif;letter-spacing:.05em;color:#758956}
 
-      .spx-subscribe{padding:115px 7vw;display:grid;grid-template-columns:minmax(0,.9fr) minmax(420px,.62fr);gap:10vw;background:#071512;color:#fff;align-items:center}
+      .spx-subscribe{padding:115px 7vw;display:grid;grid-template-columns:minmax(0,.9fr) minmax(420px,.62fr);gap:10vw;background:#040E0E;color:#fff;align-items:center}
       .spx-subscribe .m-eyebrow{color:#53C396!important}
       .spx-subscribe h2{margin:10px 0 24px;font-size:clamp(52px,5.6vw,88px);line-height:.9;letter-spacing:-.055em;color:#fff}
       .spx-subscribe-copy>p{margin:0;max-width:570px;color:#BAC6C0;font-size:16px;line-height:1.75}

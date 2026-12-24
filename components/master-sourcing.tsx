@@ -1,6 +1,7 @@
+/* eslint-disable @next/next/no-html-link-for-pages */
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import { ClipboardList, Handshake, PackageCheck, RefreshCw, Trees, Truck } from "lucide-react";
 import { Eyebrow, AppButtons } from "./master-shared";
 
 const requestSteps=[
@@ -31,13 +32,13 @@ export function SourceTimberPage(){return <>
     <div className="pst-positioning-main">
       <Eyebrow>WHAT IS FPX SOURCING?</Eyebrow>
       <h2 id="what-is-fpx-sourcing">A digital way to source commercial timber.</h2>
-      <p>FPX is the customer-facing platform for browsing available timber and pricing, submitting requirements, reviewing quotations and managing orders. FPX Sourcing is operated commercially by Sutcliffe Trading.</p>
+      <p>FPX is where timber businesses browse available timber and pricing, submit requirements, review quotations and manage orders. Sutcliffe Trading sells and invoices the timber supplied through FPX.</p>
     </div>
     <aside className="pst-access-note" aria-label="Explore FPX before signing up">
       <span className="pst-access-kicker">EXPLORE BEFORE YOU SIGN UP</span>
       <h3>No account needed to start.</h3>
       <p>Browse available timber or submit a timber requirement first. Full FPX access adds the customer account experience for quotations, orders and account tools.</p>
-      <a className="pst-access-primary" href="https://app.fpx.nz/sourcing-sign-up">Get FPX Access</a>
+      <a className="pst-access-primary" href="/open-a-trade-account">Get FPX Access</a>
     </aside>
   </section>
 
@@ -67,7 +68,7 @@ export function SourceTimberPage(){return <>
         <summary><span>STOCK PATH</span><small>3 steps</small><b aria-hidden="true">+</b></summary>
         <div>{shopSteps.map(([num,title,copy])=><div key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></div>)}</div>
       </details>
-      <a className="pst-route-cta" href="https://app.fpx.nz/sourcing-sign-up">Browse timber</a>
+      <a className="pst-route-cta" href="/open-a-trade-account">Get FPX Access</a>
     </article>
 
     <article id="source-request" className="pst-route is-reverse">
@@ -77,7 +78,7 @@ export function SourceTimberPage(){return <>
         <h2>Tell us what you need.</h2>
         <p>Submit a specific timber requirement when the product, specification or quantity you need is not listed or currently available.</p>
         <div className="pst-route-points">
-          <div><h3>From the timber range</h3><p>Start with a known product or application and provide the specification and quantity required.</p></div>
+          <div><h3>From the product list</h3><p>Start with a known product and provide the specification and quantity required.</p></div>
           <div><h3>Specific requirement</h3><p>Submit the detail you know, including delivery requirements and timing where relevant.</p></div>
         </div>
       </div>
@@ -85,19 +86,55 @@ export function SourceTimberPage(){return <>
         <summary><span>REQUEST PATH</span><small>4 steps</small><b aria-hidden="true">+</b></summary>
         <div>{requestSteps.map(([num,title,copy])=><div key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></div>)}</div>
       </details>
-      <a className="pst-route-cta" href="https://app.fpx.nz/sourcing-sign-up">Submit a timber request</a>
+      <a className="pst-route-cta" href="/make-a-request">Submit a timber request</a>
     </article>
   </section>
 
   <section className="pst-close">
-    <div><Eyebrow>ONE PLACE TO START</Eyebrow><h2>Browse what is available.<br/><span className="headline-accent">Request what is not.</span></h2><p>Start through public FPX Sourcing. Existing customers can continue through quotations and order management in their FPX account.</p></div>
+    <div><Eyebrow>ONE PLACE TO START</Eyebrow><h2>Browse what is available.<br/><span className="headline-accent">Request what is not.</span></h2><p>Start through FPX. Existing customers can continue through quotations and order management in their account.</p></div>
     <AppButtons/>
   </section>
 </>}
 
-export function HowPage(){const steps=[["01","Browse or submit","Browse available Stock or submit a specific timber requirement without creating an account."],["02","Share the detail","Add the specification, quantity and delivery information that matters to the requirement."],["03","Review the quotation","Review the product, pricing and relevant supply information provided."],["04","Manage the order","Confirmed customers can continue through their FPX account for order information and account tools."]];return <>
-<section className="phw-hero phw-hero-no-app"><div><Eyebrow>HOW FPX WORKS</Eyebrow><h1>From requirement<br/><span className="headline-accent">to order.</span></h1><p>Start by browsing available timber or submitting a Request. FPX keeps the customer journey connected through quotation and order management.</p><div className="phw-route-tags" aria-label="Ways to start with FPX"><span>Browse Stock</span><span>Submit a Request</span></div></div></section>
-<section className="ap-section ap-warm"><div className="ap-container"><div className="ap-intro"><p className="ap-eyebrow">TWO WAYS TO START</p><h2>See stock. Send a requirement.</h2><p>These are the FPX screens buyers use to begin. You can explore before requesting full account access.</p></div><div className="ap-two"><article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-browse-stock-homepage.png" alt="FPX current stock browsing screen" width={1300} height={780}/></div><div className="ap-card-body"><h3>Browse Timber</h3><p>See current listings, specifications and pricing.</p><a className="ap-text-link" href="https://app.fpx.nz/sourcing-sign-up">Browse Timber</a></div></article><article className="ap-card"><div className="ap-screen"><Image src="/images/fpx-submit-request-homepage.png" alt="FPX timber request screen" width={1300} height={780}/></div><div className="ap-card-body"><h3>Submit a Timber Request</h3><p>Send the product, specification, quantity and delivery details you know.</p><a className="ap-text-link" href="https://app.fpx.nz/sourcing-sign-up">Submit a Timber Request</a></div></article></div></div></section>
-<section className="phw-flow"><header><Eyebrow>THE PROCESS</Eyebrow><h2>Four clear stages.</h2><p>The detail changes by requirement. The overall customer journey stays straightforward.</p></header><div>{steps.map(([num,title,copy])=><article key={num}><span>{num}</span><h3>{title}</h3><p>{copy}</p></article>)}</div></section>
-<section className="phw-close"><div><Eyebrow>START WHERE IT MAKES SENSE</Eyebrow><h2>Browse or submit a requirement.</h2><p>Choose the route that best matches what you need today.</p><nav className="phw-related" aria-label="Related FPX sourcing information"><Link href="/fpx-sourcing">FPX Sourcing</Link><Link href="/timber">Timber Range</Link><Link href="/frequently-asked-questions">Sourcing FAQ</Link></nav></div><AppButtons/></section>
-</>}
+export function HowPage(){
+  const steps = [
+    [Trees, "Mills", "Sourced from multiple New Zealand mills to your grade and spec."],
+    [PackageCheck, "Check stock or request", "Order priced timber from live stock, or send a request when the line is not listed."],
+    [ClipboardList, "Order in FPX", "See volume pricing, then check out or approve the quote."],
+    [Truck, "Freight", "Freight arranged to your yard or site in New Zealand, or for export."],
+    [Handshake, "Your yard or site", "Clear timber grades and specifications arrive with the load. Heat certs and dispatch dockets available in FPX."],
+    [RefreshCw, "Fast reorder", "Order history, deliveries, and saved specs stay in one place."],
+  ] as const;
+  return <>
+<section className="phw-supply">
+  <div className="phw-supply-copy">
+    <Eyebrow>HOW FPX WORKS</Eyebrow>
+    <h1>From New Zealand supply to your yard or site.</h1>
+    <p>Check live stock, send a request, order in FPX, and stay supported through delivery and reorder.</p>
+  </div>
+  <ol className="phw-supply-flow" aria-label="How FPX works">
+    {steps.map(([Icon, title, copy], index) => (
+      <li key={title}>
+        <span className="phw-supply-icon" aria-hidden="true"><Icon size={28} strokeWidth={1.8}/></span>
+        <b>{title}</b>
+        <small>{copy}</small>
+        {index < steps.length - 1 ? <span className="phw-supply-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span> : null}
+      </li>
+    ))}
+  </ol>
+  <div className="phw-supply-support"><b>Trade support</b> Our NZ team stays with your order after it is placed, through delivery and any follow-up.</div>
+  <div className="phw-supply-cta">
+    <div>
+      <p className="ap-eyebrow">START WITH FPX</p>
+      <h2>Open a trade account.</h2>
+      <p>See live stock and account pricing, or send a request for a line that is not listed.</p>
+    </div>
+    <div className="phw-supply-cta-actions">
+      <a className="ap-button ap-button-light" href="/open-a-trade-account">Open a trade account</a>
+      <a className="ap-text-link" href="/products">Browse products</a>
+      <a className="ap-text-link" href="/make-a-request">Make a request</a>
+    </div>
+  </div>
+</section>
+</>;
+}

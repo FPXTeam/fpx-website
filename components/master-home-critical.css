@@ -7,7 +7,7 @@
 .m-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
 .m-btn{min-height:52px;padding:0 22px;border:1px solid #fff5;display:inline-flex;align-items:center;justify-content:center;gap:12px;border-radius:6px;font:800 12px Montserrat,Arial,sans-serif;transition:transform .3s ease,background .3s ease,color .3s ease}
 .m-btn:hover{transform:translateY(-3px)}
-.m-btn-primary{background:#fff;color:#173e2a}
+.m-btn-primary{background:#fff;color:#040E0E}
 .m-btn-ghost{background:#ffffff12;color:#fff;backdrop-filter:blur(12px)}
 .m-hero-copy>p:not(.m-eyebrow){font-size:clamp(15px,1.25vw,19px);line-height:1.7;color:#dce9e1;max-width:680px;margin:28px 0 0}
 @keyframes mCue{50%{width:70px}}

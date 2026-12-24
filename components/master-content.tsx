@@ -80,47 +80,49 @@ export function ResourcesPage(){
 
 
 const faqAnswerLinks:Record<string,{label:string;href:string;external?:boolean}[]>={
-  "What is FPX Sourcing?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+  "What is FPX?":[
+    {label:"How FPX works",href:"/how-fpx-works"},
     {label:"How FPX works",href:"/how-fpx-works"}
   ],
   "Do I need an FPX account to explore timber?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "Who is FPX for?":[
     {label:"See who uses FPX",href:"/our-customers"}
   ],
   "How do I start sourcing timber through FPX?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Make a Request",href:"/make-a-request"},
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
   "What if I cannot find the timber I need?":[
-    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "What information should I include in a timber request?":[
-    {label:"Explore the timber range",href:"/timber"},
-    {label:"Create a Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Explore products",href:"/products"},
+    {label:"Make a Request",href:"/make-a-request"}
   ],
   "Where can I find specials and volume pricing?":[
-    {label:"Browse current stock",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
   "What is the difference between public FPX and full customer access?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true}
+    {label:"How FPX works",href:"/how-fpx-works"},
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true}
   ],
-  "What does Get FPX Access do?":[
-    {label:"Get FPX Access",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
-    {label:"Login",href:"https://app.fpx.nz",external:true}
+  "What does Sign up for a trade account do?":[
+    {label:"Sign up for a trade account",href:"/open-a-trade-account",external:true},
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I manage orders through FPX?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Can I reorder timber I have bought before?":[
-    {label:"Login to FPX",href:"https://app.fpx.nz",external:true}
+    {label:"Login",href:"https://app.fpx.nz/sign-in",external:true}
   ],
   "Who can I contact if I need help?":[
     {label:"Contact FPX",href:"/contact-us"}
   ],
   "Can international buyers submit a timber requirement?":[
-    {label:"Submit a Timber Request",href:"https://app.fpx.nz/sourcing-sign-up",external:true},
+    {label:"Submit a Timber Request",href:"/make-a-request",external:true},
     {label:"Contact FPX",href:"/contact-us"}
   ]
 };
@@ -242,8 +244,8 @@ function RadiataPineArticle(){
   ];
   const sourcing=[
     "In the modern industry, sourcing timber is about identifying the correct grades and specifications for a particular project. Professionals need clear visibility into what is available in the market and how it meets the necessary standards.",
-    "At FPX, our focus is on providing that visibility. We provide a digital platform that reflects the current availability of timber products across New Zealand. We understand that our users value clarity and accountability, and our goal is to simplify the sourcing process by connecting buyers and suppliers through a transparent system. While a knowledge of growth traits and forest biology offers useful context, it is the established industry standards and mechanical grading that should guide purchasing decisions.",
-    "By providing a stable structure for these transactions, we ensure that the sourcing process is as efficient and reliable as the timber itself. Our platform is designed to align with the needs of a professional industry that expects performance, consistency, compliance and a straightforward approach to business."
+    "At FPX, our focus is on providing that visibility. FPX reflects the current availability of timber products across New Zealand. We understand that our users value clarity and accountability, and our goal is to simplify the sourcing process by connecting buyers and suppliers through a transparent system. While a knowledge of growth traits and forest biology offers useful context, it is the established industry standards and mechanical grading that should guide purchasing decisions.",
+    "By providing a stable structure for these transactions, we ensure that the sourcing process is as efficient and reliable as the timber itself. FPX is designed to align with the needs of a professional industry that expects performance, consistency, compliance and a straightforward approach to business."
   ];
   const conclusion=[
     "Radiata Pine remains the anchor of the New Zealand forestry sector because of its versatility and the predictability that comes from managed plantations. While the biological factors like growth rings and regional climates inform how the wood is formed, it is the industry’s rigorous processing and grading standards that ensure a standardized outcome for every user.",
@@ -307,7 +309,7 @@ function RadiataPineArticle(){
         <span>06 · SOURCING</span>
         <h2>Sourcing Radiata Pine<br/><em>in a Digital Market</em></h2>
       </div>
-      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/fpx-sourcing">Explore FPX Sourcing</Link></div>
+      <div className="ria-sourcing-copy">{sourcing.map(p=><p key={p}>{p}</p>)}<Link href="/how-fpx-works">Explore FPX</Link></div>
     </section>
 
     <section id="radiata-conclusion" className="ria-conclusion">
@@ -323,7 +325,7 @@ function RadiataPineArticle(){
     </section>
 
     <section className="ria-next">
-      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/timber">Explore timber range</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/fpx-sourcing">FPX Sourcing</Link></nav></div>
+      <div><Eyebrow>NEXT IN INDUSTRY INSIGHTS</Eyebrow><h2>The Science of Kiln Drying</h2><p>Conventional and continuous kilns, moisture content, and why it matters for Radiata Pine.</p><nav className="ria-related" aria-label="Related FPX timber pages"><Link href="/products">Products</Link><Link href="/manufacturing">Manufacturing timber</Link><Link href="/how-fpx-works">How FPX works</Link></nav></div>
       <Link href="/the-science-of-kiln-drying">Read next</Link>
     </section>
   </article>;

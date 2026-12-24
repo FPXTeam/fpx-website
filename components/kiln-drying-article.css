@@ -7,7 +7,7 @@
 .kda-benefits h3{margin:0 0 12px;font:700 22px/1.15 Lato,Arial,sans-serif;letter-spacing:-.02em;color:#17372A}
 .kda-benefits p{margin:0;font-size:14px;line-height:1.7;color:#64736C}
 .kda-technical-card,.kda-photo-card{width:min(1120px,calc(100% - 48px));margin:54px auto 0;padding:34px;border:1px solid #E1E7E3;border-radius:18px;background:var(--kda-soft);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.45fr);gap:38px;align-items:end}
-.kda-technical-card{width:min(1180px,calc(100% - 48px));grid-template-columns:minmax(0,1.7fr) minmax(250px,.3fr);align-items:center;background:#F4F7F5}
+.kda-technical-card{width:min(1180px,calc(100% - 48px));grid-template-columns:minmax(0,1.7fr) minmax(250px,.3fr);align-items:center;background:#F7F4EA}
 .kda-technical-card>div,.kda-photo-card>div{min-width:0}
 .kda-technical-card img,.kda-photo-card img{display:block;width:100%;height:auto;max-height:720px;object-fit:contain;border-radius:12px;background:#fff}
 .kda-technical-card figcaption,.kda-photo-card figcaption{margin:0;padding:0;font-size:13px;line-height:1.72;color:#64736C}

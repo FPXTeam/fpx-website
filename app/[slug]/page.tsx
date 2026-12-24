@@ -21,11 +21,9 @@ const masterPages = [
   "building-construction",
   "outdoor-landscaping",
   "dunnage",
-  "fpx-sourcing",
   "source-timber",
   "how-fpx-works",
   "our-customers",
-  "fpx-intelligence",
   "saw-point",
   "industry-insights",
   "industry-resources",
@@ -63,24 +61,22 @@ const articleCitations:Record<string,string[]> = {
 
 const pageMeta: Record<MasterPage, PageMeta> = {
   timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
-  products: { title: "Timber Range for New Zealand Commercial Buyers", description: "Explore FPX timber product groups for manufacturing, building and construction, outdoor and landscaping, and dunnage applications across New Zealand.", canonical: "/timber" },
+  products: { title: "New Zealand Timber Products", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
   "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
-  "fpx-sourcing": { title: "FPX Sourcing | Browse Stock or Submit a Timber Request", description: "Browse current FPX Stock listings and specials or submit a specific timber requirement. FPX works with suppliers to source suitable options." },
-  "source-timber": { title: "FPX Sourcing | Explore Timber Before You Sign Up", description: "Explore current timber supply, review offers and submit a commercial timber requirement through FPX Sourcing before creating an account.", canonical: "/fpx-sourcing" },
-  "how-fpx-works": { title: "How FPX Timber Sourcing Works", description: "Browse current timber listings or send FPX a request without an account. Approved customers can use the platform for quotes and orders." },
-  "our-customers": { title: "Who Uses FPX | Commercial Timber Buyers", description: "See how FPX helps wood processors plan supply, timber merchants fill gaps and commercial buyers source timber for projects." },
-  "fpx-intelligence": { title: "FPX Intelligence | New Zealand Timber Industry Data", description: "Explore FPX Intelligence and selected New Zealand industry indicators, including Building Consents and the Diesel Price Index." },
+  "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
+  "how-fpx-works": { title: "How FPX Works", description: "See how FPX takes timber from NZ mill supply through live stock or a request list, ordering in FPX, delivery, and reorder." },
+  "our-customers": { title: "Who We Supply | Timber Businesses", description: "See how FPX helps wood processors, timber merchants, and commercial contractors source timber." },
   "saw-point": { title: "Saw Point | New Zealand Timber Updates", description: "Read Saw Point by George Harman for selected timber industry developments and subscribe for updates from FPX." },
   "industry-insights": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange." },
   "industry-resources": { title: "FPX Insights | NZ Timber News and Timber Guides", description: "Explore New Zealand timber news, Saw Point market updates, Radiata pine characteristics, kiln drying and practical timber guides from Forest Products Exchange.", canonical: "/industry-insights" },
   "frequently-asked-questions": { title: "FPX FAQ | Timber Requests, Orders & Access", description: "Find answers about browsing timber, submitting requests, customer access, orders and international timber enquiries." },
-  faq: { title: "FPX Sourcing FAQ | Explore, Access & Account Questions", description: "Get direct answers about exploring FPX without an account, current offers, product requests, full customer access, orders and support.", canonical: "/frequently-asked-questions" },
-  "about-us": { title: "About FPX | Digital Timber Platform", description: "Meet George Harman and Gabriela Molloy and learn how FPX combines a digital platform with Sutcliffe Trading's timber sourcing experience." },
-  "contact-us": { title: "Contact FPX | Timber Sourcing Enquiries", description: "Contact FPX about commercial timber requirements, including New Zealand delivery and international shipping enquiries, or ask for platform support." },
-  "terms-and-conditions": { title: "Terms and Conditions | FPX", description: "Terms and Conditions for Forest Products Exchange Limited and use of the FPX website and platform." },
+  faq: { title: "FPX FAQ | Explore, Access & Account Questions", description: "Get direct answers about exploring FPX without an account, current offers, product requests, full customer access, orders and support.", canonical: "/frequently-asked-questions" },
+  "about-us": { title: "About FPX | New Zealand Timber Hub", description: "Meet George Harman and Gabriela Molloy and learn how FPX combines a digital timber hub with Sutcliffe Trading's timber sourcing experience." },
+  "contact-us": { title: "Contact FPX | Timber Sourcing Enquiries", description: "Contact FPX about commercial timber requirements, including New Zealand delivery and international shipping enquiries, or ask for support." },
+  "terms-and-conditions": { title: "Terms and Conditions | FPX", description: "Terms and Conditions for Forest Products Exchange Limited and use of the FPX website." },
   "privacy-policy": { title: "Privacy Policy | FPX", description: "How Forest Products Exchange Limited collects, uses, stores, protects and discloses personal information under New Zealand privacy law." },
   "cookie-policy": { title: "Cookie Policy | FPX", description: "How the FPX website uses cookies, browser storage and optional Google Analytics 4, including necessary, preference and analytics technologies." },
   "cookie-settings": { title: "Cookie Settings", description: "Review and update optional browser storage and analytics preferences for the FPX website." },
@@ -125,10 +121,13 @@ function sawPointIssueDateValue(value:string){
 const sawPointSchemaIssues=[...sawPointIssues].sort((a,b)=>sawPointIssueDateValue(b.date)-sawPointIssueDateValue(a.date)||Number(b.issue)-Number(a.issue));
 
 const howToSteps = [
-  ["Browse or submit","Browse available Stock or submit a specific timber requirement without creating an account."],
-  ["Share the detail","Add the specification, quantity and delivery information that matters to the requirement."],
-  ["Review the quotation","Review the product, pricing and relevant supply information provided."],
-  ["Manage the order","Confirmed customers can continue through their FPX account for order information and account tools."],
+  ["Verified timber","Know the grade and spec before you order."],
+  ["Live stock","See current stock and order the lines that are available."],
+  ["Fast quotes","Send a request when the line is not listed and get a quote back."],
+  ["Order management","Follow simple order status, from Ordered to Delivered."],
+  ["Documentation","Heat certs and dispatch dockets stay with the order."],
+  ["Fast reorder","Order history, deliveries, and saved specs stay in one place."],
+  ["Trade support","Our NZ team stays with your order after it is placed, through delivery and any follow-up."],
 ] as const;
 
 function breadcrumbSchema(slug: string) {
@@ -238,9 +237,6 @@ function pageSchema(slug: string) {
       inLanguage:"en-NZ"
     };
   }
-  if (slug === "fpx-sourcing") {
-    return { "@context":"https://schema.org", "@type":"Service", name:"FPX Sourcing", description:data.description, url, provider:{"@id":`${siteUrl}/#organization`}, audience:{"@type":"BusinessAudience","audienceType":"Commercial timber buyers"}, serviceType:"Commercial timber sourcing", isPartOf:{"@id":`${siteUrl}/#website`}, inLanguage:"en-NZ" };
-  }
   const productSchemas:Record<string,string[]> = {
     "manufacturing":["Manufacturing Timber"],
     "building-construction":["Structural Timber","Weatherboards","House Piles","Ceiling Battens","Tile Battens","Mouldings","Fascia","Scaffold Planks","Soleboards","Kickboards","Stair Treads"],
@@ -256,7 +252,7 @@ function pageSchema(slug: string) {
   if (slug === "about-us") {
     return [
       { "@context":"https://schema.org", "@type":"AboutPage", name:data.title, description:data.description, url, about:{"@id":`${siteUrl}/#organization`}, isPartOf:{"@id":`${siteUrl}/#website`}, inLanguage:"en-NZ" },
-      { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#george-harman`, name:"George Harman", jobTitle:"Director", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#george-harman`, knowsAbout:["Commercial timber sourcing","New Zealand timber trade"] },
+      { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#george-harman`, name:"George Harman", jobTitle:"Managing Director", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#george-harman`, knowsAbout:["Commercial timber sourcing","New Zealand timber trade"] },
       { "@context":"https://schema.org", "@type":"Person", "@id":`${siteUrl}/about-us#gabriela-molloy`, name:"Gabriela Molloy", jobTitle:"General Manager", worksFor:{"@id":`${siteUrl}/#organization`}, url:`${siteUrl}/about-us#gabriela-molloy`, knowsAbout:["FPX operations","Commercial timber sourcing"] }
     ];
   }
@@ -267,17 +263,18 @@ function pageSchema(slug: string) {
 }
 
 const legacyRedirects: Record<string,string> = {
-  "source-timber": "/fpx-sourcing",
-  "products": "/timber",
+  "source-timber": "/how-fpx-works",
   "industry-resources": "/industry-insights",
   "faq": "/frequently-asked-questions",
 };
 
 const contentSlug: Record<string,string> = {
-  "fpx-sourcing": "source-timber",
-  "timber": "products",
+  "products": "products",
   "industry-insights": "industry-resources",
 };
+
+export const dynamic = "force-static";
+export const revalidate = 300;
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -285,5 +282,5 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   if (legacyRedirects[slug]) permanentRedirect(legacyRedirects[slug]);
   const pageSchemas = pageSchema(slug);
   const schemas = [breadcrumbSchema(slug), ...(Array.isArray(pageSchemas)?pageSchemas:[pageSchemas])];
-  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug}/></>;
+  return <><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schemas)}}/><MasterInnerPage slug={contentSlug[slug] ?? slug} /></>;
 }

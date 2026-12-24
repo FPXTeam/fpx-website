@@ -6,7 +6,7 @@ import { HowPage } from "./master-sourcing";
 import { ProductGroupPage, hasProductGroup } from "./master-products";
 import { CustomersPage, AboutPage, ContactPage } from "./master-company";
 import { SawPointPage, FAQPage, LegalPage, InsightArticlePage } from "./master-content";
-import { ApprovedCustomers, ApprovedIntelligence, ApprovedAbout } from "./approved-inner-pages";
+import { ApprovedCustomers, ApprovedAbout } from "./approved-inner-pages";
 import { GeorgeTimberPage } from "./george-timber-page";
 import { GeorgeSourcingPage } from "./george-sourcing-page";
 import { InsightsLibrary } from "./insights-library";
@@ -22,16 +22,15 @@ import "./about-team-spacing.css";
 import "./mobile-final-pass.css";
 import "./product-group-hero-fix.css";
 
-export function MasterInnerPage({slug}:{slug:string}){
+export function MasterInnerPage({slug,group="",category=""}:{slug:string;group?:string;category?:string}){
   useParallax(slug);
   useSiteMotion(slug);
   let body:React.ReactNode;
-  if(slug==="products")body=<GeorgeTimberPage/>;
+  if(slug==="products"||slug==="timber")body=<GeorgeTimberPage group={group} category={category}/>;
   else if(hasProductGroup(slug))body=<ProductGroupPage slug={slug}/>;
   else if(slug==="source-timber")body=<GeorgeSourcingPage/>;
   else if(slug==="how-fpx-works")body=<HowPage/>;
   else if(slug==="our-customers")body=<ApprovedCustomers/>;
-  else if(slug==="fpx-intelligence")body=<ApprovedIntelligence/>;
   else if(slug==="saw-point")body=<SawPointPage/>;
   else if(slug==="industry-resources")body=<InsightsLibrary/>;
   else if(slug==="faq"||slug==="frequently-asked-questions")body=<FAQPage/>;

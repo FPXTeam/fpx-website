@@ -19,8 +19,8 @@ export function normalizeBody(raw:string){
   return raw.replace(/\r\n?/g,"\n").replace(/[\u2028\u2029]/g,"\n")
     .split("\n").map(line=>line.trim()).join("\n").replace(/\n{3,}/g,"\n\n").trim();
 }
-export function monthLabel(raw:string){let v=raw.toUpperCase();let i=MONTHS.findIndex(m=>v.includes(m));let yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0?raw:(MONTHS[i][0]+MONTHS[i].slice(1).toLowerCase()+" "+yr);}
-export function dateMonth(raw:string){let v=raw.toUpperCase();let i=MONTHS.findIndex(m=>v.includes(m));let yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0||!yr?"":yr+"-"+String(i+1).padStart(2,"0");}
+export function monthLabel(raw:string){const v=raw.toUpperCase();const i=MONTHS.findIndex(m=>v.includes(m));const yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0?raw:(MONTHS[i][0]+MONTHS[i].slice(1).toLowerCase()+" "+yr);}
+export function dateMonth(raw:string){const v=raw.toUpperCase();const i=MONTHS.findIndex(m=>v.includes(m));const yr=v.match(/\b20\d{2}\b/)?.[0]||"";return i<0||!yr?"":yr+"-"+String(i+1).padStart(2,"0");}
 export function escapeHtml(raw:string){return raw.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
 export function toHeadline(heading:string){return heading.replace(/^(THE BIG STORY|MARKET UPDATE|EXPORT WATCH|DOMESTIC WATCH|INDUSTRY WATCH|PROCESSING WATCH|ONE TO WATCH)(?::|\s*·\s*)\s*/i,"").trim();}
 function shorten(value:string,n=190){const clean=value.replace(/\s+/g," ").trim();if(clean.length<=n)return clean;const sentence=clean.match(/^[^.!?]+[.!?]+/)?.[0];return sentence&&sentence.length<=n?sentence:clean.slice(0,n).replace(/\s+\S*$/,"").trim()+"…";}

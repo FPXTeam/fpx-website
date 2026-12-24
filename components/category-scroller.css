@@ -1,0 +1,23 @@
+.fpx-cat-wrap{display:grid;gap:16px}
+.fpx-cat-filters{display:flex;flex-wrap:wrap;gap:8px}
+.fpx-cat-filter{border:1px solid #dce5e0;background:#fff;border-radius:999px;padding:8px 14px;font:700 13px/1.2 Lato,Arial,sans-serif;cursor:pointer;color:#040E0E}
+.fpx-cat-filter[aria-selected="true"]{background:#040E0E;border-color:#040E0E;color:#fff}
+.fpx-cat-scroll{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 16px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.fpx-cat-card{flex:0 0 220px;scroll-snap-align:start;display:flex;flex-direction:column;background:#fff;border:1px solid #dce5e0;border-radius:14px;overflow:hidden;color:#040E0E;text-decoration:none}
+.fpx-cat-card img,.fpx-cat-placeholder{width:100%;height:140px;object-fit:cover;display:block}
+.fpx-cat-placeholder{display:block;background:linear-gradient(160deg,#f7f4ea,#e7efe8);position:relative}
+.fpx-cat-placeholder:after{content:"";position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 48'%3E%3Crect x='6' y='8' width='60' height='8' rx='1.5' fill='none' stroke='%231F6B3A' stroke-width='1.6'/%3E%3Crect x='6' y='20' width='60' height='8' rx='1.5' fill='none' stroke='%231F6B3A' stroke-width='1.6'/%3E%3Crect x='6' y='32' width='60' height='8' rx='1.5' fill='none' stroke='%231F6B3A' stroke-width='1.6'/%3E%3C/svg%3E") center/64px 42px no-repeat;opacity:.7}
+.fpx-cat-card b{display:block;padding:14px 14px 16px;font:800 15px/1.3 Lato,Arial,sans-serif}
+.fpx-cat-card:hover{border-color:#40973C}
+.fpx-group-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fpx-group-card{display:flex;flex-direction:column;align-items:stretch;padding:0;border:1px solid #dce5e0;border-radius:14px;overflow:hidden;background:#fff;color:#040E0E;text-align:left;cursor:pointer}
+.fpx-group-card img{width:100%;height:140px;object-fit:cover;display:block}
+.fpx-group-card b{display:block;padding:14px 14px 4px;font:800 15px/1.3 Lato,Arial,sans-serif}
+.fpx-group-card span{display:block;padding:0 14px 16px;color:#5c6b61;font:600 13px/1.4 Lato,Arial,sans-serif}
+@media(max-width:900px){.fpx-group-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.fpx-group-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  .fpx-cat-filters{flex-wrap:wrap;overflow:visible}
+  .fpx-cat-filter{flex:1 1 calc(50% - 8px);text-align:center;white-space:normal}
+  .fpx-cat-card{flex-basis:78vw}
+}

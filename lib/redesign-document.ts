@@ -1,0 +1,12 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const documents = {
+  "make-a-request.html": readFileSync(path.join(process.cwd(), "content/redesign/make-a-request.html"), "utf8"),
+} as const;
+
+export function redesignDocument(filename: keyof typeof documents) {
+  return new Response(documents[filename], {
+    headers: { "Content-Type": "text/html; charset=utf-8" },
+  });
+}
