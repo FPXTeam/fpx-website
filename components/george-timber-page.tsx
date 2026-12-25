@@ -13,6 +13,11 @@ const categories = [
     images: ["Construction1.png", "Construction2.png", "Construction3.png", "Construction4.png", "Construction5.png", "Construction6.png"],
   },
   {
+    title: "Cladding & Mouldings",
+    href: "/cladding-mouldings",
+    images: ["categories/weatherboard.webp", "categories/fascia.webp", "categories/mouldings.webp"],
+  },
+  {
     title: "Outdoor & Landscaping",
     href: "/outdoor-landscaping",
     images: ["Outdoor1.png", "Outdoor2.png", "Outdoor3.png", "Outdoor4.png"],

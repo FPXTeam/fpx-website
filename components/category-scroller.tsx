@@ -7,6 +7,7 @@ const filters = [
   { id: "all", label: "All product groups" },
   { id: "manufacturing", label: "Manufacturing Grades" },
   { id: "building-construction", label: "Building and Construction" },
+  { id: "cladding-mouldings", label: "Cladding and Mouldings" },
   { id: "outdoor-landscaping", label: "Outdoor and Landscaping" },
   { id: "dunnage", label: "Dunnage" },
 ] as const;
@@ -14,6 +15,7 @@ const filters = [
 const productGroups = [
   { id: "manufacturing", title: "Manufacturing Grades", image: "/images/product-groups/manufacturing/manufacturing-hero-pine-stack.png", alt: "Stack of manufacturing timber", copy: "Open the manufacturing categories" },
   { id: "building-construction", title: "Building and Construction", image: "/images/stock-structural.webp", alt: "Pack of structural framing timber", copy: "Open the building categories" },
+  { id: "cladding-mouldings", title: "Cladding and Mouldings", image: "/images/categories/weatherboard.webp", alt: "House clad in weatherboard", copy: "Open the cladding and moulding categories" },
   { id: "outdoor-landscaping", title: "Outdoor and Landscaping", image: "/images/stock-posts-industrial.webp", alt: "Pack of square timber posts", copy: "Open the outdoor categories, including Posts" },
   { id: "dunnage", title: "Dunnage", image: "/images/product-groups/dunnage/dunnage-stamped-stack.png", alt: "Stack of stamped dunnage", copy: "Open the dunnage category" },
 ] as const;
@@ -22,7 +24,7 @@ function normalise(value: string) {
   return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim().replace(/s$/, "");
 }
 
-export function CategoryScroller({ group = "all" }: { group?: "all" | "building-construction" | "outdoor-landscaping" }) {
+export function CategoryScroller({ group = "all" }: { group?: "all" | "building-construction" | "cladding-mouldings" | "outdoor-landscaping" }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>(group === "all" ? "all" : group);
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const filterRow = useRef<HTMLDivElement>(null);
@@ -41,7 +43,8 @@ export function CategoryScroller({ group = "all" }: { group?: "all" | "building-
         const next: Record<string, string> = {};
         for (const item of data.categories) {
           if (!item.category || !item.photo || item.category === "Dunnage") continue;
-          next[normalise(item.category)] = item.photo;
+          const category = item.category === "Kickboards" ? "Scaffolding Timber" : item.category;
+          next[normalise(category)] = item.photo;
         }
         setPhotos(next);
       })

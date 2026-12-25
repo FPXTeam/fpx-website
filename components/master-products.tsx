@@ -56,7 +56,7 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
   },
   "building-construction":{
     title:"Building & Construction",
-    description:"Structural, building, finishing and specialist construction timber for commercial projects across New Zealand.",
+    description:"Structural, building and specialist construction timber for commercial projects across New Zealand.",
     hero:`${rawMain}/Construction1.png`,
     heroImages:[
       `${rawMain}/Construction1.png`,
@@ -75,8 +75,26 @@ export const productGroupDetails:Record<string,ProductGroupDetail>={
       `${rawMain}/ConstructionUse3.png`
     ],
     gallery:[],
-    categories:["Structural (Stress Graded)","Weatherboard","House Piles","Mouldings","Balustrades","Ceiling Batten","Fascia","Kickboards"],
-    note:"A broad construction timber range covering structural requirements, finishing timber and specialist site applications."
+    categories:["Structural (Stress Graded)","House Piles","Balustrades","Ceiling Batten","Scaffolding Timber"],
+    note:"A broad construction timber range covering structural requirements and specialist site applications, including scaffolding timber."
+  },
+  "cladding-mouldings":{
+    title:"Cladding & Mouldings",
+    description:"Weatherboard, fascia and mouldings for cladding and finishing timber buildings across New Zealand.",
+    hero:"/images/categories/weatherboard.webp",
+    heroImages:[
+      "/images/categories/weatherboard.webp",
+      "/images/categories/fascia.webp",
+      "/images/categories/mouldings.webp"
+    ],
+    applications:[
+      "/images/categories/weatherboard.webp",
+      "/images/categories/fascia.webp",
+      "/images/categories/mouldings.webp"
+    ],
+    gallery:[],
+    categories:["Mouldings","Fascia","Weatherboard"],
+    note:"Cladding and moulding timber covers weatherboard, fascia and profiled mouldings. Individual sizes, treatments and current specifications remain in FPX."
   },
   "outdoor-landscaping":{
     title:"Outdoor & Landscaping",
@@ -144,7 +162,7 @@ function CommonApplications({group}:{group:ProductGroupDetail}){
 }
 
 const endUses=[
-  ["Fencing","Palings · Posts · Rails · Fence Capping · Pegs","product-groups/outdoor-landscaping/outdoor-townhouse-fence.png","/make-a-request"],
+  ["Fencing","Palings · Pegs · Screening · Fence Capping","product-groups/outdoor-landscaping/outdoor-townhouse-fence.png","/make-a-request"],
   ["Retaining","Posts · Retaining Boards · Sleepers · Squares & Beams","product-groups/outdoor-landscaping/outdoor-steps.png","/make-a-request"],
   ["Decking","Decking Boards · Balustrade Timber · Posts · Rails","product-groups/building-construction/building-deck-construction.png","/make-a-request"],
   ["Commercial projects","Bridges · Boardwalks · Specialist outdoor structures","product-groups/outdoor-landscaping/outdoor-boardwalk.png","/make-a-request"]
@@ -215,8 +233,20 @@ export function ProductsPage(){
 
 export function ProductGroupPage({slug}:{slug:string}){
   const group=productGroupDetails[slug];
-  const audience=slug==="manufacturing"?"wood processors and timber manufacturers":slug==="building-construction"?"builders, contractors and commercial project teams":slug==="outdoor-landscaping"?"fencing, landscaping, retaining and outdoor construction buyers":"freight, shipping and industrial transport teams";
-  const number=String(["manufacturing","building-construction","outdoor-landscaping","dunnage"].indexOf(slug)+1).padStart(2,"0");
+  useEffect(()=>{
+    if(slug!=="building-construction")return;
+    const hash=window.location.hash.replace("#","");
+    if(hash==="mouldings"||hash==="fascia"||hash==="weatherboard"){
+      window.location.replace(`/cladding-mouldings#${hash}`);
+      return;
+    }
+    if(hash==="kickboards"){
+      const target=document.getElementById("scaffolding-timber")||document.getElementById("kickboards");
+      target?.scrollIntoView();
+    }
+  },[slug]);
+  const audience=slug==="manufacturing"?"wood processors and timber manufacturers":slug==="building-construction"?"builders, contractors and commercial project teams":slug==="cladding-mouldings"?"builders, merchants and finishing trades":slug==="outdoor-landscaping"?"fencing, landscaping, retaining and outdoor construction buyers":"freight, shipping and industrial transport teams";
+  const number=String(["manufacturing","building-construction","cladding-mouldings","outdoor-landscaping","dunnage"].indexOf(slug)+1).padStart(2,"0");
   const relatedGuidance:Record<string,[string,string,string][]>={
     "manufacturing":[
       ["RADIATA PINE","How growth and environment shape Radiata Pine","/timber-growth-rings"],
@@ -227,6 +257,11 @@ export function ProductGroupPage({slug}:{slug:string}){
       ["KILN DRYING","Moisture content and kiln-drying methods","/the-science-of-kiln-drying"],
       ["RADIATA PINE","Understand Radiata Pine characteristics","/timber-growth-rings"],
       ["SOURCING","How FPX timber sourcing works","/how-fpx-works"]
+    ],
+    "cladding-mouldings":[
+      ["RADIATA PINE","Understand Radiata Pine characteristics","/timber-growth-rings"],
+      ["SOURCING","How to source timber through FPX","/how-fpx-works"],
+      ["QUESTIONS","Answers about requests, offers and orders","/frequently-asked-questions"]
     ],
     "outdoor-landscaping":[
       ["RADIATA PINE","Understand Radiata Pine characteristics","/timber-growth-rings"],
@@ -256,7 +291,7 @@ export function ProductGroupPage({slug}:{slug:string}){
 
     <section className="pg-catalogue" id="range">
       <div><Eyebrow>WHAT WE SUPPLY</Eyebrow><h2>{group.categories.length===1?"Timber for this application.":"Explore the range."}</h2><p>{group.note}</p></div>
-      <div className="pg-category-list">{group.categories.map((category,i)=><div key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b></div>)}</div>
+      <div className="pg-category-list">{group.categories.map((category,i)=><div key={category} id={category.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}><span>{String(i+1).padStart(2,"0")}</span><b>{category}</b>{category==="Scaffolding Timber"?<span id="kickboards" aria-hidden="true"></span>:null}</div>)}</div>
     </section>
 
     {group.examples&&<section className="pg-examples"><div><Eyebrow>{slug==="manufacturing"?"EXAMPLES ACROSS THE RANGE":"TYPICAL APPLICATIONS"}</Eyebrow><h2>{slug==="manufacturing"?"Breadth without the specification overload.":"Built around practical transport needs."}</h2></div><div>{group.examples.map(item=><span key={item}>{item}</span>)}</div></section>}

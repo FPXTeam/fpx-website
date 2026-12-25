@@ -1,7 +1,7 @@
 export type CategoryImage = {
   title: string;
   href: string;
-  group: "manufacturing" | "building-construction" | "outdoor-landscaping" | "dunnage";
+  group: "manufacturing" | "building-construction" | "cladding-mouldings" | "outdoor-landscaping" | "dunnage";
   image: string;
   alt: string;
   source: string;
@@ -12,10 +12,10 @@ export const productCategoryImages: CategoryImage[] = [
   { title: "Manufacturing Grades", href: "/products?group=manufacturing", group: "manufacturing", image: "/images/stock-sawn-timber.webp", alt: "Stack of sawn manufacturing timber", source: "Verified local asset /images/stock-sawn-timber.webp" },
   { title: "Structural (Stress Graded)", href: "/products?group=building-construction", group: "building-construction", image: "/images/stock-structural.webp", alt: "Pack of structural framing timber", source: "Verified local asset /images/stock-structural.webp" },
   { title: "Ceiling Batten", href: "/products?group=building-construction", group: "building-construction", image: "/images/product-groups/building-construction/building-battens-stack.png", alt: "Stack of timber battens", source: "Verified local asset /images/product-groups/building-construction/building-battens-stack.png" },
-  { title: "Mouldings", href: "/products?group=building-construction", group: "building-construction", image: "/images/categories/mouldings.webp", alt: "Profiled white primed and untreated New Zealand radiata pine timber mouldings strapped on bearers in a timber yard", source: "Verified local asset /images/categories/mouldings.webp" },
-  { title: "Fascia", href: "/products?group=building-construction", group: "building-construction", image: "/images/categories/fascia.webp", alt: "Primed pine fascia pack", source: "Verified local asset /images/categories/fascia.webp" },
-  { title: "Weatherboard", href: "/products?group=building-construction", group: "building-construction", image: "/images/categories/weatherboard.webp", alt: "House clad in weatherboard", source: "Verified local asset /images/categories/weatherboard.webp" },
-  { title: "Kickboards", href: "/products?group=building-construction", group: "building-construction", image: "/images/categories/kickboards.webp", alt: "Long strapped pack of rough sawn untreated radiata pine boards stacked on bearers in a New Zealand timber yard", source: "Verified local asset /images/categories/kickboards.webp" },
+  { title: "Mouldings", href: "/products?group=cladding-mouldings", group: "cladding-mouldings", image: "/images/categories/mouldings.webp", alt: "Profiled white primed and untreated New Zealand radiata pine timber mouldings strapped on bearers in a timber yard", source: "Verified local asset /images/categories/mouldings.webp" },
+  { title: "Fascia", href: "/products?group=cladding-mouldings", group: "cladding-mouldings", image: "/images/categories/fascia.webp", alt: "Primed pine fascia pack", source: "Verified local asset /images/categories/fascia.webp" },
+  { title: "Weatherboard", href: "/products?group=cladding-mouldings", group: "cladding-mouldings", image: "/images/categories/weatherboard.webp", alt: "House clad in weatherboard", source: "Verified local asset /images/categories/weatherboard.webp" },
+  { title: "Scaffolding Timber", href: "/products?group=building-construction", group: "building-construction", image: "/images/categories/scaffolding-timber.webp", alt: "Timber kickboards, scaffold planks, and soleboards fitted on galvanised steel scaffolding beside a timber-framed house", source: "Verified local asset /images/categories/scaffolding-timber.webp" },
   { title: "Retaining", href: "/products?group=outdoor-landscaping", group: "outdoor-landscaping", image: "/images/categories/retaining.webp", alt: "Stack of retaining timber", source: "Verified local asset /images/categories/retaining.webp" },
   { title: "Posts", href: "/products?group=outdoor-landscaping", group: "outdoor-landscaping", image: "/images/stock-posts-industrial.webp", alt: "Pack of square timber posts", source: "Verified local asset /images/stock-posts-industrial.webp" },
   { title: "Decking", href: "/products?group=outdoor-landscaping", group: "outdoor-landscaping", image: "/images/categories/decking.webp", alt: "Stack of decking boards", source: "Verified local asset /images/categories/decking.webp" },
@@ -33,3 +33,4 @@ export const productCategoryImages: CategoryImage[] = [
 ];
 
 export const categoryFallbackPhoto = Object.fromEntries(productCategoryImages.map((item) => [item.title, item.image])) as Record<string, string>;
+categoryFallbackPhoto.Kickboards = categoryFallbackPhoto["Scaffolding Timber"];

@@ -269,14 +269,14 @@ function categoryOf(fields: Record<string, unknown>, title: string, grade: strin
     "FPX Category",
     "Website Category",
   ));
-  if (named) return named;
+  if (named) return canonicalCategoryName(named);
   const hay = `${title} ${grade}`.toLowerCase();
   const rules: [RegExp, string][] = [
     [/dunnage/, "Dunnage"],
     [/weatherboard|bevelback|rusticated|shiplap weather/, "Weatherboard"],
     [/moulding|molding|scotia|architrave/, "Mouldings"],
     [/fascia/, "Fascia"],
-    [/kickboard/, "Kickboards"],
+    [/kickboard|scaffold|sole\s?board|toe\s?board/, "Scaffolding Timber"],
     [/ceiling batten|tile batten/, "Ceiling Batten"],
     [/trellis/, "Trellis Batten"],
     [/balustrade/, "Balustrades"],
@@ -597,7 +597,7 @@ const CATEGORY_SEARCH_ALIASES: Record<string, string[]> = {
   Mouldings: ["moulding", "mouldings", "molding", "moldings", "architrave", "scotia", "quad", "cornice", "eaves mould", "scriber"],
   Fascia: ["fascia"],
   Weatherboard: ["weatherboard", "weatherboards", "bevelback", "rusticated"],
-  Kickboards: ["kickboard", "kickboards", "kick board"],
+  "Scaffolding Timber": ["kickboard", "kickboards", "kick board", "scaffold", "scaffolding", "scaffolding timber", "scaffold plank", "scaffold planks", "soleboard", "soleboards", "sole board", "toe board", "toe boards"],
   Retaining: ["retaining", "retain"],
   Posts: ["post", "posts"],
   Decking: ["decking", "deck", "griptread"],
@@ -613,6 +613,21 @@ const CATEGORY_SEARCH_ALIASES: Record<string, string[]> = {
   "Trellis Batten": ["trellis", "trellis batten", "trellis battens"],
   Dunnage: ["dunnage", "ispm", "ispm15"],
 };
+
+const CATEGORY_NAME_ALIASES: Record<string, string> = {
+  Kickboards: "Scaffolding Timber",
+};
+
+const FENCING_COLLECTION = ["Fencing", "Palings", "Pegs", "Screening"];
+
+function canonicalCategoryName(name: string): string {
+  const cleaned = name.trim();
+  return CATEGORY_NAME_ALIASES[cleaned] || cleaned;
+}
+
+function inFencingCollection(names: string[]): boolean {
+  return names.some((name) => FENCING_COLLECTION.includes(canonicalCategoryName(name)));
+}
 
 function stemToken(value: string): string {
   return value.replace(/ies$/, "y").replace(/s$/, "");
@@ -636,6 +651,9 @@ function queryMatchesCategory(query: string, category: string): boolean {
 function matchedWebsiteCategory(query: string): string {
   const q = normaliseSearch(query);
   if (!q) return "";
+  const canonical = canonicalCategoryName(query);
+  if (CATEGORY_SEARCH_ALIASES[canonical] && normaliseSearch(canonical) === q) return canonical;
+  if (normaliseSearch(canonical) !== q && CATEGORY_SEARCH_ALIASES[canonical]) return canonical;
   for (const name of Object.keys(CATEGORY_SEARCH_ALIASES)) {
     if (queryMatchesCategory(query, name)) return name;
   }
@@ -665,7 +683,7 @@ async function loadCategoryNames(): Promise<Map<string, string>> {
   for (const record of records) {
     const fields = record.fields || {};
     if (hiddenFlag(fields[CATEGORY_HIDE])) continue;
-    const name = clean(fields[CATEGORY_NAME]);
+    const name = canonicalCategoryName(clean(fields[CATEGORY_NAME]));
     if (name) names.set(record.id, name);
   }
   return names;
@@ -678,7 +696,7 @@ function publicProduct(record: AirtableRecord, categoryNames = new Map<string, s
   if (!title) return null;
   const photo = productPhoto(fields);
   const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
-  const websiteCategory = linked.find((name) => CATEGORY_SEARCH_ALIASES[name]) || linked[0] || "";
+  const websiteCategory = canonicalCategoryName(linked.find((name) => CATEGORY_SEARCH_ALIASES[canonicalCategoryName(name)]) || linked[0] || "");
   return {
     id: record.id,
     title,
@@ -696,8 +714,13 @@ function productMatchesQuery(product: PublicProduct, linked: string[], query: st
   if (!tokens.length) return false;
   const category = matchedWebsiteCategory(query);
   if (category) {
-    if (linked.some((name) => normaliseSearch(name) === normaliseSearch(category))) return true;
-    const linkedWebsite = linked.some((name) => Boolean(CATEGORY_SEARCH_ALIASES[name]));
+    const linkedCanonical = linked.map((name) => canonicalCategoryName(name));
+    if (category === "Fencing") {
+      if (inFencingCollection(linkedCanonical)) return true;
+    } else if (linkedCanonical.some((name) => normaliseSearch(name) === normaliseSearch(category))) {
+      return true;
+    }
+    const linkedWebsite = linkedCanonical.some((name) => Boolean(CATEGORY_SEARCH_ALIASES[name]));
     return !linkedWebsite && titleNamesCategory(product.title, category);
   }
   const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, ...linked].join(" "));
@@ -772,9 +795,10 @@ const CATEGORY_GROUPS: Record<string, string> = {
   "Manufacturing Grades": "manufacturing",
   "Structural (Stress Graded)": "building-construction",
   "Ceiling Batten": "building-construction",
-  Mouldings: "building-construction",
-  Fascia: "building-construction",
-  Weatherboard: "building-construction",
+  Mouldings: "cladding-mouldings",
+  Fascia: "cladding-mouldings",
+  Weatherboard: "cladding-mouldings",
+  "Scaffolding Timber": "building-construction",
   Kickboards: "building-construction",
   Retaining: "outdoor-landscaping",
   Posts: "outdoor-landscaping",
@@ -818,7 +842,7 @@ export async function publicCatalogue(filters: { q?: string; group?: string; cat
     const title = clean(fields[PRODUCT_DESCRIPTION] || fields[PRODUCT_SHORT_DESCRIPTION]);
     if (!title) continue;
     const linked = linkedIds(fields[PRODUCT_CATEGORIES]).map((id) => categoryNames.get(id)).filter((name): name is string => Boolean(name));
-    const websiteCategory = linked.find((name) => CATEGORY_SEARCH_ALIASES[name]) || linked[0] || "";
+    const websiteCategory = canonicalCategoryName(linked.find((name) => CATEGORY_SEARCH_ALIASES[canonicalCategoryName(name)]) || linked[0] || "");
     const piecePhoto = firstPhotoUrl(fields[PIECES_PHOTO]);
     const lengthlessPhoto = firstPhotoUrl(fields[LENGTHLESS_PHOTOS]) || firstPhotoUrl(postEdit.get(record.id));
     const product: CatalogueProduct = {
@@ -832,7 +856,14 @@ export async function publicCatalogue(filters: { q?: string; group?: string; cat
       photo: piecePhoto || lengthlessPhoto,
     };
     if (group && product.group !== group) continue;
-    if (category && normaliseSearch(product.category) !== normaliseSearch(category)) continue;
+    if (category) {
+      const wanted = canonicalCategoryName(category);
+      if (normaliseSearch(wanted) === "fencing") {
+        if (!inFencingCollection(linked.map((name) => canonicalCategoryName(name)))) continue;
+      } else if (normaliseSearch(product.category) !== normaliseSearch(wanted)) {
+        continue;
+      }
+    }
     if (query) {
       const hay = normaliseSearch([product.title, product.size, product.grade, product.treatment, product.category].join(" "));
       const compact = hay.replace(/\s+/g, "");
@@ -1052,7 +1083,7 @@ function categoryRecordAttachments(records: AirtableRecord[], category: string):
   const photos: CategoryAttachment[] = [];
   for (const record of records) {
     const fields = record.fields || {};
-    if (clean(fields[CATEGORY_NAME]) !== category) continue;
+    if (canonicalCategoryName(clean(fields[CATEGORY_NAME])) !== category) continue;
     photos.push(
       ...categoryAttachments(fields[CATEGORY_PACKET_PHOTOS]),
       ...categoryAttachments(fields[CATEGORY_PICTURE]),
@@ -1156,6 +1187,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
   }
   const candidates = new Map<string, Map<string, CategoryAttachment & { preEdit?: boolean }>>();
   const addPhoto = (category: string, photo: CategoryAttachment, preEdit = false, label = "") => {
+    category = canonicalCategoryName(category);
     if (!category || !CATEGORY_SEARCH_ALIASES[category]) return;
     if (!usableCategoryPhoto(photo)) return;
     if (category === "Mouldings" && !realMouldingLabel(`${label} ${photo.filename}`)) return;
@@ -1216,7 +1248,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
       const rightLook = lookByUrl.get(right.url);
       const leftWhite = leftLook?.white || 0;
       const rightWhite = rightLook?.white || 0;
-      if (category === "Kickboards") {
+      if (category === "Scaffolding Timber") {
         const leftCorner = leftLook?.corner || 0;
         const rightCorner = rightLook?.corner || 0;
         if (Math.abs(leftCorner - rightCorner) > 0.08) return leftCorner - rightCorner;
@@ -1295,7 +1327,7 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const fallback = fallbackCategoryPhoto("Fascia");
     if (fallback) replaceCategoryPhoto(categories, fallback);
   }
-  for (const category of ["Mouldings", "Kickboards", "Trellis Batten", "Dunnage"]) {
+  for (const category of ["Mouldings", "Scaffolding Timber", "Trellis Batten", "Dunnage"]) {
     const fallback = fallbackCategoryPhoto(category);
     if (fallback) replaceCategoryPhoto(categories, fallback);
   }

@@ -19,6 +19,7 @@ const masterPages = [
   "products",
   "manufacturing",
   "building-construction",
+  "cladding-mouldings",
   "outdoor-landscaping",
   "dunnage",
   "source-timber",
@@ -61,9 +62,10 @@ const articleCitations:Record<string,string[]> = {
 
 const pageMeta: Record<MasterPage, PageMeta> = {
   timber: { title: "New Zealand Radiata Pine Timber Range", description: "Browse timber categories and check current listings, or submit a specific grade or product requirement for FPX to source." },
-  products: { title: "New Zealand Timber Products", description: "Explore FPX products for manufacturing, building and construction, outdoor and landscaping, and dunnage across New Zealand." },
+  products: { title: "New Zealand Timber Products", description: "Explore FPX products for manufacturing, building and construction, cladding and mouldings, outdoor and landscaping, and dunnage across New Zealand." },
   manufacturing: { title: "Manufacturing Timber for Wood Processors", description: "Browse manufacturing timber categories and send FPX your grade, dimensions and volume requirements to help plan production supply.", image: "/images/social/manufacturing-social-share.jpg" },
-  "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and finishing timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
+  "building-construction": { title: "Building & Construction Timber NZ", description: "Explore structural, building and specialist construction timber categories. Browse FPX Stock or request products for your next project.", image: "/images/social/building-construction-social-share.jpg" },
+  "cladding-mouldings": { title: "Cladding & Mouldings Timber NZ", description: "Explore weatherboard, fascia and mouldings for cladding and finishing. Browse FPX Stock or request products for your next project.", image: "/images/categories/weatherboard.webp" },
   "outdoor-landscaping": { title: "Outdoor & Landscaping Timber NZ", description: "Find timber categories for fencing, decking, retaining and landscaping. Browse available products or send FPX your specification.", image: "/images/social/outdoor-landscaping-social-share.jpg" },
   dunnage: { title: "Dunnage Timber for Freight & Shipping", description: "Explore dunnage timber for load support, freight and transport. Send FPX your dimensions, quantity and destination requirements.", image: "/images/social/dunnage-social-share.jpg" },
   "source-timber": { title: "Explore Timber Before You Sign Up | FPX", description: "Explore current timber supply, review offers and submit a commercial timber requirement before creating an account.", canonical: "/how-fpx-works" },
@@ -133,7 +135,7 @@ const howToSteps = [
 function breadcrumbSchema(slug: string) {
   const data = pageMeta[slug as MasterPage];
   const path = data.canonical ?? `/${slug}`;
-  const parent = ["manufacturing","building-construction","outdoor-landscaping","dunnage"].includes(slug)
+  const parent = ["manufacturing","building-construction","cladding-mouldings","outdoor-landscaping","dunnage"].includes(slug)
     ? [{ name: "Timber Range", item: `${siteUrl}/timber` }]
     : ["timber-growth-rings","the-science-of-kiln-drying"].includes(slug)
       ? [{ name: "FPX Insights", item: `${siteUrl}/industry-insights` }]
@@ -213,8 +215,9 @@ function pageSchema(slug: string) {
       mainEntity:{"@type":"ItemList","itemListElement":[
         {"@type":"ListItem","position":1,"name":"Manufacturing","url":`${siteUrl}/manufacturing`},
         {"@type":"ListItem","position":2,"name":"Building & Construction","url":`${siteUrl}/building-construction`},
-        {"@type":"ListItem","position":3,"name":"Outdoor & Landscaping","url":`${siteUrl}/outdoor-landscaping`},
-        {"@type":"ListItem","position":4,"name":"Dunnage","url":`${siteUrl}/dunnage`}
+        {"@type":"ListItem","position":3,"name":"Cladding & Mouldings","url":`${siteUrl}/cladding-mouldings`},
+        {"@type":"ListItem","position":4,"name":"Outdoor & Landscaping","url":`${siteUrl}/outdoor-landscaping`},
+        {"@type":"ListItem","position":5,"name":"Dunnage","url":`${siteUrl}/dunnage`}
       ]},
       isPartOf:{"@id":`${siteUrl}/#website`},
       inLanguage:"en-NZ"
@@ -239,8 +242,9 @@ function pageSchema(slug: string) {
   }
   const productSchemas:Record<string,string[]> = {
     "manufacturing":["Manufacturing Timber"],
-    "building-construction":["Structural Timber","Weatherboards","House Piles","Ceiling Battens","Tile Battens","Mouldings","Fascia","Scaffold Planks","Soleboards","Kickboards","Stair Treads"],
-    "outdoor-landscaping":["Outdoor","Posts","Rails","Palings","Decking","Retaining Boards","Sleepers, Squares & Beams","Screening","Pickets","Capping","Fence Battens","Trellis Battens","Roundwood","Pegs"],
+    "building-construction":["Structural Timber","House Piles","Ceiling Battens","Tile Battens","Scaffolding Timber","Stair Treads"],
+    "cladding-mouldings":["Weatherboard","Fascia","Mouldings"],
+    "outdoor-landscaping":["Outdoor","Posts","Rails","Palings","Decking","Retaining Boards","Sleepers, Squares & Beams","Screening","Pickets","Capping","Fence Battens","Trellis Battens","Roundwood","Pegs","Fencing"],
     "dunnage":["Dunnage"]
   };
   if (productSchemas[slug]) {

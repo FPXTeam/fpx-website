@@ -22,7 +22,7 @@
     { id: 'rec2LbnxenJ7yddnY', name: 'Mouldings' },
     { id: 'recM0PN6NQfDJvQlf', name: 'Fascia' },
     { id: 'recQB5PDtMiVB9QLV', name: 'Weatherboard' },
-    { id: 'recnOUIy2AOU7E1LE', name: 'Kickboards' }
+    { id: 'recnOUIy2AOU7E1LE', name: 'Scaffolding Timber' }
   ];
   var TYPES = [
     'Wood Processor',
