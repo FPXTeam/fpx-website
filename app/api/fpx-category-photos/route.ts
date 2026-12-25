@@ -4,7 +4,7 @@ import { publicCategoryPhotos } from "@/lib/fpx-public-stock";
 
 export const revalidate = 300;
 
-const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v14"], { revalidate: 300 });
+const cachedCategoryPhotos = unstable_cache(publicCategoryPhotos, ["fpx-category-photos-lengthless-v15"], { revalidate: 300 });
 
 function tidyCatalogueLabel(value: string) {
   return value.replace(/\buntreated\b/gi, "untreated").replace(/\s+/g, " ").trim();

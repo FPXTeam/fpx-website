@@ -1295,18 +1295,10 @@ export async function publicCategoryPhotos(): Promise<{ configured: boolean; cat
     const fallback = fallbackCategoryPhoto("Fascia");
     if (fallback) replaceCategoryPhoto(categories, fallback);
   }
-  const currentMouldings = categories.find((item) => item.category === "Mouldings");
-  if (!currentMouldings || !currentMouldings.labels.some((label) => realMouldingLabel(label))) {
-    const fallback = fallbackCategoryPhoto("Mouldings");
+  for (const category of ["Mouldings", "Kickboards", "Trellis Batten", "Dunnage"]) {
+    const fallback = fallbackCategoryPhoto(category);
     if (fallback) replaceCategoryPhoto(categories, fallback);
   }
-  const kickboards = categories.find((item) => item.category === "Kickboards");
-  if (!kickboards) {
-    const fallback = fallbackCategoryPhoto("Kickboards");
-    if (fallback) replaceCategoryPhoto(categories, fallback);
-  }
-  const dunnage = fallbackCategoryPhoto("Dunnage");
-  if (dunnage) replaceCategoryPhoto(categories, dunnage);
   for (const category of Object.keys(CATEGORY_SEARCH_ALIASES)) {
     const current = categories.find((item) => item.category === category);
     if (current?.photo) continue;
