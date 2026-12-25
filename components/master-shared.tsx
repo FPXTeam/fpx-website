@@ -5,7 +5,8 @@ import Image from "next/image";
 import { useEffect } from "react";
 export const productGroups = [
   ["Manufacturing","Timber feedstock for wood processors and timber manufacturers to remanufacture into finished products.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],
-  ["Building & Construction","Timber products for structural, building, finishing and specialist construction applications.","product-groups/building-construction/building-roof-framing.png","building-construction"],
+  ["Building & Construction","Timber products for structural, building and specialist construction applications.","product-groups/building-construction/building-roof-framing.png","building-construction"],
+  ["Cladding & Mouldings","Weatherboard, fascia and mouldings for cladding and finishing timber buildings.","categories/weatherboard.webp","cladding-mouldings"],
   ["Outdoor & Landscaping","Treated and purpose-made timber for landscaping, fencing, retaining and outdoor construction.","product-groups/outdoor-landscaping/outdoor-slat-fence.png","outdoor-landscaping"],
   ["Dunnage","Timber dunnage for freight, shipping, load support and industrial transport applications.","product-groups/dunnage/dunnage-stamped-stack.png","dunnage"],
 ];
@@ -13,7 +14,8 @@ export const productGroups = [
 export const pageData: Record<string,{eyebrow:string;title:string;intro:string}> = {
   "products": {eyebrow:"PRODUCTS",title:"Timber for the work New Zealand does.",intro:"Explore FPX products, then check current Stock and Offers or create a Request when the exact product, specification or quantity is not listed."},
   "manufacturing": {eyebrow:"PRODUCT GROUP",title:"Manufacturing",intro:"Timber feedstock for New Zealand wood processors and timber manufacturers to remanufacture into finished products."},
-  "building-construction": {eyebrow:"PRODUCT GROUP",title:"Building & Construction",intro:"Structural, building, finishing and specialist construction timber for commercial projects across New Zealand."},
+  "building-construction": {eyebrow:"PRODUCT GROUP",title:"Building & Construction",intro:"Structural, building and specialist construction timber for commercial projects across New Zealand."},
+  "cladding-mouldings": {eyebrow:"PRODUCT GROUP",title:"Cladding & Mouldings",intro:"Weatherboard, fascia and mouldings for cladding and finishing timber buildings across New Zealand."},
   "outdoor-landscaping": {eyebrow:"PRODUCT GROUP",title:"Outdoor & Landscaping",intro:"Treated and purpose-made timber for fencing, retaining, landscaping and outdoor construction across New Zealand."},
   "dunnage": {eyebrow:"PRODUCT GROUP",title:"Dunnage",intro:"Timber dunnage for freight, shipping, load support, storage and industrial transport applications across New Zealand."},
   "source-timber": {eyebrow:"SOURCE TIMBER THROUGH FPX",title:"Find the timber your project needs.",intro:"Explore current Stock and Offers or submit a specific commercial timber requirement before creating an account. If the right timber is not listed, FPX can source wider through suitable New Zealand sawmills, processors and trade supply routes."},

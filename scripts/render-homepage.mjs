@@ -101,6 +101,7 @@ if (home.includes("with NZ trade support from Sutcliffe Trading")) fail("Homepag
 if (home.includes("Send a request list.") || home.includes("mill-to-site deliveries")) fail("Homepage still shows the removed request banner or mill-to-site copy");
 if (!home.includes('id="home-categories"') || !home.includes("data-category-photo")) fail("Homepage category photos are not wired to the category lookup");
 if (home.includes("Manufacturing2.png") || home.includes("ConstructionUse1.png") || home.includes("app-manufacturing1.png") || home.includes("outdoor-steps.png") || home.includes("outdoor-boardwalk.png") || home.includes("outdoor-driveway-fence.png") || home.includes("outdoor-cedar-fence.png")) fail("Homepage category cards still use mismatched photos");
+if (home.includes("stock-processed-remanufactured.webp") || home.includes("stock-premium-appearance.webp") || home.includes("stock-fencing-outdoor.webp") || home.includes("cca-h3-") || home.includes("george-cca-h3-timber.png")) fail("Homepage category cards still use mismatched stock fallback photos");
 if ((home.match(/Make a request/g) ?? []).length < 2) fail("Domestic and export cards must both offer Make a request");
 if (!home.includes('id="request-list-form"') || !home.includes('id="request-modal"') || !home.includes("/request-list.js")) fail("Homepage request list missing");
 if (home.includes("On FPX this week") || home.includes('id="week-status"')) fail("Homepage still shows the On FPX this week card");

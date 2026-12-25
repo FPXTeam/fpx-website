@@ -9,10 +9,10 @@ const expected = {
   "Manufacturing Grades": "/manufacturing#manufacturing-grades",
   "Structural (Stress Graded)": "/building-construction#structural-stress-graded",
   "Ceiling Batten": "/building-construction#ceiling-batten",
-  Mouldings: "/building-construction#mouldings",
-  Fascia: "/building-construction#fascia",
-  Weatherboard: "/building-construction#weatherboard",
-  Kickboards: "/building-construction#kickboards",
+  Mouldings: "/cladding-mouldings#mouldings",
+  Fascia: "/cladding-mouldings#fascia",
+  Weatherboard: "/cladding-mouldings#weatherboard",
+  "Scaffolding Timber": "/building-construction#scaffolding-timber",
   Retaining: "/outdoor-landscaping#retaining",
   Posts: "/outdoor-landscaping#posts",
   Decking: "/outdoor-landscaping#decking",
@@ -34,7 +34,7 @@ if (cards.length !== 21) {
   throw new Error(`Expected 21 homepage category cards, found ${cards.length}`);
 }
 
-const routes = new Set(["/manufacturing", "/building-construction", "/outdoor-landscaping", "/dunnage"]);
+const routes = new Set(["/manufacturing", "/building-construction", "/cladding-mouldings", "/outdoor-landscaping", "/dunnage"]);
 for (const [, href, name] of cards) {
   if (expected[name] !== href) throw new Error(`${name} links to ${href}, expected ${expected[name]}`);
   const [route, anchor] = href.split("#");
@@ -46,6 +46,12 @@ for (const [, href, name] of cards) {
 
 if (!groups.includes('id="range"') || !groups.includes("id={category.toLowerCase()")) {
   throw new Error("Group pages are missing range anchors");
+}
+if (!groups.includes('id="kickboards"')) {
+  throw new Error("Building and Construction is missing the kickboards hash alias");
+}
+if (home.includes("Kickboards") || groups.includes('"Kickboards"')) {
+  throw new Error("Public category lists still use the Kickboards name");
 }
 
 console.log(`Checked ${cards.length} homepage category links and anchors.`);

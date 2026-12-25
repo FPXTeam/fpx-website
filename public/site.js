@@ -446,7 +446,10 @@
         var photos = Array.isArray(data.categories) ? data.categories : [];
         var byCategory = {};
         photos.forEach(function (item) {
-          if (item && item.category && item.photo) byCategory[item.category] = item.photo;
+          if (item && item.category && item.photo) {
+            byCategory[item.category] = item.photo;
+            if (item.category === 'Kickboards') byCategory['Scaffolding Timber'] = item.photo;
+          }
         });
         document.querySelectorAll('[data-category-photo]').forEach(function (card) {
           var img = card.querySelector('img');

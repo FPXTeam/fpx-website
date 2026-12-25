@@ -5,7 +5,8 @@ import { BuyerStory, HomeMotion } from "./home-client";
 
 const productGroups = [
   ["Manufacturing","Timber feedstock for wood processors and timber manufacturers to remanufacture into finished products.","product-groups/manufacturing/manufacturing-warehouse-bundles.png","manufacturing"],
-  ["Building & Construction","Timber products for structural, building, finishing and specialist construction applications.","product-groups/building-construction/building-roof-framing.png","building-construction"],
+  ["Building & Construction","Timber products for structural, building and specialist construction applications.","product-groups/building-construction/building-roof-framing.png","building-construction"],
+  ["Cladding & Mouldings","Weatherboard, fascia and mouldings for cladding and finishing timber buildings.","categories/weatherboard.webp","cladding-mouldings"],
   ["Outdoor & Landscaping","Treated and purpose-made timber for landscaping, fencing, retaining and outdoor construction.","product-groups/outdoor-landscaping/outdoor-slat-fence.png","outdoor-landscaping"],
   ["Dunnage","Timber dunnage for freight, shipping, load support and industrial transport applications.","product-groups/dunnage/dunnage-stamped-stack.png","dunnage"],
 ] as const;
