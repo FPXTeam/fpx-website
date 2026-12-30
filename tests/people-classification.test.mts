@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classifyPeople, type PeopleRecord } from "../lib/people-classification.ts";
+import { mappedPort, mappedTruckAccess } from "../lib/trade-account-existing.ts";
 
 function person(id: string, fields: Record<string, unknown>): PeopleRecord {
   return { id, fields: { Email: "buyer@example.test", ...fields } };
@@ -74,4 +75,13 @@ test("internal accounts that cannot sign in go to manual review", () => {
     "FPX Status": "InActive",
   })], "staff@fpx.nz");
   assert.equal(result.case, "manual");
+});
+
+test("optional multi-select values map onto existing Airtable choices", () => {
+  assert.deepEqual(mappedTruckAccess("Truck and trailer"), ["Truck and Trailer"]);
+  assert.deepEqual(mappedTruckAccess("Truck (rigid)"), ["Truck"]);
+  assert.deepEqual(mappedTruckAccess("HIAB"), ["Hiab"]);
+  assert.deepEqual(mappedTruckAccess("Not sure"), []);
+  assert.deepEqual(mappedPort("London Gateway"), ["London Gateway"]);
+  assert.deepEqual(mappedPort("Shanghai, China"), []);
 });

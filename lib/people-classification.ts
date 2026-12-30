@@ -51,6 +51,7 @@ export const PEOPLE_FIELD = {
   unsubscribed: { id: "fldRoJSt87zyb7bsV", name: "Unsubscribed" },
   marketingStatus: { id: "fldfxFGhAHotAKIVu", name: "Marketing Status" },
   notesOnboarding: { id: "fldBxL3nRi4CEewrG", name: "Notes (onboarding)" },
+  notes: { id: "fldCiehG1kagklZil", name: "Notes" },
   businessNameText: { id: "fldFYvZ2Fbofk1kud", name: "Business Name Text (sign up)" },
   businessAddress: { id: "fldFcOC5fRLgWSorN", name: "Business Address Text (Sign Up)" },
   domestic: { id: "fldgb67ppB6nQwaL6", name: "Domestic user?" },

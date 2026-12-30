@@ -18,12 +18,14 @@ test("production internal emails keep the staff inbox", () => {
   process.env.CONTACT_TO_EMAIL = "staff@fpx.nz";
   process.env.FPX_WEBSITE_TEST_RECIPIENTS = "qa@example.test";
   assert.deepEqual(internalNotificationRecipients(), ["staff@fpx.nz"]);
-  assert.deepEqual(staffAlertRecipients(), ["staff@fpx.nz"]);
+  assert.deepEqual(staffAlertRecipients(), ["staff@fpx.nz", "support@fpx.nz"]);
 });
 
-test("production staff alerts fall back to support when the inbox is unset", () => {
+test("production staff alerts include support and dedupe it", () => {
   process.env.VERCEL_ENV = "production";
   delete process.env.CONTACT_TO_EMAIL;
+  assert.deepEqual(staffAlertRecipients(), ["support@fpx.nz"]);
+  process.env.CONTACT_TO_EMAIL = "support@fpx.nz";
   assert.deepEqual(staffAlertRecipients(), ["support@fpx.nz"]);
 });
 

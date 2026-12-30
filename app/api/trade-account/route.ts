@@ -10,15 +10,19 @@ import { classifyPeople, isDoNotContact, linkIds, PEOPLE_FIELD, readField, type 
 import { businessRecordFields, peopleRecordFields } from "@/lib/trade-account-fields";
 import {
   applicationFromBody,
+  businessIdFromNotes,
+  createdBusinessNote,
   internalNoteDetails,
+  leadApplicationEntry,
   leadConversionFields,
   leadWarnings,
   newApplicantNotes,
   noteIsRecentApplication,
-  notesForPersonFormula,
   NOTES_FIELD,
   NOTES_TABLE,
   peopleEmailFormula,
+  peopleRecordUrl,
+  withoutOptionalLeadFields,
   type ApplicationInput,
 } from "@/lib/trade-account-existing";
 import { categoryIdsFromValues } from "@/lib/trade-categories";
@@ -88,7 +92,7 @@ function publicSuccess(reference: string, dryRun: boolean) {
 
 function saveFailed() {
   return NextResponse.json({
-    error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+    error: "We could not save your trade account details right now. Please try again or email support@fpx.nz.",
   }, { status: 502 });
 }
 
@@ -166,6 +170,7 @@ async function sendInternalAlert(input: ApplicationInput, reason: string, record
     text: [
       `Reason: ${reason}`,
       `Matching People records: ${recordIds.join(", ")}`,
+      ...recordIds.map((recordId) => `Airtable: ${peopleRecordUrl(recordId)}`),
       `Name: ${input.firstName} ${input.lastName}`,
       `Business: ${input.businessName}`,
       `Email: ${input.email}`,
@@ -174,8 +179,21 @@ async function sendInternalAlert(input: ApplicationInput, reason: string, record
   });
 }
 
+async function linkedNotes(personId: string): Promise<PeopleRecord[] | null> {
+  const person = await airtableGet("People", personId);
+  if (!person) return null;
+  const noteIds = linkIds(readField(person.fields, PEOPLE_FIELD.notes));
+  const notes: PeopleRecord[] = [];
+  for (const noteId of noteIds) {
+    const note = await airtableGet(NOTES_TABLE, noteId);
+    if (!note) return null;
+    notes.push(note);
+  }
+  return notes;
+}
+
 async function recentApplicationNote(personId: string, submittedAt: string): Promise<boolean | null> {
-  const notes = await airtableFindByFormula(NOTES_TABLE, notesForPersonFormula(personId));
+  const notes = await linkedNotes(personId);
   if (!notes) return null;
   return notes.some((note) => noteIsRecentApplication(readField(note.fields, { id: NOTES_FIELD.details, name: "Note Details" }), submittedAt));
 }
@@ -206,29 +224,68 @@ async function handleExisting(records: PeopleRecord[], input: ApplicationInput) 
       businessFields = business?.fields || null;
     }
     if (!businesses.length) {
-      const created = await airtableCreate("Businesses", businessRecordFields({
-        businessName: input.businessName,
-        businessType: input.businessType,
-        companyWebsite: input.companyWebsite,
-      }));
-      if (!created?.id) {
-        console.error("Trade account Businesses create failed");
-        return saveFailed();
+      const existingNotes = await linkedNotes(record.id);
+      if (!existingNotes) return saveFailed();
+      const reusedId = businessIdFromNotes(existingNotes);
+      if (reusedId) {
+        const reused = await airtableGet("Businesses", reusedId);
+        if (reused?.id) businessId = reused.id;
       }
-      businessId = created.id;
+      if (!businessId) {
+        const created = await airtableCreate("Businesses", businessRecordFields({
+          businessName: input.businessName,
+          businessType: input.businessType,
+          companyWebsite: input.companyWebsite,
+        }));
+        if (!created?.id) {
+          console.error("Trade account Businesses create failed");
+          return saveFailed();
+        }
+        businessId = created.id;
+        const linked = await airtablePatchStrict("People", record.id, {
+          [PEOPLE_FIELD.businesses.id]: [businessId],
+        });
+        if (!linked?.id) {
+          await saveInternalNote(record.id, createdBusinessNote(businessId, submittedAt), submittedAt);
+          console.error("Trade account Businesses link failed");
+          return saveFailed();
+        }
+      } else {
+        const linked = await airtablePatchStrict("People", record.id, {
+          [PEOPLE_FIELD.businesses.id]: [businessId],
+        });
+        if (!linked?.id) {
+          console.error("Trade account Businesses reuse link failed");
+          return saveFailed();
+        }
+      }
+      const refreshedLead = await airtableGet("People", record.id);
+      if (!refreshedLead) return saveFailed();
+      Object.assign(record, refreshedLead);
     }
     const warnings = leadWarnings(record, input, businessFields);
-    const patched = await airtablePatchStrict("People", record.id, leadConversionFields({
+    const conversion = leadConversionFields({
       record,
       input,
       businessId,
       warnings,
       submittedAt,
-    }));
+    });
+    let patched = await airtablePatchStrict("People", record.id, conversion);
+    if (!patched?.id) {
+      patched = await airtablePatchStrict("People", record.id, withoutOptionalLeadFields(conversion));
+    }
     if (!patched?.id || !(await verifySignupSaved(record.id))) {
+      if (businessId && !businesses.length) {
+        await saveInternalNote(record.id, createdBusinessNote(businessId, submittedAt), submittedAt);
+      }
       console.error("Trade account lead conversion failed");
       return saveFailed();
     }
+    await saveInternalNote(record.id, [
+      leadApplicationEntry(input, warnings, submittedAt),
+      `Matching People records: ${record.id}`,
+    ].join("\n"), submittedAt);
     await sendApplicantAndStaffEmails(input, newApplicantNotes(input), isDoNotContact(record));
     return publicSuccess("APP-RECEIVED", false);
   }

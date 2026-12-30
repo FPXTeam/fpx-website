@@ -13,8 +13,13 @@ let notes: Array<{ id: string; fields: Record<string, unknown> }> = [];
 let failLookup = false;
 let failPatch = false;
 let failNotes = false;
+let failOptionalPatch = false;
 let dropSignup = false;
 let nextId = 1;
+
+const TRUCK_CHOICES = new Set(["Truck and Trailer", "Truck and trailer", "Truck", "Hiab", "Collection"]);
+const PORT_CHOICES = new Set(["London Gateway"]);
+const FORKLIFT_CHOICES = new Set(["Yes", "No"]);
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status });
@@ -40,6 +45,7 @@ beforeEach(() => {
   failLookup = false;
   failPatch = false;
   failNotes = false;
+  failOptionalPatch = false;
   dropSignup = false;
   nextId = 1;
   process.env.RESEND_API_KEY = "test-key-not-real";
@@ -57,11 +63,28 @@ beforeEach(() => {
     if (url.startsWith("https://api.resend.com/")) return json({ id: "mock" });
     if (!url.startsWith("https://api.airtable.com/")) throw new Error("Unexpected network call in test: " + url);
 
-    const { table, id } = pathInfo(url);
+    const { table, id, search } = pathInfo(url);
     if (method === "GET" && !id) {
       if (failLookup) return json({ error: { message: "lookup failed" } }, 500);
       if (table === "People") return json({ records: people });
-      if (table === "Notes") return json({ records: notes });
+      if (table === "Notes") {
+        const formula = search.get("filterByFormula") || "";
+        const idMatch = formula.match(/FIND\('([^']+)', ARRAYJOIN\(\{Person\}&''\)\)/);
+        if (idMatch) {
+          // Airtable ARRAYJOIN on a link returns the linked record primary field (People Email), not the record ID.
+          const needle = idMatch[1];
+          return json({
+            records: notes.filter((note) => {
+              const personIds = Array.isArray(note.fields[NOTES_FIELD.person]) ? note.fields[NOTES_FIELD.person] as string[] : [];
+              return personIds.some((personId) => {
+                const person = people.find((record) => record.id === personId);
+                return String(person?.fields.Email || "").includes(needle);
+              });
+            }),
+          });
+        }
+        return json({ records: notes });
+      }
       return json({ records: [] });
     }
     if (method === "GET" && id) {
@@ -88,13 +111,39 @@ beforeEach(() => {
       if (failNotes) return json({ error: { message: "note failed" } }, 422);
       const created = { id: recordId("recNOTE"), fields: { ...(body.fields as Record<string, unknown>) } };
       notes.push(created);
+      const personIds = Array.isArray(created.fields[NOTES_FIELD.person]) ? created.fields[NOTES_FIELD.person] as string[] : [];
+      for (const personId of personIds) {
+        const person = people.find((record) => record.id === personId);
+        if (!person) continue;
+        const linked = Array.isArray(person.fields.Notes) ? person.fields.Notes as string[] : [];
+        person.fields.Notes = [...linked, created.id];
+        person.fields[PEOPLE_FIELD.notes.id] = person.fields.Notes;
+      }
       return json(created);
     }
     if (method === "PATCH" && table === "People") {
-      if (failPatch) return json({ error: { message: "patch failed" } }, 422);
+      const fields = (body.fields || {}) as Record<string, unknown>;
+      if (failPatch && (fields[PEOPLE_FIELD.requestToSignUp.id] === true || fields["Request To Sign Up"] === true)) {
+        return json({ error: { message: "patch failed" } }, 422);
+      }
+      const truck = fields[PEOPLE_FIELD.truck.id] ?? fields["Truck access (sign up)"];
+      const port = fields[PEOPLE_FIELD.port.id] ?? fields["Port of Discharge"];
+      const forklift = fields[PEOPLE_FIELD.forklift.id] ?? fields["Forklift on site? (sign up)"];
+      if (failOptionalPatch && (truck !== undefined || port !== undefined || forklift !== undefined)) {
+        return json({ error: { message: "optional field rejected" } }, 422);
+      }
+      if (truck !== undefined && (!Array.isArray(truck) || truck.some((value) => !TRUCK_CHOICES.has(String(value))))) {
+        return json({ error: { message: "Cannot parse truck access" } }, 422);
+      }
+      if (port !== undefined && (!Array.isArray(port) || port.some((value) => !PORT_CHOICES.has(String(value))))) {
+        return json({ error: { message: "Cannot parse port" } }, 422);
+      }
+      if (forklift !== undefined && !FORKLIFT_CHOICES.has(String(forklift))) {
+        return json({ error: { message: "Cannot parse forklift" } }, 422);
+      }
       const found = people.find((record) => record.id === id);
       if (!found) return json({ error: { message: "not found" } }, 404);
-      Object.assign(found.fields, body.fields as Record<string, unknown>);
+      Object.assign(found.fields, fields);
       if (dropSignup) {
         delete found.fields["Request To Sign Up"];
         delete found.fields[PEOPLE_FIELD.requestToSignUp.id];
@@ -162,6 +211,13 @@ function writes() {
 
 function emails() {
   return calls.filter((call) => call.url.startsWith("https://api.resend.com/"));
+}
+
+function personWithoutNoteLinks(record: { id: string; fields: Record<string, unknown> }) {
+  const fields = { ...record.fields };
+  delete fields.Notes;
+  delete fields[PEOPLE_FIELD.notes.id];
+  return { id: record.id, fields };
 }
 
 function assertNoAccessWrites() {
@@ -326,7 +382,7 @@ test("failed Businesses create returns 502 and does not create People or send em
   const res = await post(validBody);
   assert.equal(res.status, 502);
   assert.deepEqual(await res.json(), {
-    error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+    error: "We could not save your trade account details right now. Please try again or email support@fpx.nz.",
   });
   assert.equal(calls.some((call) => call.url.includes("People") && call.method === "POST"), false);
   assert.equal(emails().length, 0);
@@ -387,6 +443,9 @@ test("existing lead is converted in one People write and notified", async () => 
   assert.equal(calls.some((call) => call.method === "POST" && call.url.includes("Businesses")), false);
   assert.equal(emails().length, 2);
   assert.equal(people[0].fields["First Name"], "Existing");
+  assert.equal(notes.length, 1);
+  assert.match(String(notes[0].fields[NOTES_FIELD.details]), /Test Timber Co/);
+  assert.deepEqual(fields[PEOPLE_FIELD.truck.id], ["Truck and Trailer"]);
   assertNoAccessWrites();
 });
 
@@ -395,10 +454,11 @@ test("lead without a business creates one and links it in the same People write"
   people = [leadRecord()];
   const res = await post(validBody);
   assert.equal(res.status, 200);
-  const patch = calls.find((call) => call.method === "PATCH");
-  assert.ok(patch);
-  assert.deepEqual((patch.body.fields as Record<string, unknown>)[PEOPLE_FIELD.businesses.id], [businesses[0].id]);
-  assert.deepEqual((patch.body.fields as Record<string, unknown>)[PEOPLE_FIELD.userRole.id], ["Buyer"]);
+  const patches = calls.filter((call) => call.method === "PATCH");
+  assert.equal(patches.length, 2);
+  assert.deepEqual((patches[0].body.fields as Record<string, unknown>)[PEOPLE_FIELD.businesses.id], [businesses[0].id]);
+  assert.equal((patches[1].body.fields as Record<string, unknown>)[PEOPLE_FIELD.requestToSignUp.id], true);
+  assert.deepEqual((patches[1].body.fields as Record<string, unknown>)[PEOPLE_FIELD.userRole.id], ["Buyer"]);
 });
 
 test("pending, live and manual-review cases leave the person unchanged", async () => {
@@ -420,11 +480,11 @@ test("pending, live and manual-review cases leave the person unchanged", async (
     people = [structuredClone(record)];
     notes = [];
     calls = [];
-    const before = structuredClone(people[0]);
+    const before = personWithoutNoteLinks(structuredClone(people[0]));
     const res = await post(validBody);
     assert.equal(res.status, 200);
     assert.deepEqual(await res.json(), { ok: true, reference: "APP-RECEIVED", dryRun: false });
-    assert.deepEqual(people[0], before);
+    assert.deepEqual(personWithoutNoteLinks(people[0]), before);
     assert.equal(calls.some((call) => call.method === "PATCH"), false);
     assert.equal(notes.length, 1);
     assert.equal(emails().some((call) => Array.isArray(call.body.to) && call.body.to.includes("buyer@example.test")), false);
@@ -459,7 +519,18 @@ test("live users get a note and no staff alert or applicant email", async () => 
   assert.equal(emails().length, 0);
 });
 
-test("internal alerts fall back to support when CONTACT_TO_EMAIL is unset", async () => {
+test("internal alerts go to CONTACT_TO_EMAIL and support, with an Airtable link", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord({ "Request To Sign Up": true, "FPX Status": "Pending Approval" })];
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  const alert = emails().find((call) => String(call.body.subject).includes("needs review"));
+  assert.ok(alert);
+  assert.deepEqual(alert.body.to, ["fpx-inbox@example.test", "support@fpx.nz"]);
+  assert.match(String(alert.body.text), /https:\/\/airtable.com\/app5jIfgoCFGgXZHO\/tblQpht4TY2e1KkNs\/recLEAD0001/);
+});
+
+test("internal alerts use support only when CONTACT_TO_EMAIL is unset", async () => {
   process.env.VERCEL_ENV = "production";
   delete process.env.CONTACT_TO_EMAIL;
   people = [leadRecord({ "Request To Sign Up": true, "FPX Status": "Pending Approval" })];
@@ -476,10 +547,10 @@ test("duplicate emails save one internal note and do not change either person", 
     leadRecord({ Email: "buyer@example.test" }),
     { ...leadRecord({ Email: "buyer@example.test" }), id: "recLEAD0002" },
   ];
-  const before = structuredClone(people);
+  const before = people.map((record) => personWithoutNoteLinks(structuredClone(record)));
   const res = await post(validBody);
   assert.equal(res.status, 200);
-  assert.deepEqual(people, before);
+  assert.deepEqual(people.map((record) => personWithoutNoteLinks(record)), before);
   assert.equal(notes.length, 1);
   assert.match(String(notes[0].fields[NOTES_FIELD.details] || notes[0].fields["Note Details"]), /recLEAD0001/);
   assert.match(String(notes[0].fields[NOTES_FIELD.details] || notes[0].fields["Note Details"]), /recLEAD0002/);
@@ -515,7 +586,7 @@ test("concurrent lead submissions convert once", async () => {
   const [first, second] = await Promise.all([post(validBody), post(validBody)]);
   assert.equal(first.status, 200);
   assert.equal(second.status, 200);
-  assert.equal(calls.filter((call) => call.method === "PATCH").length, 1);
+  assert.equal(calls.filter((call) => call.method === "PATCH" && (call.body.fields as Record<string, unknown>)[PEOPLE_FIELD.requestToSignUp.id] === true).length, 1);
   assert.equal(people[0].fields["Request To Sign Up"] === true || people[0].fields[PEOPLE_FIELD.requestToSignUp.id] === true, true);
 });
 
@@ -543,4 +614,81 @@ test("identical public responses for new, lead, pending and live cases", async (
   for (const body of bodies) {
     assert.deepEqual(body, { ok: true, reference: "APP-RECEIVED", dryRun: false });
   }
+});
+
+test("lead conversion maps truck values and leaves unknown ports in the notes", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord({ Businesses: ["recEXISTBIZ"] })];
+  businesses = [{ id: "recEXISTBIZ", fields: { "Business Name": "Existing Mill" } }];
+  const res = await post({ ...validBody, truckAccess: "Truck (rigid)" });
+  assert.equal(res.status, 200);
+  const patch = calls.find((call) => call.method === "PATCH");
+  assert.ok(patch);
+  assert.deepEqual((patch.body.fields as Record<string, unknown>)[PEOPLE_FIELD.truck.id], ["Truck"]);
+
+  people = [leadRecord({ Businesses: ["recEXISTBIZ"] })];
+  notes = [];
+  calls = [];
+  const exportRes = await post({
+    ...validBody,
+    supplyRoute: "Export",
+    forklift: "",
+    truckAccess: "",
+    port: "Shanghai, China",
+  });
+  assert.equal(exportRes.status, 200);
+  const exportPatch = calls.find((call) => call.method === "PATCH");
+  assert.ok(exportPatch);
+  assert.equal(PEOPLE_FIELD.port.id in (exportPatch.body.fields as Record<string, unknown>), false);
+  assert.match(String((exportPatch.body.fields as Record<string, unknown>)[PEOPLE_FIELD.notesOnboarding.id]), /Shanghai, China/);
+});
+
+test("lead conversion retries without optional fields if Airtable rejects them", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord({ Businesses: ["recEXISTBIZ"] })];
+  businesses = [{ id: "recEXISTBIZ", fields: { "Business Name": "Existing Mill" } }];
+  failOptionalPatch = true;
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  const patches = calls.filter((call) => call.method === "PATCH");
+  assert.equal(patches.length, 2);
+  assert.equal(PEOPLE_FIELD.truck.id in (patches[1].body.fields as Record<string, unknown>), false);
+  assert.equal((patches[1].body.fields as Record<string, unknown>)[PEOPLE_FIELD.requestToSignUp.id], true);
+});
+
+test("converted lead note failure still reports success", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord({ Businesses: ["recEXISTBIZ"] })];
+  businesses = [{ id: "recEXISTBIZ", fields: { "Business Name": "Existing Mill" } }];
+  failNotes = true;
+  const res = await post(validBody);
+  assert.equal(res.status, 200);
+  assert.equal(people[0].fields["Request To Sign Up"], true);
+});
+
+test("immediate resubmit after lead conversion does not send a review alert", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord({ Businesses: ["recEXISTBIZ"] })];
+  businesses = [{ id: "recEXISTBIZ", fields: { "Business Name": "Existing Mill" } }];
+  const first = await post(validBody);
+  assert.equal(first.status, 200);
+  assert.equal(notes.length, 1);
+  const second = await post(validBody);
+  assert.equal(second.status, 200);
+  assert.equal(notes.length, 1);
+  assert.equal(emails().filter((call) => String(call.body.subject).includes("needs review")).length, 0);
+});
+
+test("retry after a failed lead conversion reuses the business already created", async () => {
+  process.env.VERCEL_ENV = "production";
+  people = [leadRecord()];
+  failPatch = true;
+  const first = await post(validBody);
+  assert.equal(first.status, 502);
+  assert.equal(businesses.length, 1);
+  failPatch = false;
+  const second = await post(validBody);
+  assert.equal(second.status, 200);
+  assert.equal(businesses.length, 1);
+  assert.deepEqual(people[0].fields[PEOPLE_FIELD.businesses.id] || people[0].fields.Businesses, [businesses[0].id]);
 });

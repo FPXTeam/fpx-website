@@ -23,8 +23,13 @@ export function internalNotificationRecipients(): string[] {
 
 export function staffAlertRecipients(): string[] {
   if (process.env.VERCEL_ENV === "production") {
+    const recipients: string[] = [];
     const to = String(process.env.CONTACT_TO_EMAIL || "").trim();
-    return [to || "support@fpx.nz"];
+    if (to) recipients.push(to);
+    if (!recipients.some((value) => value.toLowerCase() === "support@fpx.nz")) {
+      recipients.push("support@fpx.nz");
+    }
+    return recipients;
   }
   return websiteTestRecipients();
 }

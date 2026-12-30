@@ -11,12 +11,33 @@ import {
 } from "@/lib/people-classification";
 
 export const APPLICATION_NOTE_MARKER = "FPX website trade-account";
+export const CREATED_BUSINESS_MARKER = "Created business";
 export const NOTES_TABLE = "Notes";
 export const NOTES_FIELD = {
   details: "fld5CKt7zKVSLV345",
   dateCreated: "fldyAB6SWWEUKUiEY",
   person: "fldeHZh5SslKTK24g",
 } as const;
+export const AIRTABLE_BASE_ID = "app5jIfgoCFGgXZHO";
+export const PEOPLE_TABLE_ID = "tblQpht4TY2e1KkNs";
+
+const TRUCK_ACCESS_MAP: Record<string, string> = {
+  "Truck and trailer": "Truck and Trailer",
+  "Truck and Trailer": "Truck and Trailer",
+  "Truck (rigid)": "Truck",
+  Truck: "Truck",
+  HIAB: "Hiab",
+  Hiab: "Hiab",
+  Collection: "Collection",
+};
+
+const PORT_CHOICES = new Set(["London Gateway"]);
+const FORKLIFT_CHOICES = new Set(["Yes", "No"]);
+const OPTIONAL_LEAD_FIELDS = [
+  "fldBmqv0Ibz0syUTx",
+  "flddS9MxzgY2Ue0kT",
+  "fld80kLIxpk6s28cC",
+];
 
 export type ApplicationInput = {
   firstName: string;
@@ -179,11 +200,14 @@ export function leadConversionFields(options: {
     input.supplyRoute === "Export" ? "No" : "Yes",
   );
   if (input.supplyRoute !== "Export") {
-    fillIfBlank(fields, PEOPLE_FIELD.forklift.id, readField(record.fields, PEOPLE_FIELD.forklift), input.forklift);
-    fillIfBlank(fields, PEOPLE_FIELD.truck.id, readField(record.fields, PEOPLE_FIELD.truck), input.truckAccess);
+    const forklift = mappedForklift(input.forklift);
+    const truck = mappedTruckAccess(input.truckAccess);
+    if (forklift) fillIfBlank(fields, PEOPLE_FIELD.forklift.id, readField(record.fields, PEOPLE_FIELD.forklift), forklift);
+    if (truck.length) fillIfBlank(fields, PEOPLE_FIELD.truck.id, readField(record.fields, PEOPLE_FIELD.truck), truck);
   }
   if (input.supplyRoute !== "New Zealand delivery") {
-    fillIfBlank(fields, PEOPLE_FIELD.port.id, readField(record.fields, PEOPLE_FIELD.port), input.port);
+    const port = mappedPort(input.port);
+    if (port.length) fillIfBlank(fields, PEOPLE_FIELD.port.id, readField(record.fields, PEOPLE_FIELD.port), port);
   }
   const categoryIds = input.categoryIds.filter((value) => value.startsWith("rec"));
   fillIfBlank(fields, PEOPLE_FIELD.favorites.id, readField(record.fields, PEOPLE_FIELD.favorites), categoryIds);
@@ -236,12 +260,46 @@ export function noteIsRecentApplication(details: unknown, submittedAt: string, w
   return now - then < windowMs;
 }
 
+export function mappedTruckAccess(value: string): string[] {
+  const mapped = TRUCK_ACCESS_MAP[value];
+  return mapped ? [mapped] : [];
+}
+
+export function mappedPort(value: string): string[] {
+  return PORT_CHOICES.has(value) ? [value] : [];
+}
+
+export function mappedForklift(value: string): string {
+  return FORKLIFT_CHOICES.has(value) ? value : "";
+}
+
+export function withoutOptionalLeadFields(fields: Record<string, unknown>): Record<string, unknown> {
+  const next = { ...fields };
+  for (const fieldId of OPTIONAL_LEAD_FIELDS) delete next[fieldId];
+  return next;
+}
+
+export function peopleRecordUrl(recordId: string): string {
+  return `https://airtable.com/${AIRTABLE_BASE_ID}/${PEOPLE_TABLE_ID}/${recordId}`;
+}
+
+export function createdBusinessNote(businessId: string, submittedAt: string): string {
+  return [
+    `${APPLICATION_NOTE_MARKER} ${submittedAt}`,
+    `${CREATED_BUSINESS_MARKER} ${businessId} for a website trade account application.`,
+  ].join("\n");
+}
+
+export function businessIdFromNotes(notes: Array<{ fields?: Record<string, unknown> }>): string {
+  for (const note of notes) {
+    const text = textValue(readField(note.fields, { id: NOTES_FIELD.details, name: "Note Details" }));
+    const match = text.match(new RegExp(`${CREATED_BUSINESS_MARKER} (rec[a-zA-Z0-9]+)`));
+    if (match) return match[1];
+  }
+  return "";
+}
+
 export function peopleEmailFormula(email: string): string {
   const safe = normalizeEmail(email).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
   return `LOWER(TRIM({Email}&''))='${safe}'`;
-}
-
-export function notesForPersonFormula(personId: string): string {
-  const safe = personId.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
-  return `FIND('${safe}', ARRAYJOIN({Person}&''))`;
 }
