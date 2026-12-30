@@ -20,3 +20,11 @@ export function internalNotificationRecipients(): string[] {
   }
   return websiteTestRecipients();
 }
+
+export function staffAlertRecipients(): string[] {
+  if (process.env.VERCEL_ENV === "production") {
+    const to = String(process.env.CONTACT_TO_EMAIL || "").trim();
+    return [to || "support@fpx.nz"];
+  }
+  return websiteTestRecipients();
+}

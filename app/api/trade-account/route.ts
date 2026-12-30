@@ -1,10 +1,31 @@
 import { NextResponse } from "next/server";
-import { airtableCreate, airtableFindByFormula } from "@/lib/airtable-write";
+import {
+  airtableCreate,
+  airtableCreateStrict,
+  airtableFindByFormula,
+  airtableGet,
+  airtablePatchStrict,
+} from "@/lib/airtable-write";
+import { classifyPeople, isDoNotContact, linkIds, PEOPLE_FIELD, readField, type PeopleRecord } from "@/lib/people-classification";
 import { businessRecordFields, peopleRecordFields } from "@/lib/trade-account-fields";
+import {
+  applicationFromBody,
+  internalNoteDetails,
+  leadConversionFields,
+  leadWarnings,
+  newApplicantNotes,
+  noteIsRecentApplication,
+  notesForPersonFormula,
+  NOTES_FIELD,
+  NOTES_TABLE,
+  peopleEmailFormula,
+  type ApplicationInput,
+} from "@/lib/trade-account-existing";
 import { categoryIdsFromValues } from "@/lib/trade-categories";
-import { internalNotificationRecipients, websiteWritesAllowed } from "@/lib/website-write-guard";
+import { internalNotificationRecipients, staffAlertRecipients, websiteWritesAllowed } from "@/lib/website-write-guard";
 
 const hits = new Map<string, number[]>();
+const emailLocks = new Map<string, Promise<void>>();
 
 function clean(value: unknown, fallback = ""): string {
   const text = String(value ?? "").replace(/\s+/g, " ").trim();
@@ -27,6 +48,24 @@ function rateLimited(key: string): boolean {
   return false;
 }
 
+async function withEmailLock<T>(email: string, work: () => Promise<T>): Promise<T> {
+  const key = email.trim().toLowerCase();
+  const previous = emailLocks.get(key) || Promise.resolve();
+  let release: () => void = () => {};
+  const current = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const chained = previous.then(() => current);
+  emailLocks.set(key, chained);
+  await previous;
+  try {
+    return await work();
+  } finally {
+    release();
+    if (emailLocks.get(key) === chained) emailLocks.delete(key);
+  }
+}
+
 async function sendResend(key: string, payload: Record<string, unknown>): Promise<boolean> {
   try {
     const result = await fetch("https://api.resend.com/emails", {
@@ -43,8 +82,196 @@ async function sendResend(key: string, payload: Record<string, unknown>): Promis
   }
 }
 
-function publicSuccess(reference: string, dryRun: boolean, businessCreated = false, personCreated = false) {
-  return NextResponse.json({ ok: true, reference, dryRun, businessCreated, personCreated });
+function publicSuccess(reference: string, dryRun: boolean) {
+  return NextResponse.json({ ok: true, reference, dryRun });
+}
+
+function saveFailed() {
+  return NextResponse.json({
+    error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
+  }, { status: 502 });
+}
+
+async function lookupPeople(email: string): Promise<PeopleRecord[] | null> {
+  return airtableFindByFormula("People", peopleEmailFormula(email));
+}
+
+async function rereadPeople(records: PeopleRecord[]): Promise<PeopleRecord[] | null> {
+  const refreshed: PeopleRecord[] = [];
+  for (const record of records) {
+    const latest = await airtableGet("People", record.id);
+    if (!latest) return null;
+    refreshed.push(latest);
+  }
+  return refreshed;
+}
+
+async function verifySignupSaved(recordId: string): Promise<boolean> {
+  const saved = await airtableGet("People", recordId);
+  if (!saved) return false;
+  return readField(saved.fields, PEOPLE_FIELD.requestToSignUp) === true;
+}
+
+async function sendApplicantAndStaffEmails(input: ApplicationInput, notes: string, skipApplicant: boolean) {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  const staffTo = internalNotificationRecipients();
+  if (!key || !from) return;
+  if (!skipApplicant) {
+    await sendResend(key, {
+      from: "FPX <" + from + ">",
+      to: [input.email],
+      reply_to: staffTo[0] || "support@fpx.nz",
+      subject: "We have your FPX trade account application",
+      text: [
+        `Hi ${input.firstName},`,
+        "",
+        "Thanks, we have your application.",
+        input.requestReference ? `Your request ${input.requestReference} will be linked to your account once access is approved.` : "We will review your application and come back to you.",
+        "",
+        "Kind regards,",
+        "The FPX team",
+        "https://www.fpx.nz",
+      ].join("\n"),
+    });
+  }
+  if (staffTo.length) {
+    await sendResend(key, {
+      from: "FPX Website <" + from + ">",
+      to: staffTo,
+      reply_to: input.email,
+      subject: "FPX website trade account application",
+      text: [
+        `Name: ${input.firstName} ${input.lastName}`,
+        `Business: ${input.businessName}`,
+        `Email: ${input.email}`,
+        `Phone: ${input.phone || "Not supplied"}`,
+        "",
+        notes,
+      ].join("\n"),
+    });
+  }
+}
+
+async function sendInternalAlert(input: ApplicationInput, reason: string, recordIds: string[]) {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  const staffTo = staffAlertRecipients();
+  if (!key || !from || !staffTo.length) return;
+  await sendResend(key, {
+    from: "FPX Website <" + from + ">",
+    to: staffTo,
+    reply_to: input.email,
+    subject: "FPX website trade account needs review",
+    text: [
+      `Reason: ${reason}`,
+      `Matching People records: ${recordIds.join(", ")}`,
+      `Name: ${input.firstName} ${input.lastName}`,
+      `Business: ${input.businessName}`,
+      `Email: ${input.email}`,
+      `Phone: ${input.phone || "Not supplied"}`,
+    ].join("\n"),
+  });
+}
+
+async function recentApplicationNote(personId: string, submittedAt: string): Promise<boolean | null> {
+  const notes = await airtableFindByFormula(NOTES_TABLE, notesForPersonFormula(personId));
+  if (!notes) return null;
+  return notes.some((note) => noteIsRecentApplication(readField(note.fields, { id: NOTES_FIELD.details, name: "Note Details" }), submittedAt));
+}
+
+async function saveInternalNote(personId: string, details: string, submittedAt: string): Promise<boolean> {
+  const created = await airtableCreateStrict(NOTES_TABLE, {
+    [NOTES_FIELD.details]: details,
+    [NOTES_FIELD.dateCreated]: submittedAt.slice(0, 10),
+    [NOTES_FIELD.person]: [personId],
+  });
+  return Boolean(created?.id);
+}
+
+async function handleExisting(records: PeopleRecord[], input: ApplicationInput) {
+  const submittedAt = new Date().toISOString();
+  const refreshed = await rereadPeople(records);
+  if (!refreshed) return saveFailed();
+  const classified = classifyPeople(refreshed, input.email);
+  if (classified.case === "new" || !classified.primary) return saveFailed();
+
+  if (classified.case === "lead") {
+    const record = classified.primary;
+    const businesses = linkIds(readField(record.fields, PEOPLE_FIELD.businesses));
+    let businessId = businesses[0] || "";
+    let businessFields: Record<string, unknown> | null = null;
+    if (businesses.length === 1) {
+      const business = await airtableGet("Businesses", businesses[0]);
+      businessFields = business?.fields || null;
+    }
+    if (!businesses.length) {
+      const created = await airtableCreate("Businesses", businessRecordFields({
+        businessName: input.businessName,
+        businessType: input.businessType,
+        companyWebsite: input.companyWebsite,
+      }));
+      if (!created?.id) {
+        console.error("Trade account Businesses create failed");
+        return saveFailed();
+      }
+      businessId = created.id;
+    }
+    const warnings = leadWarnings(record, input, businessFields);
+    const patched = await airtablePatchStrict("People", record.id, leadConversionFields({
+      record,
+      input,
+      businessId,
+      warnings,
+      submittedAt,
+    }));
+    if (!patched?.id || !(await verifySignupSaved(record.id))) {
+      console.error("Trade account lead conversion failed");
+      return saveFailed();
+    }
+    await sendApplicantAndStaffEmails(input, newApplicantNotes(input), isDoNotContact(record));
+    return publicSuccess("APP-RECEIVED", false);
+  }
+
+  const personId = classified.primary.id;
+  const recent = await recentApplicationNote(personId, submittedAt);
+  if (recent === null) return saveFailed();
+  if (!recent) {
+    const saved = await saveInternalNote(personId, internalNoteDetails({
+      input,
+      reason: classified.reason,
+      recordIds: classified.records.map((record) => record.id),
+      submittedAt,
+    }), submittedAt);
+    if (!saved) {
+      console.error("Trade account internal note failed");
+      return saveFailed();
+    }
+    if (classified.case !== "live") {
+      await sendInternalAlert(input, classified.reason, classified.records.map((record) => record.id));
+    }
+  }
+  return publicSuccess("APP-RECEIVED", false);
+}
+
+async function handleNew(input: ApplicationInput, body: Record<string, unknown>, categoryIds: string[]) {
+  const again = await lookupPeople(input.email);
+  if (!again) return saveFailed();
+  if (again.length) return handleExisting(again, input);
+
+  const notes = newApplicantNotes(input);
+  const business = await airtableCreate("Businesses", businessRecordFields(body));
+  if (!business?.id) {
+    console.error("Trade account Businesses create failed");
+    return saveFailed();
+  }
+  const person = await airtableCreate("People", peopleRecordFields({ ...body, categoryIds }, business.id, notes));
+  if (!person?.id || !(await verifySignupSaved(person.id))) {
+    console.error("Trade account People create failed");
+    return saveFailed();
+  }
+  await sendApplicantAndStaffEmails(input, notes, false);
+  return publicSuccess("APP-RECEIVED", false);
 }
 
 export async function POST(request: Request) {
@@ -94,84 +321,26 @@ export async function POST(request: Request) {
     return publicSuccess("APP-PREVIEW", true);
   }
 
-  const safeEmail = email.replace(/'/g, "\\'");
-  const existing = await airtableFindByFormula("People", `LOWER({Email})='${safeEmail.toLowerCase()}'`);
-  if (existing && existing.length) {
-    return publicSuccess("APP-RECEIVED", false);
-  }
-
   const requestReference = clean(body.requestReference);
-  const notes = [
-    "Trade account application (FPX website)",
-    `Company type: ${businessType}`,
-    `Timber categories: ${categories.join(", ")}`,
-    `Supply route: ${supplyRoute}`,
-    `Domestic user?: ${supplyRoute === "Export" ? "No" : "Yes"}`,
-    supplyRoute === "Export" ? "" : `Forklift on site: ${clean(body.forklift, "Not supplied")}`,
-    supplyRoute === "Export" ? "" : `Truck access: ${clean(body.truckAccess, "Not supplied")}`,
-    supplyRoute === "New Zealand delivery" ? "" : (clean(body.port) ? `Port of discharge: ${clean(body.port)}` : ""),
-    requestReference ? `From website request ${requestReference}` : "",
-    clean(body.notes),
-  ].filter(Boolean).join("\n");
+  const input = applicationFromBody(body, {
+    firstName,
+    lastName,
+    email,
+    businessName,
+    businessType,
+    categories,
+    categoryIds,
+    supplyRoute,
+    requestReference,
+  });
 
-  const business = await airtableCreate("Businesses", businessRecordFields(body));
-  if (!business?.id) {
-    console.error("Trade account Businesses create failed");
-    return NextResponse.json({
-      error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
-      businessCreated: false,
-      personCreated: false,
-    }, { status: 502 });
-  }
-  const person = await airtableCreate("People", peopleRecordFields({ ...body, categoryIds }, business.id, notes));
-  if (!person?.id) {
-    console.error("Trade account People create failed");
-    return NextResponse.json({
-      error: "We could not save your trade account details right now. Please try again or email info@fpx.nz.",
-      businessCreated: true,
-      personCreated: false,
-    }, { status: 502 });
-  }
-  const businessCreated = true;
-  const personCreated = true;
-
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  const staffTo = internalNotificationRecipients();
-  if (key && from) {
-    await sendResend(key, {
-      from: "FPX <" + from + ">",
-      to: [email],
-      reply_to: staffTo[0] || "support@fpx.nz",
-      subject: "We have your FPX trade account application",
-      text: [
-        `Hi ${firstName},`,
-        "",
-        "Thanks, we have your application.",
-        requestReference ? `Your request ${requestReference} will be linked to your account once access is approved.` : "We will review your application and come back to you.",
-        "",
-        "Kind regards,",
-        "The FPX team",
-        "https://www.fpx.nz",
-      ].join("\n"),
-    });
-    if (staffTo.length) {
-      await sendResend(key, {
-        from: "FPX Website <" + from + ">",
-        to: staffTo,
-        reply_to: email,
-        subject: "FPX website trade account application",
-        text: [
-          `Name: ${firstName} ${lastName}`,
-          `Business: ${businessName}`,
-          `Email: ${email}`,
-          `Phone: ${clean(body.phone, "Not supplied")}`,
-          "",
-          notes,
-        ].join("\n"),
-      });
+  return withEmailLock(email, async () => {
+    const existing = await lookupPeople(email);
+    if (!existing) {
+      console.error("Trade account People lookup failed");
+      return saveFailed();
     }
-  }
-
-  return publicSuccess("APP-RECEIVED", false, businessCreated, personCreated);
+    if (existing.length) return handleExisting(existing, input);
+    return handleNew(input, body, categoryIds);
+  });
 }
