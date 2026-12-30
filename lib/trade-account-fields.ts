@@ -57,7 +57,7 @@ export function peopleRecordFields(body: Record<string, unknown>, businessId: st
     "Business Name Text (sign up)": clean(body.businessName),
     ...(clean(body.businessAddress) ? { "Business Address Text (Sign Up)": clean(body.businessAddress) } : {}),
     "User Role": ["Buyer"],
-    "User Type": "Buyer",
+    "User Type": ["Buyer"],
     "Lead Status": "New Lead",
     "Lead Type": "Cold Lead",
     "Request To Sign Up": true,
